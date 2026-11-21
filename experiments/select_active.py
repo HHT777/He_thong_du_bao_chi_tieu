@@ -1,0 +1,197 @@
+"""E5: choose one deployable point model only after the full E4 grid exists."""
+
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from ngansach.cli import git_sha, library_versions
+from ngansach.config import SimConfig
+from ngansach.evaluation.alerts import evaluate_alerts, tune_theta
+from ngansach.experiment import alert_arrays
+from ngansach.features import FEATURES, build_mark_table
+from ngansach.models.probabilistic import conformal_quantile
+from ngansach.models.registry import make_models
+from ngansach.sim.scenarios import generate_scenario
+from ngansach.splits import temporal_split
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ROBUSTNESS = ROOT / "artifacts/results/e4_robustness.json"
+RESULT = ROOT / "artifacts/results/select_active.json"
+ACTIVE_MODEL = ROOT / "artifacts/models/active.joblib"
+ACTIVE_META = ROOT / "artifacts/models/active.json"
+ORDER = ("lr", "rf", "xgb")
+
+
+def _write_json(path: Path, payload: dict[str, object]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+
+
+def choose_model(cells: list[dict[str, object]]) -> dict[str, object]:
+    """Choose lowest mean k=3 cost, preferring simpler within paired one-SE gap."""
+    costs = {method: np.asarray([cell["cost3"][method] for cell in cells]) for method in ORDER}
+    means = {method: float(costs[method].mean()) for method in ORDER}
+    best = min(ORDER, key=lambda method: means[method])
+    differences = {}
+    eligible = []
+    for method in ORDER:
+        difference = costs[method] - costs[best]
+        se = (
+            float(difference.std(ddof=1) / np.sqrt(len(difference))) if len(difference) > 1 else 0.0
+        )
+        gap = means[method] - means[best]
+        differences[method] = {
+            "gap_vs_best": gap,
+            "paired_standard_error": se,
+            "ci95_approx": [gap - 1.96 * se, gap + 1.96 * se],
+        }
+        if gap <= se + 1e-12:
+            eligible.append(method)
+    selected = next(method for method in ORDER if method in eligible)
+    return {
+        "selected": selected,
+        "minimum_mean": best,
+        "mean_cost3": means,
+        "comparison": differences,
+        "simpler_first": list(ORDER),
+    }
+
+
+def _validation_residuals(
+    train: pd.DataFrame, validation: pd.DataFrame, method: str, seed: int
+) -> tuple[dict[int, np.ndarray], np.ndarray]:
+    model = make_models(seed)[method]
+    model.fit(train[list(FEATURES)], train.total / train["limit"])
+    point = model.predict(validation[list(FEATURES)]) * validation["limit"]
+    residuals = {
+        day: np.sort(
+            (
+                validation.loc[validation.mark_day == day, "total"]
+                - point[validation.mark_day.to_numpy() == day]
+            ).to_numpy()
+        )
+        for day in (10, 15, 20, 25)
+    }
+    return residuals, point
+
+
+def select() -> dict[str, object]:
+    """Refuse a partial grid; otherwise select, refit, and persist artifacts."""
+    aggregate = json.loads(ROBUSTNESS.read_text(encoding="utf-8")) if ROBUSTNESS.is_file() else None
+    if (
+        aggregate is None
+        or aggregate.get("grid") != "full"
+        or aggregate.get("status") != "COMPLETE"
+        or aggregate.get("completed_cells") != 240
+    ):
+        pending = {
+            "schema_version": "1",
+            "status": "WAITING_FULL_E4",
+            "config": {"requires_grid": "20 seeds × 3 sigmas × S0–S3"},
+            "seed": SimConfig().seed,
+            "library_versions": library_versions(),
+            "git_sha": git_sha(),
+            "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo; chưa chọn mô hình từ lưới chưa đầy đủ.",
+            "completed_cells": aggregate.get("completed_cells", 0) if aggregate else 0,
+        }
+        _write_json(RESULT, pending)
+        return pending
+    cells = [
+        json.loads((ROOT / relative).read_text(encoding="utf-8")) for relative in aggregate["cells"]
+    ]
+    choice = choose_model(cells)
+    cfg = SimConfig()
+    frame = generate_scenario(cfg, "S0").frame
+    train, validation, _ = temporal_split(build_mark_table(frame, cfg.marks))
+    residuals, validation_point = _validation_residuals(
+        train, validation, choice["selected"], cfg.seed
+    )
+    val_forecasts = validation.assign(point=validation_point)
+    forecast_array, limits, cross = alert_arrays(val_forecasts, "point")
+    theta = tune_theta(forecast_array, limits, cross, 3, cfg.marks)
+    probability = np.empty(len(validation), dtype=float)
+    for day in cfg.marks:
+        mask = validation.mark_day.to_numpy() == day
+        probability[mask] = np.mean(
+            validation_point[mask, None] + residuals[day][None, :]
+            > validation.loc[mask, "limit"].to_numpy()[:, None],
+            axis=1,
+        )
+    probabilities = validation.assign(probability=probability)
+    prob_array, _, prob_cross = alert_arrays(probabilities, "probability")
+    grid = np.round(np.arange(0, 1.001, 0.01), 2)
+    p_star = float(
+        grid[
+            np.argmin(
+                [
+                    evaluate_alerts(
+                        prob_array, np.ones(len(prob_cross)), prob_cross, value, 3, cfg.marks
+                    )["cost"]
+                    for value in grid
+                ]
+            )
+        ]
+    )
+    combined = pd.concat((train, validation), ignore_index=True)
+    model = make_models(cfg.seed)[choice["selected"]]
+    model.fit(combined[list(FEATURES)], combined.total / combined["limit"])
+    ACTIVE_MODEL.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, ACTIVE_MODEL)
+    quantiles = {
+        str(day): {
+            str(int(level * 100)): conformal_quantile(residuals[day], level)
+            for level in (0.80, 0.90)
+        }
+        for day in cfg.marks
+    }
+    metadata = {
+        "schema_version": "1",
+        "method": choice["selected"],
+        "features": list(FEATURES),
+        "marks": list(cfg.marks),
+        "seed": cfg.seed,
+        "config": cfg.to_dict(),
+        "library_versions": library_versions(),
+        "git_sha": git_sha(),
+        "trained_at_utc": datetime.now(timezone.utc).isoformat(),
+        "theta3_recommended": theta,
+        "p_star3_recommended": p_star,
+        "quantiles_vnd": quantiles,
+        "residuals_vnd": {str(day): residuals[day].tolist() for day in cfg.marks},
+        "calibration_note": "Residuals from train-only model on validation; final model refit on train+validation, so formal split-conformal coverage is not guaranteed after refit.",
+        "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo.",
+    }
+    _write_json(ACTIVE_META, metadata)
+    payload = {
+        "schema_version": "1",
+        "status": "SELECTED",
+        "config": {
+            "selection": "lowest mean k=3 cost across full S0–S3 grid; simpler within paired one standard error",
+            "simulation": cfg.to_dict(),
+        },
+        "seed": cfg.seed,
+        "library_versions": library_versions(),
+        "git_sha": git_sha(),
+        "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo.",
+        "choice": choice,
+        "active_model": str(ACTIVE_MODEL.relative_to(ROOT)).replace("\\", "/"),
+        "active_metadata": str(ACTIVE_META.relative_to(ROOT)).replace("\\", "/"),
+    }
+    _write_json(RESULT, payload)
+    return payload
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    result = select()
+    print(f"E5: {result['status']}; {RESULT}")
+    raise SystemExit(0 if result["status"] == "SELECTED" else 2)

@@ -93,12 +93,20 @@ def main() -> int:
         return unavailable(command)
     python = project_python()
     if command in {"exp-quick", "exp-all"}:
-        args = ("-m", "ngansach.cli", "reproduce")
-        return (
-            run(*args, "--quick", python=python)
-            if command == "exp-quick"
-            else run(*args, python=python)
+        for script in ("e1_ablation.py", "e2_scenarios.py", "e3_probabilistic.py"):
+            status = run(str(ROOT / "experiments" / script), python=python)
+            if status:
+                return status
+        status = run(
+            str(ROOT / "experiments" / "e4_robustness.py"),
+            "--quick" if command == "exp-quick" else "--full",
+            python=python,
         )
+        if status:
+            return status
+        if command == "exp-all":
+            return run(str(ROOT / "experiments" / "select_active.py"), python=python)
+        return 0
     return {"lint": lint, "test": test, "check": check}[command](python)
 
 

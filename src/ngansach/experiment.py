@@ -16,19 +16,25 @@ METHODS = ("lr", "rf", "xgb", "linear", "ratio")
 
 
 def train_and_predict(
-    frame: pd.DataFrame, cfg: SimConfig
+    frame: pd.DataFrame,
+    cfg: SimConfig,
+    normalize_by: str = "limit",
+    feature_columns: tuple[str, ...] = FEATURES,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, object]]:
     """BR06, BR09: fit on training months and forecast at fixed checkpoints."""
-    table = build_mark_table(frame, cfg.marks)
+    table = build_mark_table(frame, cfg.marks, normalize_by=normalize_by)
     train, validation, test = temporal_split(table)
     ratios = typical_ratio(train, cfg.marks)
-    target = train.total / train["limit"]
+    scale_column = "limit" if normalize_by == "limit" else "previous_three_mean"
+    target = train.total / train[scale_column]
     models = make_models(cfg.seed)
     for model in models.values():
-        model.fit(train[list(FEATURES)], target)
+        model.fit(train[list(feature_columns)], target)
     for partition in (train, validation, test):
         for name, model in models.items():
-            partition[name] = model.predict(partition[list(FEATURES)]) * partition["limit"]
+            partition[name] = (
+                model.predict(partition[list(feature_columns)]) * partition[scale_column]
+            )
         partition["ratio"] = ratio_forecast(partition, ratios)
         partition["linear"] = linear_extrapolation(partition)
     return train, validation, test, models
