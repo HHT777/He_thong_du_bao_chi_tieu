@@ -27,17 +27,19 @@ Nghiệp vụ gốc: 19 quy tắc BR01–BR19, 10 use case UC01–UC10, ERD 10 t
 - Commit nhỏ, thông điệp dạng `feat(core): ...`, `fix(app): ...`, `test: ...`, `docs: ...`.
 
 ## 4. Lệnh chuẩn (tạo ở prompt P0, giữ ổn định)
+`scripts/tasks.py` là nơi định nghĩa lệnh duy nhất. Có thể dùng `make <lệnh>` hoặc `python scripts/tasks.py <lệnh>`; trên Windows không cần cài GNU Make. Chạy `setup` bằng Python ≥3.11, rồi kích hoạt `.venv` trước các lệnh còn lại.
 ```
-make setup      # tạo venv + cài phụ thuộc
-make lint       # ruff check + ruff format --check
-make test       # pytest nhanh (không slow, không e2e)
-make check      # lint + test + kiểm tra truy vết BR
-make run        # chạy app ở http://127.0.0.1:8000
-make exp-quick  # thực nghiệm rút gọn (CI)
-make exp-all    # thực nghiệm đầy đủ → artifacts/results/
-make e2e        # Playwright
+make setup      # hoặc python scripts/tasks.py setup; tạo venv + cài phụ thuộc
+make lint       # hoặc python scripts/tasks.py lint; ruff check + format --check
+make test       # hoặc python scripts/tasks.py test; pytest nhanh (không slow/e2e)
+make check      # hoặc python scripts/tasks.py check; lint + test + BR/UC + checksum
+make run        # hoặc python scripts/tasks.py run; app P4
+make exp-quick  # hoặc python scripts/tasks.py exp-quick; thực nghiệm P1
+make exp-all    # hoặc python scripts/tasks.py exp-all; thực nghiệm P1
+make e2e        # hoặc python scripts/tasks.py e2e; Playwright P6
 ```
-Trước khi báo "xong": chạy `make check`; phần nào chạy được thì chạy, phần nào không chạy được (mạng, tài nguyên) phải nói rõ.
+PowerShell: `py -3.11 -m venv .venv`; `.\.venv\Scripts\Activate.ps1`; `python scripts/tasks.py setup`. Nếu PowerShell chặn kích hoạt, gọi `.\.venv\Scripts\python.exe scripts/tasks.py check` trực tiếp.
+Trước khi báo "xong": chạy `python scripts/tasks.py check` (và `make check` nếu có Make); phần nào chạy được thì chạy, phần nào không chạy được (mạng, tài nguyên) phải nói rõ.
 
 ## 5. Khi gặp điều chưa rõ
 Không dừng hỏi. Chọn phương án **bảo thủ và dễ đảo ngược**, ghi quyết định vào `docs/decisions/NNN-ten.md` (bối cảnh, lựa chọn, lý do, cách đảo ngược), rồi tiếp tục. Các tham số nghiệp vụ trạng thái "Đề xuất/Cần chốt" (mốc 10/15/20/25, θ, biên phát lại 5%, ngưỡng rà soát 3×trung vị / 30% hạn mức, định nghĩa "vượt" BR18) phải là **cấu hình**, không hard-code.

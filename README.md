@@ -1,6 +1,6 @@
 # Quản lý ngân sách chi tiêu có cảnh báo sớm
 
-Đồ án Hệ thống thông tin gồm sản phẩm FastAPI + SQLite + JavaScript thuần và nghiên cứu dự báo tổng chi cuối tháng, cảnh báo nguy cơ vượt hạn mức. P0 mới dựng cấu trúc, bảo toàn tài liệu gốc và kiểm toán mâu thuẫn; các phần triển khai nằm ở P1–P7.
+Đồ án Hệ thống thông tin gồm sản phẩm FastAPI + SQLite + JavaScript thuần và nghiên cứu dự báo tổng chi cuối tháng, cảnh báo nguy cơ vượt hạn mức. P0 dựng cấu trúc, bảo toàn tài liệu gốc và kiểm toán mâu thuẫn; các phần triển khai nằm ở P1–P7.
 
 ## Cấu trúc
 
@@ -11,8 +11,24 @@
 - `app/`, `web/`: backend và frontend (P4–P5).
 - `artifacts/results/`: JSON kết quả thực nghiệm sẽ được sinh từ P1.
 
-## Lệnh dự kiến
+## Thiết lập trên Windows PowerShell
 
-Yêu cầu Python ≥3.11 và GNU Make. `make setup` tạo `.venv` và cài các phụ thuộc đã pin; `make check` chạy Ruff, pytest, kiểm tra truy vết BR/UC và checksum. Các target `run`, `exp-quick`, `exp-all`, `e2e` sẽ được triển khai ở phase tương ứng.
+Cần Python 3.11 hoặc 3.12 và nguồn gói pip có thể truy cập. Không cần GNU Make.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python scripts/tasks.py setup
+python scripts/tasks.py check
+python -c "import xgboost, sklearn; print('ok')"
+```
+
+Nếu PowerShell chặn kích hoạt, dùng `.\.venv\Scripts\python.exe scripts/tasks.py setup` và `.\.venv\Scripts\python.exe scripts/tasks.py check`. Lệnh `setup` cũng tự tạo `.venv` nếu chưa có; cần gọi bằng Python ≥3.11 (`py -3.11 scripts/tasks.py setup` khi chưa kích hoạt).
+
+## Lệnh dự án
+
+`scripts/tasks.py` là nguồn định nghĩa lệnh. Trên máy có GNU Make, `make check` tương đương `python scripts/tasks.py check`; tương tự cho `setup`, `lint`, `test`, `run`, `exp-quick`, `exp-all`, `e2e`.
+
+`check` lần lượt chạy Ruff lint và format, pytest loại `slow`/`e2e`, kiểm tra truy vết BR/UC và checksum `legacy/`. `run`, `exp-quick`, `exp-all`, `e2e` hiện báo chưa triển khai ở phase tương ứng và trả mã 2. Trước P1, cần thấy `check` xanh với pytest thật sự chạy và lệnh import XGBoost/scikit-learn in `ok`.
 
 Nguồn hiện tại là dữ liệu mô phỏng và kết luận chỉ áp dụng cho các kịch bản đã tạo. Không dùng tài liệu cũ làm bằng chứng trên hộ gia đình thực tế.
