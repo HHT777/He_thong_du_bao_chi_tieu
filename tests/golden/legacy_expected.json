@@ -23,13 +23,17 @@
     "always": [0.655, 0.655, 0.655]
   },
   "k3": {
-    "lr": {"theta": 1.01, "false_alarms": 82, "misses": 30},
+    "lr": {"theta": 1.01, "recall": 0.891, "false_alarm_rate": 0.156, "lead_days": 14.179, "false_alarms": 82, "misses": 30},
     "rf": {"theta": 1.03, "false_alarms": 59, "misses": 40},
-    "xgb": {"theta": 1.00, "false_alarms": 124, "misses": 20}
+    "xgb": {"theta": 1.00, "false_alarms": 124, "misses": 20},
+    "linear": {"theta": 1.07, "recall": 0.891, "false_alarm_rate": 0.258, "lead_days": 15.683, "false_alarms": 135, "misses": 30},
+    "ratio": {"theta": 1.00, "recall": 0.928, "false_alarm_rate": 0.237, "lead_days": 15.059, "false_alarms": 124, "misses": 20},
+    "never": {"theta": null, "recall": 0.000, "false_alarm_rate": 0.000, "lead_days": null, "false_alarms": 0, "misses": 276},
+    "always": {"theta": 0.00, "recall": 1.000, "false_alarm_rate": 1.000, "lead_days": 16.862, "false_alarms": 524, "misses": 0}
   },
   "sensitivity_sigma_012_mean": {
     "wape20": {"lr": 0.053, "rf": 0.054, "xgb": 0.054},
     "cost3": {"lr": 0.208, "rf": 0.231, "xgb": 0.216}
   },
-  "tolerance": {"lr_wape": 0.0005, "rf_xgb_wape": 0.002, "rf_xgb_cost": 0.01}
+  "tolerance": {"rf_xgb_wape": 0.002, "rf_xgb_cost": 0.01, "rf_xgb_counts": 5, "rf_xgb_theta": 0.02}
 }
