@@ -1,0 +1,17 @@
+{
+  "schema_version": "1",
+  "status": "WAITING_FULL_E4",
+  "config": {
+    "requires_grid": "20 seeds × 3 sigmas × S0–S3"
+  },
+  "seed": 20261116,
+  "library_versions": {
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "2.1.4"
+  },
+  "git_sha": "6845b9bf8a601a31949fd602235c02ef40ec67b5",
+  "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo; chưa chọn mô hình từ lưới chưa đầy đủ.",
+  "completed_cells": 18
+}

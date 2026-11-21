@@ -1,0 +1,20 @@
+{
+  "schema_version": "1",
+  "status": "MEASURED_TWO_CELLS",
+  "seed": 200,
+  "config": {
+    "seed": 200,
+    "sigma": 0.12,
+    "scenarios": ["S0", "S1"],
+    "n_jobs": 1,
+    "bootstrap_iterations": 1000
+  },
+  "git_sha": "5e446ffa6f3b6f3671dc1c98953bf5f31d725594",
+  "library_versions": {"numpy": "2.2.3", "pandas": "2.2.3", "scikit-learn": "1.6.1", "xgboost": "2.1.4"},
+  "measurement_note": "Initial P2 working-tree checkpoints before rerunning with --force; seconds rounded to 0.01 as recorded in decision 004.",
+  "seconds": {"S0": 15.07, "S1": 15.43},
+  "mean_seconds_per_cell": 15.25,
+  "estimated_full_seconds_sequential": 3660,
+  "estimated_quick_seconds_sequential": 274.5,
+  "disclaimer": "Ước lượng từ hai ô, không phải thời gian đo của toàn lưới; chỉ áp dụng cho các kịch bản đã tạo."
+}
