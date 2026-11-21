@@ -1,0 +1,50 @@
+S1O1 Xây dựng hệ thống quản lý ngân sách chi tiêu có cảnh báo sớm nguy cơ vượt ngân sách
+S1O2 Đồ án môn học · Ngành Hệ thống thông tin / Huỳnh Hữu Tuấn · MSSV 23659411 · Tháng 11/2026
+S2O1 Vấn đề, giải pháp và phạm vi
+S2O3 Vấn đề (giả thuyết)
+S2O4 Giao dịch dễ ghi thiếu hoặc ghi trùng / Đối chiếu theo đợt nên biết vượt muộn / Khó biết khoản nào cần rà soát trước
+S2O6 Giải pháp
+S2O7 Hạn mức theo kỳ, có phiên bản / Dự báo tổng chi cuối kỳ tại các mốc / Cảnh báo kèm lý do; người dùng quyết định / Đối chiếu cuối kỳ truy vết được
+S2O9 Phạm vi
+S2O10 Một tác nhân: người quản lý ngân sách / Học máy là module dự báo, so với baseline / Dữ liệu mô phỏng, chưa có dữ liệu thật / Mở rộng chưa làm: thu nhập không đều, sao kê, hộ nhiều thành viên
+S2O11 Các khó khăn nêu trên là giả thuyết, chưa được kiểm chứng bằng khảo sát hay phỏng vấn.
+S2O12 2
+S3O1 AS-IS: tự ghi, tự đối chiếu theo đợt
+S3O3 Người dùng chỉ biết mình vượt hạn mức khi kỳ gần hoặc đã kết thúc. Mô tả này là giả thuyết, chưa kiểm chứng; đề tài dùng nó làm cơ sở thiết kế.
+S3O4 3
+S4O1 TO-BE: hệ thống cảnh báo, người dùng quyết định
+S4O3 Hệ thống chỉ dùng dữ liệu đã có đến ngày d để dự báo (BR06, BR09). / Cảnh báo phát khi dự báo vượt ngưỡng và không bị chống lặp (BR11, BR13). / Người dùng xác nhận, bác bỏ hoặc hoãn; quyết định được lưu (BR14). / Cuối kỳ đối chiếu dự báo, cảnh báo và hành động với thực tế (BR17).
+S4O4 4
+S5O1 Quy tắc nghiệp vụ và use case
+S5O3 19
+S5O4 quy tắc nghiệp vụ (BR01–BR19)
+S5O6 10
+S5O7 use case, đặc tả 4 use case chính
+S5O9 3
+S5O10 bảng chỉ thêm dòng để truy vết
+S5O12 Một số quy tắc then chốt
+S5O13 BR03: hạn mức có hiệu lực từ lúc đặt; mỗi lần sửa tạo phiên bản mới / BR06: dự báo tại ngày d chỉ dùng giao dịch đã nhập đến d / BR13: mỗi kỳ chỉ có một cảnh báo đang mở; BR14: bác bỏ phải có lý do / BR16: giao dịch lạ chỉ là gợi ý rà soát, không tự động là sai. Các tham số mốc, ngưỡng và biên chưa được giảng viên duyệt
+S5O14 5
+S6O1 Mô hình dữ liệu: ba bảng chỉ thêm dòng
+S6O3 HanMuc: mỗi lần sửa thêm một phiên bản (BR03). / GiaoDichPhienBan: giữ nội dung trước khi sửa hoặc xóa mềm (BR07). / QuyetDinh: giữ lựa chọn, lý do và thời điểm xử lý cảnh báo (BR14). / CanhBao ghi phiên bản hạn mức đã dùng, nên có thể truy lại vì sao cảnh báo được phát.
+S6O4 6
+S7O1 Nguyên mẫu web chạy trọn một luồng
+S7O3 Đặt hạn mức
+S7O5 Ghi giao dịch
+S7O7 Dự báo tại mốc
+S7O9 Cảnh báo
+S7O11 Xử lý cảnh báo
+S7O13 Đóng kỳ, đối chiếu
+S7O15 Kiểm thử
+S7O16 16 kiểm thử logic tự động đều đạt / Bao gồm: từ chối dữ liệu sai, nghi trùng, một cảnh báo mở mỗi kỳ, bác bỏ cần lý do, phiên bản hạn mức, khóa sau đóng kỳ / Chưa kiểm thử giao diện và chưa thử với người dùng
+S7O18 Giới hạn
+S7O19 Dự báo trong nguyên mẫu là ngoại suy tuyến tính / Mô hình học máy chạy riêng bằng Python, chưa tích hợp / Dữ liệu mô phỏng, lưu trong trình duyệt
+S7O20 7
+S8O1 RQ1: học máy nhỉnh hơn ở các mốc sớm
+S8O3 Ngày 10: 9,1% so với 12,1% của tỷ lệ lũy kế; khoảng tin cậy 95% của chênh lệch loại trừ 0 ở ngày 10, 15, 20. / Ngày 25: không khác biệt đáng kể (khoảng tin cậy chứa 0). / Mô hình không dùng hạn mức cho kết quả gần như giống nhau, nên lợi thế không đến từ việc suy ra chi kỳ vọng qua hạn mức.
+S8O4 8
+S9O1 RQ2: chi phí cảnh báo thấp nhất, khoảng cách nhỏ
+S9O3 Khi k = 3: học máy 0,209 so với 0,219 của tỷ lệ lũy kế. Học máy báo sai ít hơn (15,3% so với 22,6%) nhưng bắt đúng ít hơn (89,6% so với 93,2%). / Cảnh báo đúng sớm hơn ngày vượt thực tế khoảng 14 ngày. / Lặp 15 lần chạy (5 seed × 3 mức nhiễu): học máy rẻ nhất trong 13/15 lần; chênh lệch chi phí khoảng 0,01 đến 0,025.
+S9O4 9
+S10O1 Kết luận, giới hạn và hướng phát triển
+S10O2 Đã mô hình hóa quy trình, 19 quy tắc, 10 use case, mô hình dữ liệu truy vết được và nguyên mẫu chạy trọn một luồng. / Trên dữ liệu mô phỏng, học máy nhỉnh hơn baseline ở các mốc sớm; chưa phải bằng chứng trên hộ thực tế và chưa có thử nghiệm người dùng. / Tiếp theo: phỏng vấn kiểm chứng AS-IS, thu dữ liệu thật có sự đồng ý, tích hợp module học máy, thử nghiệm người dùng. / Thực hiện: một sinh viên đảm nhận toàn bộ phân tích, thiết kế, nguyên mẫu, thực nghiệm và báo cáo.

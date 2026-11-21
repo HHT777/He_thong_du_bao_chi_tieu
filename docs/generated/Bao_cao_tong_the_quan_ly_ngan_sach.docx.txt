@@ -1,0 +1,289 @@
+P1 [Normal] TRƯỜNG ĐẠI HỌC …………………………………
+KHOA …………………………………
+P5 [Normal] BÁO CÁO ĐỒ ÁN MÔN HỌC
+P6 [Normal] XÂY DỰNG HỆ THỐNG QUẢN LÝ CHI TIÊU TÍCH HỢP DỰ BÁO VÀ CẢNH BÁO SỚM
+NGUY CƠ VƯỢT NGÂN SÁCH BẰNG HỌC MÁY
+P9 [Normal] Học phần: ........................................................
+P10 [Normal] Giảng viên: ........................................................
+P11 [Normal] Nhóm thực hiện: ...................................................
+P12 [Normal] Thành viên – MSSV: ...............................................
+P13 [Normal] Học kỳ/Năm học: ..................................................
+P17 [Normal] TP. Hồ Chí Minh, năm 2026
+P19 [Heading 1] MỤC LỤC
+P21 [Normal] Trong Word, nhấp phải vào mục lục → Update Field → Update entire table để cập nhật số trang.
+P23 [Heading 1] TÓM TẮT ĐỀ TÀI
+P24 [Normal] Đề tài xây dựng hệ thống quản lý chi tiêu ngân sách có khả năng theo dõi thu chi, quản lý hạn mức theo kỳ, dự báo tổng chi cuối kỳ và cảnh báo sớm nguy cơ vượt ngân sách. Báo cáo gồm hai giai đoạn: Giai đoạn 1 khảo sát và phân tích quy trình AS-IS, nhận diện vấn đề và yêu cầu; Giai đoạn 2 đề xuất quy trình TO-BE, thiết kế quy tắc nghiệp vụ, Use Case, mô hình dữ liệu, xây dựng nguyên mẫu và đánh giá thực nghiệm.
+P25 [Normal] Kết quả hiện có gồm 19 quy tắc nghiệp vụ, 10 Use Case, mô hình dữ liệu 10 thực thể, nguyên mẫu web và 16 kiểm thử logic đạt. Thực nghiệm dự báo dùng dữ liệu mô phỏng 200 hộ trong 24 tháng. Kết quả chưa phải bằng chứng về hiệu quả trên người dùng thực tế.
+P26 [Heading 1] 1. GIỚI THIỆU
+P27 [Heading 2] 1.1. Bối cảnh và lý do chọn đề tài
+P28 [Normal] Quản lý ngân sách cá nhân đòi hỏi người dùng xác định số tiền khả dụng, phân bổ hạn mức cho từng nhóm chi và theo dõi giao dịch phát sinh trong kỳ. Giao dịch có thể đến từ tiền mặt, thẻ, chuyển khoản hoặc ví điện tử. Khi dữ liệu nằm ở nhiều nguồn và việc tổng hợp phụ thuộc thao tác thủ công, người dùng có thể gặp khó khăn trong việc duy trì số liệu đầy đủ và cập nhật.
+P29 [Normal] Công cụ ghi chép thông thường chủ yếu cho biết số tiền đã chi. Nhu cầu của đề tài là ước lượng tổng chi đến cuối kỳ và nhận biết nguy cơ vượt hạn mức khi vẫn còn thời gian điều chỉnh.
+P30 [Heading 2] 1.2. Mục tiêu nghiên cứu
+P31 [List Bullet] Phân tích hai quy trình: lập kế hoạch ngân sách; ghi nhận, theo dõi và kiểm soát chi tiêu.
+P32 [List Bullet] Nhận diện vấn đề, tác nhân, phạm vi và quy tắc nghiệp vụ.
+P33 [List Bullet] Đề xuất quy trình TO-BE có dự báo và cảnh báo, người dùng giữ quyền quyết định.
+P34 [List Bullet] Thiết kế Use Case, mô hình dữ liệu và nguyên mẫu web.
+P35 [List Bullet] Thực nghiệm, so sánh phương pháp dự báo và đánh giá cảnh báo trên dữ liệu mô phỏng.
+P36 [Heading 2] 1.3. Phạm vi và đối tượng
+P38 [Heading 2] 1.4. Phương pháp thực hiện
+P39 [Normal] Nhóm sử dụng phân tích quy trình nghiệp vụ, mô hình hóa AS-IS/TO-BE, đặc tả quy tắc và Use Case, thiết kế mô hình dữ liệu, xây dựng nguyên mẫu, kiểm thử logic và thực nghiệm định lượng trên dữ liệu mô phỏng.
+P40 [Heading 2] 1.5. Cấu trúc hai giai đoạn
+P42 [Heading 1] 2. CƠ SỞ LÝ THUYẾT VÀ CÔNG VIỆC LIÊN QUAN
+P43 [Heading 2] 2.1. Quản lý ngân sách
+P44 [Normal] Quản lý ngân sách là quá trình xác định hạn mức cho một kỳ, phân bổ hạn mức cho nhóm chi, ghi nhận giao dịch và so sánh chi phí thực tế với kế hoạch. Trong đề tài, ngân sách tổng là giới hạn chi tiêu của kỳ; hạn mức nhóm là giới hạn tùy chọn theo danh mục.
+P45 [Heading 2] 2.2. Mô hình hóa quy trình
+P46 [Normal] AS-IS mô tả cách thức tác nghiệp hiện tại hoặc giả thuyết về hiện trạng; TO-BE mô tả quy trình đề xuất sau cải tiến. Sơ đồ quy trình giúp thể hiện trình tự công việc, điểm quyết định, tác nhân và luồng thông tin.
+P47 [Heading 2] 2.3. Dự báo và đánh giá mô hình
+P48 [Normal] Bài toán dự báo là ước lượng tổng chi cuối kỳ tại các mốc ngày 10, 15, 20 và 25, chỉ sử dụng dữ liệu có đến ngày dự báo. Các phương pháp gồm ngoại suy tuyến tính, tỷ lệ lũy kế điển hình, hồi quy tuyến tính, Random Forest và CatBoost. WAPE/MAE đánh giá sai số; tỷ lệ bắt đúng, báo sai, bỏ sót và chi phí giả định đánh giá cảnh báo.
+P49 [Heading 2] 2.4. Công nghệ và công cụ
+P51 [Heading 1] 3. GIAI ĐOẠN 1 – KHẢO SÁT VÀ PHÂN TÍCH HIỆN TRẠNG
+P52 [Heading 2] 3.1. Tổng quan quy trình
+P53 [Normal] Hai quy trình liên kết với nhau: quy trình lập kế hoạch tạo hạn mức; quy trình theo dõi ghi nhận chi tiêu thực tế và đối chiếu với hạn mức.
+P54 [Heading 2] 3.2. Quy trình 1 – Lập kế hoạch và phân bổ ngân sách (AS-IS)
+P56 [Normal] Luồng: bắt đầu kỳ → thu thập thu nhập → tổng hợp chi cố định → xem lịch sử → xác định tiền khả dụng → phân bổ hạn mức → kiểm tra → điều chỉnh hoặc lưu kế hoạch.
+P58 [Normal] Hình 1. Quy trình AS-IS lập kế hoạch và phân bổ ngân sách.
+P59 [Heading 2] 3.3. Quy trình 2 – Ghi nhận, theo dõi và kiểm soát chi tiêu (AS-IS)
+P61 [Normal] Luồng: phát sinh giao dịch → thanh toán → thu thập hóa đơn/lịch sử → kiểm tra → phân loại → ghi nhận → tổng hợp → đối chiếu hạn mức → tiếp tục theo dõi hoặc điều chỉnh.
+P63 [Normal] Hình 2. Quy trình AS-IS ghi nhận, theo dõi và kiểm soát chi tiêu.
+P64 [Heading 2] 3.4. Thực trạng và vấn đề
+P65 [Normal] Lưu ý: các mô tả AS-IS và khó khăn dưới đây là giả thuyết nghiệp vụ từ phân tích quy trình, chưa được xác minh bằng khảo sát/phỏng vấn. Không khẳng định mọi người dùng đều gặp các vấn đề này.
+P67 [Heading 2] 3.5. Vấn đề cốt lõi và ví dụ
+P68 [Normal] Vấn đề cốt lõi: người quản lý ngân sách có thể biết đã chi bao nhiêu nhưng chưa chắc có công cụ dự đoán tổng chi cuối kỳ, nhận biết sớm nguy cơ vượt hạn mức và hiểu nhóm chi đóng góp chính.
+P70 [Normal] Đây là ví dụ giả định để minh họa cách sử dụng dự báo, không phải dữ liệu khảo sát.
+P71 [Heading 2] 3.6. Yêu cầu nghiệp vụ
+P72 [List Bullet] Thiết lập ngân sách tổng theo kỳ và hạn mức tùy chọn theo nhóm chi.
+P73 [List Bullet] Ghi nhận giao dịch gồm ngày, số tiền, loại, nhóm, phương thức; lưu ngày giao dịch và thời điểm nhập.
+P74 [List Bullet] Cập nhật chi lũy kế; sửa/xóa có lưu vết; cảnh báo giao dịch nghi trùng.
+P75 [List Bullet] Dự báo tổng chi cuối kỳ tại các mốc định trước bằng dữ liệu có đến ngày mốc.
+P76 [List Bullet] Cảnh báo gồm dự báo, hạn mức, chênh lệch, nhóm chi chính và phương pháp.
+P77 [List Bullet] Cho phép xác nhận, bác bỏ hoặc hoãn; lưu quyết định và thời điểm.
+P78 [List Bullet] Đóng kỳ và đối chiếu dự báo/cảnh báo với tổng chi thực tế.
+P79 [Heading 1] 4. GIAI ĐOẠN 2 – ĐỀ XUẤT, THIẾT KẾ VÀ HIỆN THỰC
+P80 [Heading 2] 4.1. Định hướng giải pháp
+P81 [Normal] Hệ thống tập trung dữ liệu giao dịch, tự động tính chi lũy kế, dự báo tổng chi cuối kỳ tại các mốc theo dõi và phát cảnh báo khi dự báo đạt ngưỡng so với hạn mức. Hệ thống hỗ trợ ra quyết định; người dùng vẫn là người xác nhận cảnh báo và chọn hành động.
+P82 [Heading 2] 4.2. Quy trình đề xuất TO-BE
+P83 [Normal] Đầu kỳ người dùng đặt hạn mức. Trong kỳ, người dùng nhập giao dịch; hệ thống kiểm tra hợp lệ, phát hiện nghi trùng, cập nhật chi lũy kế và đánh dấu giao dịch vượt ngưỡng. Tại ngày 10, 15, 20 và 25, hệ thống dự báo bằng dữ liệu đến ngày đó, so sánh với hạn mức và tạo cảnh báo nếu đủ điều kiện. Người dùng xử lý cảnh báo; cuối kỳ hệ thống đối chiếu với tổng chi thực tế.
+P85 [Normal] Hình 3. Quy trình TO-BE đề xuất.
+P86 [Heading 2] 4.3. Kiến trúc chức năng
+P88 [Heading 2] 4.4. Quy tắc nghiệp vụ
+P90 [Normal] “Chốt” là quy tắc đã dùng nhất quán trong thiết kế/nguyên mẫu; “Đề xuất” và “Cần chốt” là nội dung cần thống nhất, không mặc nhiên là yêu cầu đã được giảng viên duyệt.
+P91 [Heading 2] 4.5. Use Case
+P93 [Heading 2] 4.6. Đặc tả Use Case chính
+P94 [Heading 3] UC01 – Đặt hoặc sửa hạn mức
+P96 [Heading 3] UC02 – Ghi giao dịch
+P98 [Heading 3] UC07 – Xử lý cảnh báo
+P100 [Heading 3] UC09 – Đóng kỳ và đối chiếu
+P102 [Heading 2] 4.7. Mô hình dữ liệu
+P103 [Normal] Mô hình gồm 10 thực thể: NguoiDung, KyNganSach, NhomChi, HanMuc, GiaoDich, GiaoDichPhienBan, DuBao, CanhBao, QuyetDinh và DoiChieuKy. HanMuc, GiaoDichPhienBan và QuyetDinh được thiết kế theo hướng lưu lịch sử để bảo đảm truy vết. DoiChieuKy lưu kết quả đối chiếu của mỗi kỳ.
+P105 [Heading 2] 4.8. Nguyên mẫu và kiểm thử
+P106 [Normal] Nguyên mẫu là trang web trong tệp nguyen-mau-ngan-sach.html, chạy trực tiếp trong trình duyệt. Luồng gồm đặt hạn mức, ghi giao dịch, kiểm tra nghi trùng, đánh dấu giao dịch vượt ngưỡng, chuyển ngày, dự báo/cảnh báo tại ngày 10/15/20/25, xử lý cảnh báo, đóng kỳ và đối chiếu. Dữ liệu mô phỏng được lưu trong trình duyệt.
+P108 [Normal] Module dự báo trong nguyên mẫu hiện dùng ngoại suy tuyến tính. Các mô hình trong notebook Python chưa được tích hợp vào web.
+P109 [Heading 2] 4.9. Thực nghiệm dự báo và cảnh báo
+P110 [Heading 3] 4.9.1. Câu hỏi nghiên cứu
+P111 [Normal] RQ1: Random Forest và CatBoost có dự báo tổng chi cuối kỳ chính xác hơn hồi quy tuyến tính và quy tắc đơn giản không? RQ2: Cảnh báo dựa trên dự báo sớm hơn bao nhiêu ngày và có mức báo sai/bỏ sót như thế nào?
+P112 [Heading 3] 4.9.2. Dữ liệu và thiết kế
+P114 [Normal] Tại mốc ngày 10, 15, 20, 25 chỉ dùng dữ liệu đến ngày đó; tổng chi cuối kỳ chỉ dùng để chấm điểm. Dữ liệu mô phỏng dùng seed 20261116; kết quả chỉ phản ánh các kịch bản đã tạo.
+P115 [Heading 3] 4.9.3. Kết quả RQ1 – WAPE
+P117 [Normal] WAPE càng thấp thì sai số tổng thể càng nhỏ. Các thuật toán học theo mốc tốt hơn hai quy tắc đơn giản ở các mốc đầu kỳ. Tuy nhiên, Random Forest và CatBoost không thể hiện lợi thế rõ so với hồi quy tuyến tính. Ngày 25, sai số các phương pháp gần nhau.
+P118 [Heading 3] 4.9.4. Kết quả RQ2 – cảnh báo
+P121 [Normal] Chi phí phụ thuộc hệ số k giả định. CatBoost thấp nhất tại k=2 và k=5; hồi quy tuyến tính thấp nhất tại k=3. Random Forest báo sai thấp nhất nhưng bỏ sót nhiều hơn. Tỷ lệ lũy kế điển hình bắt đúng nhiều kỳ vượt nhất nhưng báo sai cao. Các phương pháp dùng dữ liệu trong tháng tốt hơn rõ so với không cảnh báo hoặc luôn cảnh báo ngày 10.
+P122 [Heading 3] 4.9.5. Kiểm tra độ nhạy
+P123 [Normal] Lặp lại với 5 seed (100–104), mức nhiễu σ=0,12: WAPE ngày 20 trung bình là 5,3% (hồi quy tuyến tính), 5,4% (Random Forest), 5,2% (CatBoost). Chi phí k=3 trung bình lần lượt là 0,208; 0,231; 0,218. Hồi quy tuyến tính có chi phí thấp nhất ở 4/5 seed. Chưa có lợi thế ổn định của mô hình phi tuyến.
+P124 [Heading 2] 4.10. Đánh giá theo tiêu chí giảng viên
+P126 [Heading 2] 4.11. Kế hoạch nguồn lực và tiến độ
+P128 [Normal] Nhóm cần cập nhật tên thành viên, MSSV, thời hạn và mức độ hoàn thành thực tế trước khi nộp.
+P129 [Heading 2] 4.12. Rủi ro và kiểm soát
+P131 [Heading 1] 5. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+P132 [Normal] Đề tài đã mô hình hóa hai quy trình AS-IS và quy trình TO-BE, xác định 19 quy tắc nghiệp vụ, 10 Use Case, mô hình dữ liệu 10 thực thể và nguyên mẫu web với 16 kiểm thử logic đạt. Thực nghiệm mô phỏng cho thấy các mô hình dự báo theo mốc tốt hơn hai quy tắc đơn giản ở một số mốc đầu kỳ, nhưng Random Forest và CatBoost chưa thể hiện lợi thế rõ so với hồi quy tuyến tính. Kết quả chưa phải bằng chứng trên hộ thực tế.
+P133 [Heading 2] 5.1. Hạn chế
+P134 [List Bullet] AS-IS chưa được xác minh bằng khảo sát/phỏng vấn.
+P135 [List Bullet] Thực nghiệm dùng dữ liệu mô phỏng, chưa có dữ liệu giao dịch thật.
+P136 [List Bullet] Mô hình học máy trong notebook chưa tích hợp vào nguyên mẫu web.
+P137 [List Bullet] Chưa thử nghiệm người dùng, giao diện đa thiết bị và bảo mật triển khai.
+P138 [List Bullet] Một số tham số cảnh báo và định nghĩa vượt ngân sách còn cần thống nhất.
+P139 [Heading 2] 5.2. Hướng phát triển
+P140 [List Bullet] Khảo sát người dùng để kiểm chứng AS-IS.
+P141 [List Bullet] Thu thập dữ liệu thực có sự đồng ý và ẩn danh.
+P142 [List Bullet] Tích hợp mô hình dự báo phù hợp vào nguyên mẫu.
+P143 [List Bullet] Thử nghiệm người dùng, đánh giá khả năng hiểu cảnh báo và hành động.
+P144 [List Bullet] Mở rộng nhập sao kê, thu nhập không đều, kịch bản giảm chi và hộ nhiều thành viên.
+P145 [Heading 2] 5.3. Lộ trình
+P147 [Heading 1] TÀI LIỆU THAM KHẢO
+P148 [Normal] [1] Object Management Group, Business Process Model and Notation (BPMN), Version 2.0.2, 2014. https://www.omg.org/spec/BPMN/2.0.2
+P149 [Normal] [2] Object Management Group, Unified Modeling Language (UML), Version 2.5.1, 2017. https://www.omg.org/spec/UML/2.5.1
+P150 [Normal] [3] pandas development team, pandas documentation. https://pandas.pydata.org/docs/
+P151 [Normal] [4] NumPy Developers, NumPy documentation. https://numpy.org/doc/
+P152 [Normal] [5] scikit-learn developers, User Guide. https://scikit-learn.org/stable/user_guide.html
+P153 [Normal] [6] CatBoost, Documentation. https://catboost.ai/docs/
+P154 [Normal] [7] Python Software Foundation, Python Documentation. https://docs.python.org/3/
+P155 [Normal] [8] Tài liệu nội bộ nhóm: Báo cáo đồ án và notebook thực nghiệm dự báo ngân sách, 2026.
+P156 [Heading 1] PHỤ LỤC – SẢN PHẨM KÈM THEO
+T1R1 Nội dung | Phạm vi
+T1R2 Đối tượng | Một người dùng cá nhân quản lý một ngân sách.
+T1R3 Chức năng | Đặt hạn mức; ghi/sửa giao dịch; quản lý nhóm chi; xem chi lũy kế; dự báo; xử lý cảnh báo; đóng kỳ.
+T1R4 Dữ liệu | Dữ liệu mô phỏng cho thực nghiệm; nguyên mẫu lưu dữ liệu cục bộ trên trình duyệt.
+T1R5 Ngoài phạm vi | Kết nối ngân hàng/ví điện tử; nhiều thành viên; triển khai thương mại; thử nghiệm người dùng quy mô thực tế.
+T2R1 Giai đoạn | Nội dung | Đầu ra
+T2R2 Giai đoạn 1 – Khảo sát và phân tích | Bối cảnh, AS-IS, tác nhân, vấn đề, yêu cầu. | Sơ đồ AS-IS, danh sách vấn đề/yêu cầu.
+T2R3 Giai đoạn 2 – Giải pháp và đánh giá | TO-BE, thiết kế, nguyên mẫu, thực nghiệm. | Mô hình giải pháp, prototype, kết quả kiểm thử/thực nghiệm.
+T3R1 Công cụ | Vai trò
+T3R2 Python | Xử lý dữ liệu, sinh dữ liệu mô phỏng và thực nghiệm.
+T3R3 Pandas, NumPy | Làm sạch, biến đổi và tổng hợp dữ liệu.
+T3R4 Scikit-learn | Hồi quy tuyến tính, Random Forest và đánh giá.
+T3R5 CatBoost | Thử nghiệm mô hình boosting cho hồi quy.
+T3R6 HTML/JavaScript | Nguyên mẫu web trên trình duyệt.
+T3R7 Node.js | Chạy kiểm thử logic tự động.
+T3R8 SQLite/MySQL | Hướng lưu trữ khi phát triển hệ thống máy chủ; chưa thuộc nguyên mẫu hiện tại.
+T4R1 Thành phần | Mô tả
+T4R2 Tác nhân | Người dùng trực tiếp lập kế hoạch và quyết định hạn mức.
+T4R3 Nguồn thông tin | Thu nhập, chi cố định, lịch sử giao dịch, sao kê, hóa đơn, sổ tay/bảng tính.
+T4R4 Công cụ hiện tại | Sổ tay, Excel, Google Sheets hoặc ứng dụng tài chính cá nhân.
+T4R5 Điểm quyết định | Tổng hạn mức phân bổ có phù hợp với số tiền khả dụng không? Nếu chưa, điều chỉnh lại.
+T5R1 Thành phần | Mô tả
+T5R2 Tác nhân | Người dùng thực hiện giao dịch, ghi nhận và kiểm tra chi tiêu.
+T5R3 Nguồn giao dịch | Tiền mặt, thẻ, chuyển khoản, ví điện tử và chứng từ.
+T5R4 Công cụ hiện tại | Sổ ghi chép, bảng tính hoặc ứng dụng ngân hàng/ví điện tử.
+T5R5 Điểm quyết định | Chi tiêu còn trong hạn mức, gần đạt hay đã vượt hạn mức?
+T6R1 Thực trạng giả định | Nguyên nhân có thể | Ảnh hưởng
+T6R2 Dữ liệu thu chi phân tán | Nhiều phương thức thanh toán. | Khó tổng hợp, có nguy cơ thiếu/trùng.
+T6R3 Ghi nhận thủ công | Tự nhập và phân loại giao dịch. | Tốn thời gian, phụ thuộc tính kỷ luật.
+T6R4 Đối chiếu không liên tục | Kiểm tra theo từng thời điểm. | Có thể phát hiện nguy cơ muộn.
+T6R5 Thiếu dự báo cuối kỳ | Chủ yếu dựa vào số đã chi. | Khó biết có vượt hạn mức cuối kỳ không.
+T6R6 Khó xác định khoản cần rà soát | Thiếu thông tin giải thích. | Khó lựa chọn hành động phù hợp.
+T7R1 Thông tin minh họa | Giá trị
+T7R2 Ngân sách tháng | 5.000.000 VNĐ
+T7R3 Đã chi đến ngày 20 | 4.000.000 VNĐ
+T7R4 Ngày còn lại | 10
+T7R5 Dự báo chi thêm | 1.500.000 VNĐ
+T7R6 Tổng chi dự kiến | 5.500.000 VNĐ
+T7R7 Mức vượt dự kiến | 500.000 VNĐ
+T8R1 Thành phần | Chức năng
+T8R2 Giao diện | Nhập giao dịch, đặt hạn mức, xem tổng quan, xử lý cảnh báo.
+T8R3 Quản lý nghiệp vụ | Kiểm tra dữ liệu, quản lý kỳ/hạn mức/giao dịch, tính chi lũy kế, đóng kỳ.
+T8R4 Module dự báo | Tạo đặc trưng theo mốc và dự báo tổng chi cuối kỳ.
+T8R5 Module cảnh báo | So sánh dự báo với hạn mức, tạo cảnh báo có giải thích.
+T8R6 Lưu trữ | Lưu người dùng, kỳ, hạn mức, giao dịch, dự báo, cảnh báo, quyết định và đối chiếu.
+T9R1 Mã | Quy tắc | Trạng thái
+T9R2 BR01 | Mỗi ngân sách gắn với một kỳ tháng và một người dùng. | Chốt
+T9R3 BR02 | Hạn mức tổng bắt buộc; hạn mức nhóm tùy chọn. Tổng nhóm vượt tổng thì nhắc, không chặn. | Chốt
+T9R4 BR03 | Sửa hạn mức tạo phiên bản mới, không ghi đè. | Chốt
+T9R5 BR04 | Cảnh báo lưu phiên bản hạn mức đã dùng khi phát. | Chốt
+T9R6 BR05 | Giao dịch có ngày, số tiền > 0, loại, nhóm, phương thức; ngày không ở tương lai. | Chốt
+T9R7 BR06 | Lưu riêng ngày giao dịch và thời điểm nhập; dự báo ngày d chỉ dùng giao dịch đã nhập đến d. | Chốt
+T9R8 BR07 | Sửa/xóa giao dịch lưu phiên bản và tính lại chi lũy kế; cảnh báo cũ không bị viết lại. | Chốt
+T9R9 BR08 | Giao dịch nghi trùng (cùng ngày, số tiền, nhóm) thì hỏi người dùng, không tự xóa. | Đề xuất
+T9R10 BR09 | Dự báo tại ngày 10, 15, 20, 25; chỉ dùng dữ liệu đến ngày mốc. | Đề xuất
+T9R11 BR10 | Thiếu lịch sử thì dùng phương pháp dự phòng và gắn độ tin cậy thấp. | Chốt
+T9R12 BR11 | Cảnh báo khi dự báo >= θ × hạn mức tổng hiện hành; θ chọn trên tập kiểm định. | Đề xuất
+T9R13 BR12 | Cảnh báo gồm dự báo, hạn mức, chênh lệch, nhóm chi chính, phương pháp và ngày dữ liệu cuối. | Chốt
+T9R14 BR13 | Mỗi kỳ tối đa một cảnh báo đang mở; điều kiện phát lại cần chốt. | Cần chốt
+T9R15 BR14 | Người dùng xác nhận, bác bỏ kèm lý do hoặc hoãn; lưu hành động và thời điểm. | Chốt
+T9R16 BR15 | Bác bỏ không xóa cảnh báo; cuối kỳ đối chiếu tổng chi thực tế. | Chốt
+T9R17 BR16 | Giao dịch lớn hơn 3 lần trung vị nhóm hoặc hơn 30% hạn mức tổng vào danh sách rà soát. | Cần chốt
+T9R18 BR17 | Đóng kỳ thì đối chiếu; sửa sau đóng kỳ phải tạo phiên bản và ghi lý do. | Chốt
+T9R19 BR18 | Cần thống nhất định nghĩa vượt ngân sách theo hạn mức thời điểm cảnh báo hay cuối kỳ. | Cần chốt
+T9R20 BR19 | Dữ liệu người dùng chỉ người đó được truy cập. | Chốt
+T10R1 Mã | Use Case | Quy tắc liên quan
+T10R2 UC01 | Đặt hoặc sửa hạn mức | BR01–BR04
+T10R3 UC02 | Ghi giao dịch | BR05, BR06, BR08, BR16
+T10R4 UC03 | Sửa hoặc xóa giao dịch | BR07
+T10R5 UC04 | Quản lý nhóm chi | BR02
+T10R6 UC05 | Xem tổng quan và chi lũy kế | BR01, BR06
+T10R7 UC06 | Xem dự báo cuối kỳ | BR09, BR10
+T10R8 UC07 | Xử lý cảnh báo | BR11–BR15
+T10R9 UC08 | Rà soát giao dịch vượt ngưỡng | BR16
+T10R10 UC09 | Đóng kỳ và đối chiếu | BR17, BR18
+T10R11 UC10 | Xem lịch sử phiên bản và quyết định | BR03, BR07, BR14
+T11R1 Thành phần | Nội dung
+T11R2 Tiền điều kiện | Người dùng truy cập hệ thống; kỳ đang mở.
+T11R3 Luồng chính | Nhập hạn mức tổng/nhóm → kiểm tra quy tắc → lưu phiên bản mới → hiển thị hạn mức hiện hành.
+T11R4 Luồng thay thế | Nếu tổng hạn mức nhóm lớn hơn tổng, hiển thị nhắc nhở và cho chọn tiếp tục hoặc sửa.
+T11R5 Hậu điều kiện | Phiên bản cũ được giữ; cảnh báo sau đó tham chiếu phiên bản mới.
+T12R1 Thành phần | Nội dung
+T12R2 Tiền điều kiện | Kỳ ngân sách đang mở.
+T12R3 Luồng chính | Nhập ngày, số tiền, loại, nhóm, phương thức → kiểm tra hợp lệ → lưu ngày giao dịch và thời điểm nhập → cập nhật chi lũy kế.
+T12R4 Luồng thay thế | Nếu nghi trùng, hỏi giữ hay hủy; nếu vượt ngưỡng, đưa vào danh sách rà soát.
+T12R5 Hậu điều kiện | Chi lũy kế cập nhật; giao dịch được dùng ở mốc dự báo kế tiếp.
+T13R1 Thành phần | Nội dung
+T13R2 Tiền điều kiện | Có cảnh báo đang mở.
+T13R3 Luồng chính | Xem dự báo, hạn mức, chênh lệch, nhóm chi chính → xác nhận → chọn hoãn chi, điều chỉnh hạn mức hoặc giữ nguyên → lưu quyết định.
+T13R4 Luồng thay thế | Có thể bác bỏ kèm lý do hoặc hoãn; cảnh báo không bị xóa khi bác bỏ.
+T13R5 Hậu điều kiện | Cảnh báo và quyết định được lưu để truy vết.
+T14R1 Thành phần | Nội dung
+T14R2 Tiền điều kiện | Kỳ đã đến ngày cuối.
+T14R3 Luồng chính | Đóng kỳ → tính tổng chi thực tế → so sánh hạn mức → đối chiếu dự báo, cảnh báo và hành động.
+T14R4 Luồng thay thế | Giao dịch nhập muộn được bổ sung trước khi đóng; sửa sau đóng phải tạo phiên bản và ghi lý do.
+T14R5 Hậu điều kiện | Kỳ bị khóa; kết quả đối chiếu được lưu.
+T15R1 Thực thể | Vai trò
+T15R2 NguoiDung | Chủ sở hữu ngân sách.
+T15R3 KyNganSach | Kỳ quản lý ngân sách.
+T15R4 NhomChi | Danh mục nhóm chi.
+T15R5 HanMuc | Hạn mức tổng/nhóm theo phiên bản.
+T15R6 GiaoDich | Giao dịch hiện hành.
+T15R7 GiaoDichPhienBan | Lịch sử thay đổi giao dịch.
+T15R8 DuBao | Kết quả dự báo tại các mốc.
+T15R9 CanhBao | Nội dung và trạng thái cảnh báo.
+T15R10 QuyetDinh | Phản hồi và hành động người dùng.
+T15R11 DoiChieuKy | Tổng chi thực tế và kết quả cuối kỳ.
+T16R1 Nội dung | Kết quả
+T16R2 Số kiểm thử logic | 16
+T16R3 Trường hợp chính | Từ chối số tiền không dương/ngày tương lai; phát hiện nghi trùng; tính dự báo; giới hạn cảnh báo mở; bắt buộc lý do bác bỏ; tạo phiên bản hạn mức; đối chiếu tổng chi; khóa nhập sau đóng kỳ.
+T16R4 Kết quả | 16/16 kiểm thử logic đạt.
+T16R5 Giới hạn | Chưa kiểm thử đa thiết bị, bảo mật triển khai và người dùng thực tế.
+T17R1 Giả định | Thiết lập
+T17R2 Quy mô | 200 hộ, 24 tháng (01/2023–12/2024).
+T17R3 Chi cơ sở | Log-normal, trung bình 9,0 triệu đồng/tháng, độ lệch 0,4.
+T17R4 Mùa vụ | Tháng 1–2 tăng 20%; tháng 12 tăng 8%; xu hướng +0,5%/tháng.
+T17R5 Nhịp chi | Chi dồn đầu tháng; cuối tuần +20%; có nhiễu ngày.
+T17R6 Hạn mức | Chi kỳ vọng nhân biên 0%–14%.
+T17R7 Chia dữ liệu | Huấn luyện tháng 4–16; kiểm định tháng 17–20; kiểm tra tháng 21–24.
+T17R8 Tập kiểm tra | 800 kỳ-hộ; 34,5% kỳ vượt hạn mức; trung vị ngày vượt đầu tiên là ngày 28.
+T18R1 Phương pháp | Ngày 10 | Ngày 15 | Ngày 20 | Ngày 25
+T18R2 Hồi quy tuyến tính | 9,1% | 7,4% | 5,5% | 3,3%
+T18R3 Random Forest | 9,3% | 7,7% | 5,6% | 3,6%
+T18R4 CatBoost | 9,2% | 7,3% | 5,5% | 3,6%
+T18R5 Ngoại suy tuyến tính | 15,3% | 10,9% | 7,4% | 3,8%
+T18R6 Tỷ lệ lũy kế điển hình | 12,1% | 8,6% | 5,8% | 3,5%
+T19R1 Phương pháp | Chi phí k=2 | Chi phí k=3 | Chi phí k=5
+T19R2 Hồi quy tuyến tính | 0,174 | 0,215 | 0,290
+T19R3 Random Forest | 0,178 | 0,224 | 0,286
+T19R4 CatBoost | 0,170 | 0,222 | 0,269
+T19R5 Ngoại suy tuyến tính | 0,244 | 0,281 | 0,342
+T19R6 Tỷ lệ lũy kế điển hình | 0,201 | 0,230 | 0,281
+T19R7 Không cảnh báo | 0,690 | 1,035 | 1,725
+T19R8 Luôn cảnh báo ngày 10 | 0,655 | 0,655 | 0,655
+T20R1 Phương pháp (k=3) | Bắt đúng | Báo sai | Độ sớm | Báo sai / bỏ sót
+T20R2 Hồi quy tuyến tính | 89,1% | 15,6% | 14,2 ngày | 82 / 30
+T20R3 Random Forest | 85,5% | 11,3% | 14,1 ngày | 59 / 40
+T20R4 CatBoost | 86,6% | 12,8% | 13,9 ngày | 67 / 37
+T20R5 Ngoại suy tuyến tính | 89,1% | 25,8% | 15,7 ngày | 135 / 30
+T20R6 Tỷ lệ lũy kế điển hình | 92,8% | 23,7% | 15,1 ngày | 124 / 20
+T21R1 Tiêu chí | Minh chứng | Việc cần bổ sung
+T21R2 Phân tích hiện trạng | Hai AS-IS, tác nhân, vấn đề, yêu cầu. | Khảo sát/phỏng vấn xác minh.
+T21R3 Ứng dụng công nghệ | Nguyên mẫu web, Python, notebook. | Tích hợp mô hình vào web.
+T21R4 Đề xuất giải pháp | TO-BE, 19 BR, 10 UC, mô hình dữ liệu. | Chốt tham số nghiệp vụ.
+T21R5 Thuyết trình | Slide, demo, kết quả thực nghiệm. | Phân vai và chuẩn bị phản biện.
+T21R6 Làm việc nhóm | Kế hoạch công việc, báo cáo. | Điền thành viên, MSSV, tiến độ.
+T22R1 Công việc | Đầu ra | Phụ trách | Thời gian
+T22R2 Xác minh AS-IS | Khảo sát/phỏng vấn, sơ đồ cập nhật | ………… | Tuần …
+T22R3 Phân tích yêu cầu | BR, Use Case | ………… | Tuần …
+T22R4 Thiết kế | ERD, giao diện | ………… | Tuần …
+T22R5 Phát triển nguyên mẫu | Luồng web | ………… | Tuần …
+T22R6 Thực nghiệm | Notebook, bảng kết quả | ………… | Tuần …
+T22R7 Hoàn thiện | Kiểm thử, Word, PowerPoint | ………… | Tuần …
+T23R1 Rủi ro | Ảnh hưởng | Biện pháp
+T23R2 Thiếu dữ liệu thật | Khó khái quát dự báo. | Nêu giới hạn; thu thập có đồng ý, ẩn danh.
+T23R3 Giao dịch thiếu/trùng | Sai chi lũy kế. | Kiểm tra hợp lệ, phát hiện nghi trùng, lưu lịch sử.
+T23R4 Cảnh báo sai/bỏ sót | Giảm độ tin cậy. | Chọn ngưỡng trên tập kiểm định; theo dõi lỗi.
+T23R5 Khó giải thích mô hình | Người dùng khó ra quyết định. | Hiển thị hạn mức, dự báo, chênh lệch và nhóm chi.
+T23R6 Rò rỉ dữ liệu | Ảnh hưởng riêng tư. | Phân quyền, mã hóa khi triển khai, tối thiểu hóa dữ liệu.
+T24R1 Chặng | Nội dung | Kết quả
+T24R2 1. Xác minh nghiệp vụ | Khảo sát, phỏng vấn, rà soát yêu cầu. | AS-IS đã kiểm chứng.
+T24R3 2. Hoàn thiện nguyên mẫu | Tích hợp dự báo, giao diện và lưu trữ. | Luồng web thống nhất.
+T24R4 3. Đánh giá thực tế | Thử nghiệm người dùng và dữ liệu thật. | Bằng chứng khả dụng/độ tin cậy.
+T24R5 4. Mở rộng | Nhập sao kê, nhiều thành viên, what-if. | Phiên bản mở rộng/khóa luận.
+T25R1 Tệp | Mô tả
+T25R2 nguyen-mau-ngan-sach.html | Nguyên mẫu web.
+T25R3 kiem_thu_nguyen_mau.js | Bộ kiểm thử logic.
+T25R4 thuc_nghiem_du_bao_ngan_sach.ipynb | Notebook sinh dữ liệu và thực nghiệm.
+T25R5 du_lieu_mo_phong_tieng_viet.csv | Dữ liệu mô phỏng.

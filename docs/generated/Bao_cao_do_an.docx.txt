@@ -1,0 +1,170 @@
+P1 [Normal] BÁO CÁO ĐỒ ÁN MÔN HỌC
+P2 [Normal] Ngành Hệ thống thông tin
+P3 [Normal] XÂY DỰNG HỆ THỐNG QUẢN LÝ NGÂN SÁCH CHI TIÊU CÓ CẢNH BÁO SỚM NGUY CƠ VƯỢT NGÂN SÁCH
+P4 [Heading 1] 1. Tên đề tài và mô tả
+P5 [Normal] Tên đề tài: Xây dựng hệ thống quản lý ngân sách chi tiêu có cảnh báo sớm nguy cơ vượt ngân sách.
+P6 [Normal] Hệ thống hỗ trợ một người quản lý ngân sách đặt hạn mức theo kỳ, ghi nhận và phân loại giao dịch, theo dõi chi lũy kế, dự báo tổng chi cuối kỳ và cảnh báo sớm nguy cơ vượt ngân sách kèm lý do. Người dùng xác nhận hoặc bác bỏ cảnh báo rồi quyết định hoãn chi hay điều chỉnh hạn mức; mọi bước được lưu để đối chiếu cuối kỳ. Học máy là một module dự báo được thử nghiệm trong quy trình và so với các phương pháp đơn giản, không phải kết luận cam kết trước.
+P7 [Normal] Trọng tâm của đồ án là phân tích và thiết kế quy trình nghiệp vụ, quy tắc nghiệp vụ, use case và mô hình dữ liệu, kèm một nguyên mẫu web chạy trọn một luồng và một thực nghiệm so sánh phương pháp dự báo trên dữ liệu mô phỏng.
+P8 [Heading 1] 2. Thực trạng và vấn đề nghiệp vụ
+P9 [Normal] Quản lý ngân sách chi tiêu theo kỳ (thường là một tháng) gồm hai việc chính: đặt hạn mức chi tiêu cho kỳ, và ghi nhận các khoản chi để đối chiếu với hạn mức. Các khoản chi phát sinh qua nhiều hình thức như tiền mặt, thẻ, chuyển khoản và ví điện tử, nên theo dõi thủ công có thể gặp ba khó khăn. Đây là các giả thuyết của đề tài, chưa được kiểm chứng bằng khảo sát hay phỏng vấn:
+P10 [List Paragraph] Giao dịch có thể bị ghi thiếu hoặc ghi trùng, làm chi lũy kế không phản ánh đúng thực tế.
+P11 [List Paragraph] Việc đối chiếu với hạn mức thường diễn ra theo đợt, nên người dùng có thể chỉ biết mình đã vượt khi kỳ gần hoặc đã kết thúc.
+P12 [List Paragraph] Người dùng khó biết khoản chi nào cần rà soát trước khi quyết định cắt giảm.
+P13 [Normal] Vấn đề cần giải quyết: làm thế nào để người quản lý ngân sách biết sớm nguy cơ vượt hạn mức, hiểu lý do, và có cơ sở quyết định hoãn chi hoặc điều chỉnh hạn mức ngay trong kỳ.
+P14 [Heading 1] 3. Tác nhân và phạm vi
+P15 [List Paragraph] Tác nhân duy nhất: người dùng, đóng vai trò người quản lý ngân sách. Mỗi hộ hoặc cá nhân được coi là một người dùng quản lý một ngân sách.
+P16 [List Paragraph] Phạm vi lõi: ghi giao dịch; đặt hạn mức có phiên bản; cộng chi lũy kế; dự báo tổng chi cuối kỳ tại các mốc; cảnh báo kèm lý do; xác nhận hoặc bác bỏ; đối chiếu cuối kỳ; đánh dấu giao dịch vượt ngưỡng để rà soát.
+P17 [List Paragraph] Hướng mở rộng (không tính là đã hoàn thành): thu nhập không đều theo chu kỳ, mô hình chuỗi thời gian (ARIMA/SARIMA), thử kịch bản “nếu giảm chi nhóm này”, nhập từ sao kê, học từ phản hồi xác nhận/bác bỏ, hộ nhiều thành viên.
+P18 [Heading 1] 4. Phân tích quy trình
+P19 [Heading 2] 4.1. Quy trình hiện tại (AS-IS, giả thuyết)
+P20 [Normal] Người dùng tự dự tính thu nhập và chia hạn mức bằng sổ tay, bảng tính hoặc ứng dụng ngân hàng, ví điện tử. Trong kỳ, người dùng ghi các khoản chi khi nhớ hoặc khi có thông báo, rồi định kỳ cộng tổng để so với hạn mức. Việc phát hiện vượt hạn mức phụ thuộc vào tần suất tự kiểm tra. Mô tả này chưa được kiểm chứng; đề tài dùng nó làm cơ sở thiết kế.
+P22 [Normal] Hình 1. Quy trình AS-IS (giả thuyết)
+P23 [Heading 2] 4.2. Quy trình đề xuất (TO-BE)
+P24 [Normal] Đầu kỳ, người dùng đặt hạn mức và hệ thống lưu thành phiên bản. Trong kỳ, người dùng ghi giao dịch; hệ thống kiểm tra, phát hiện nghi trùng, cộng chi lũy kế và đánh dấu giao dịch vượt ngưỡng. Tại các mốc theo dõi, hệ thống gọi module dự báo chỉ với dữ liệu đã có đến ngày đó, so với hạn mức và tạo cảnh báo nếu dự báo vượt ngưỡng. Người dùng xác nhận, bác bỏ hoặc hoãn, rồi chọn hành động; quyết định được lưu. Cuối kỳ, hệ thống đối chiếu dự báo, cảnh báo và hành động với tổng chi thực tế.
+P26 [Normal] Hình 2. Quy trình TO-BE dạng làn bơi
+P27 [Heading 1] 5. Quy tắc nghiệp vụ
+P28 [Normal] Trạng thái “Chốt” là quy tắc đã dùng nhất quán trong thiết kế và nguyên mẫu; “Đề xuất” và “Cần chốt” là tham số do đồ án đề xuất, chưa được giảng viên duyệt.
+P30 [Heading 1] 6. Use case
+P31 [Normal] Đồ án xác định 10 use case, đặc tả chi tiết 4 use case chính.
+P33 [Heading 2] UC01 – Đặt hoặc sửa hạn mức
+P34 [List Paragraph] Tiền điều kiện: người dùng đã đăng nhập; kỳ đang mở.
+P35 [List Paragraph] Luồng chính: nhập hạn mức tổng (và hạn mức nhóm nếu cần); hệ thống kiểm tra BR02; lưu thành phiên bản mới có hiệu lực từ thời điểm đặt; hiển thị phiên bản hiện hành.
+P36 [List Paragraph] Luồng thay thế: tổng hạn mức nhóm lớn hơn hạn mức tổng thì hệ thống nhắc và cho chọn tiếp tục hoặc sửa.
+P37 [List Paragraph] Hậu điều kiện: phiên bản cũ vẫn được lưu; cảnh báo sau đó dùng phiên bản mới.
+P38 [Heading 2] UC02 – Ghi giao dịch
+P39 [List Paragraph] Tiền điều kiện: kỳ đang mở.
+P40 [List Paragraph] Luồng chính: nhập ngày, số tiền, loại, nhóm, phương thức; hệ thống kiểm tra BR05; lưu giao dịch cùng thời điểm nhập; cộng chi lũy kế.
+P41 [List Paragraph] Luồng thay thế: nghi trùng thì hỏi giữ hay hủy (BR08); giao dịch vượt ngưỡng thì vào danh sách rà soát (BR16).
+P42 [List Paragraph] Hậu điều kiện: chi lũy kế được cập nhật; dự báo ở mốc kế tiếp dùng giao dịch này.
+P43 [Heading 2] UC07 – Xử lý cảnh báo
+P44 [List Paragraph] Tiền điều kiện: có cảnh báo đang mở của kỳ.
+P45 [List Paragraph] Luồng chính: xem cảnh báo (dự báo, hạn mức, mức chênh, nhóm chi chính, phương pháp); chọn xác nhận; chọn hành động hoãn chi, điều chỉnh hạn mức (chuyển sang UC01) hoặc giữ nguyên; hệ thống lưu quyết định kèm thời điểm.
+P46 [List Paragraph] Luồng thay thế: bác bỏ kèm lý do bắt buộc; hoặc hoãn xem, cảnh báo vẫn mở và không phát lại theo BR13.
+P47 [List Paragraph] Hậu điều kiện: cảnh báo ở trạng thái đã xử lý; quyết định truy vết được.
+P48 [Heading 2] UC09 – Đóng kỳ và đối chiếu
+P49 [List Paragraph] Tiền điều kiện: kỳ đã đến ngày cuối.
+P50 [List Paragraph] Luồng chính: người dùng đóng kỳ; hệ thống tính tổng chi thực tế; so với hạn mức (BR18); đối chiếu từng dự báo, cảnh báo và hành động; hiển thị báo cáo đúng, sai, bỏ sót.
+P51 [List Paragraph] Luồng thay thế: còn giao dịch nhập muộn thì cho nhập bổ sung trước khi đóng; sửa sau khi đóng tạo phiên bản và ghi lý do (BR17).
+P52 [List Paragraph] Hậu điều kiện: kỳ bị khóa; kết quả đối chiếu được lưu.
+P53 [Heading 1] 7. Mô hình dữ liệu
+P54 [Normal] Mô hình gồm 10 thực thể: NguoiDung, KyNganSach, NhomChi, HanMuc, GiaoDich, GiaoDichPhienBan, DuBao, CanhBao, QuyetDinh và DoiChieuKy. Hình 3 vẽ 9 thực thể; DoiChieuKy (mỗi kỳ có một bản đối chiếu, gồm tổng chi thực tế, cờ vượt và kết quả từng cảnh báo) không vẽ trong hình. Ba bảng HanMuc, GiaoDichPhienBan và QuyetDinh chỉ được thêm dòng, không sửa hoặc xóa, để bảo đảm truy vết (BR03, BR07, BR14).
+P56 [Normal] Hình 3. Mô hình dữ liệu (ERD)
+P57 [Heading 1] 8. Nguyên mẫu và kiểm thử
+P58 [Normal] Nguyên mẫu là một trang web chạy trọn một luồng: đặt hạn mức, ghi giao dịch (kiểm tra nghi trùng, đánh dấu giao dịch vượt ngưỡng), chuyển ngày trong kỳ, dự báo và cảnh báo tại các mốc 10, 15, 20, 25, xử lý cảnh báo, đóng kỳ và đối chiếu. Mã nguồn nằm trong tệp nguyen-mau-ngan-sach.html (một tệp, chạy trực tiếp trong trình duyệt). Dữ liệu trong nguyên mẫu là mô phỏng và được lưu trong trình duyệt của người dùng.
+P59 [Normal] Kiểm thử: 16 kiểm thử logic tự động (tệp kiem_thu_nguyen_mau.js, chạy bằng Node) đều đạt. Các kiểm thử bao gồm: từ chối số tiền không dương và ngày ở tương lai; phát hiện nghi trùng; dự báo bằng chi lũy kế chia số ngày nhân 30; mỗi kỳ tối đa một cảnh báo đang mở; bác bỏ bắt buộc có lý do; điều chỉnh hạn mức tạo phiên bản mới; kết quả đóng kỳ khớp tổng chi; khóa nhập liệu sau khi đóng kỳ. Các kiểm thử này chỉ bao phủ logic nghiệp vụ, chưa kiểm thử giao diện trên nhiều thiết bị và chưa có thử nghiệm với người dùng.
+P60 [Normal] Giới hạn: module dự báo trong nguyên mẫu hiện dùng ngoại suy tuyến tính. Các mô hình ở mục 9 chạy riêng trong notebook Python và chưa được tích hợp vào nguyên mẫu web.
+P61 [Heading 1] 9. Thực nghiệm dự báo và cảnh báo (RQ1, RQ2)
+P62 [Heading 2] 9.1. Câu hỏi nghiên cứu
+P63 [List Paragraph] RQ1: Ở các mốc theo dõi, các mô hình học máy (Random Forest, CatBoost) có dự báo tổng chi cuối kỳ chính xác hơn hồi quy tuyến tính (baseline) và các quy tắc đơn giản không?
+P64 [List Paragraph] RQ2: Cảnh báo dựa trên dự báo sớm hơn bao nhiêu ngày và sai bao nhiêu khi dùng các mô hình này so với baseline và các quy tắc đơn giản?
+P65 [Normal] Một mô hình học máy chỉ được coi là tốt hơn khi WAPE thấp hơn baseline hồi quy tuyến tính ở mốc được xét và khoảng tin cậy bootstrap theo hộ của chênh lệch không chứa 0.
+P66 [Heading 2] 9.2. Dữ liệu mô phỏng và giả định
+P67 [Normal] Do chưa có chuỗi giao dịch thật có ngày và quyền sử dụng phù hợp, đồ án dùng dữ liệu mô phỏng. Toàn bộ giả định được công bố trong notebook thuc_nghiem_du_bao_ngan_sach.ipynb kèm seed 20261116; dữ liệu sinh ra nằm trong du_lieu_mo_phong_tieng_viet.csv. Kết quả chỉ áp dụng cho các kịch bản đã tạo, không phải bằng chứng về hiệu quả trên hộ thực tế.
+P69 [Heading 2] 9.3. Phương pháp
+P70 [List Paragraph] Tại mốc d (10, 15, 20, 25) chỉ dùng dữ liệu đến ngày d; tổng chi cuối kỳ chỉ dùng để chấm điểm.
+P71 [List Paragraph] Hai quy tắc đơn giản: ngoại suy tuyến tính; tỷ lệ chi lũy kế điển hình (trung vị trên tập huấn luyện). Hai quy tắc này làm mốc tham khảo, không tính là thuật toán học máy.
+P72 [List Paragraph] Ba thuật toán học theo bảng mốc, dùng chung cho mọi hộ: hồi quy tuyến tính (baseline), Random Forest (300 cây, tối thiểu 5 mẫu mỗi lá) và CatBoost (500 vòng, độ sâu 4, tốc độ học 0,05). Có 7 đặc trưng: ngày mốc, tháng trong năm và 5 tỷ lệ so với hạn mức (ước lượng tuyến tính, chi tháng trước, trung bình 3 tháng, tốc độ chi 5 ngày gần nhất, chi lũy kế). Mục tiêu dự báo là tổng chi chia hạn mức. Siêu tham số đặt cố định, tập kiểm định chỉ dùng để chọn ngưỡng θ.
+P73 [List Paragraph] Chỉ số RQ1: WAPE (tổng sai số tuyệt đối chia tổng chi thực tế) và MAE; khoảng tin cậy 95% bootstrap theo hộ (1000 lần lấy mẫu) cho hiệu WAPE so với baseline hồi quy tuyến tính.
+P74 [List Paragraph] Chỉ số RQ2: cảnh báo khi dự báo lớn hơn hoặc bằng θ nhân hạn mức, θ chọn trên tập kiểm định. Báo sai là kỳ không vượt nhưng có cảnh báo; bỏ sót là kỳ vượt mà không có cảnh báo trước ngày vượt thực tế. Chi phí mỗi kỳ = (báo sai × 1 + bỏ sót × k) chia số kỳ, với k = 2, 3, 5 (giả định về mức nghiêm trọng, không phải chi phí thật). Các mốc tham chiếu: không bao giờ cảnh báo và luôn cảnh báo ở ngày 10.
+P75 [Heading 2] 9.4. Kết quả RQ1
+P76 [Normal] Bảng 1. WAPE theo mốc theo dõi (tập kiểm tra)
+P78 [Normal] Bảng 2. Chênh lệch WAPE so với baseline hồi quy tuyến tính (điểm phần trăm, khoảng tin cậy 95%; âm nghĩa là tốt hơn baseline)
+P81 [Normal] Hình 4. WAPE theo mốc theo dõi
+P82 [Normal] Trong kịch bản mô phỏng, cả ba thuật toán học theo mốc có WAPE thấp hơn hai quy tắc đơn giản ở các mốc 10, 15 và 20; chênh lệch lớn nhất ở ngày 10 (hồi quy tuyến tính 9,1% so với 12,1% của tỷ lệ lũy kế và 15,3% của ngoại suy tuyến tính) và chỉ còn 0,2 đến 0,3 điểm phần trăm ở ngày 20. Ở ngày 25, mọi phương pháp gần như ngang nhau (3,3% đến 3,8%). Tuy nhiên, hai mô hình phi tuyến không tốt hơn baseline hồi quy tuyến tính: khoảng tin cậy cho thấy CatBoost không khác baseline ở ngày 10, 15 và 20 và kém hơn ở ngày 25; Random Forest kém hơn baseline ở ngày 15 và 25, và không khác baseline ở ngày 10 và 20 (cận dưới làm tròn thành -0,0). Vì vậy dữ liệu mô phỏng này không cho thấy lợi thế của học máy phi tuyến so với hồi quy tuyến tính trên các đặc trưng đã chọn. Báo cáo không tính khoảng tin cậy cho so sánh với hai quy tắc, nên các chênh lệch đó chỉ là điểm ước lượng.
+P83 [Heading 2] 9.5. Kết quả RQ2
+P84 [Normal] Bảng 3. Chi phí trung bình mỗi kỳ (thấp hơn là tốt hơn)
+P86 [Normal] Bảng 4. Chi tiết cảnh báo khi k = 3 (tập kiểm tra, 276 kỳ vượt)
+P89 [Normal] Hình 5. Chi phí theo hệ số k
+P90 [Normal] Thuật toán có chi phí thấp nhất phụ thuộc vào k nhưng khoảng cách giữa ba thuật toán nhỏ: CatBoost thấp nhất ở k = 2 (0,170) và k = 5 (0,269), hồi quy tuyến tính thấp nhất ở k = 3 (0,215). Các thuật toán đánh đổi khác nhau: Random Forest báo sai ít nhất (11,3%) nhưng bắt đúng ít nhất (85,5%) và bỏ sót nhiều nhất (40 kỳ); hồi quy tuyến tính bắt đúng 89,1% với 15,6% báo sai. Tỷ lệ lũy kế điển hình bắt đúng nhiều kỳ vượt nhất (92,8%) và bỏ sót ít nhất (20 kỳ) nhưng báo sai nhiều (23,7%), nên chi phí cao hơn ba thuật toán học ở k = 2 và k = 3; ở k = 5 chi phí của nó (0,281) thấp hơn hồi quy tuyến tính (0,290) và Random Forest (0,286). Mọi phương pháp dựa trên dữ liệu trong tháng đều tốt hơn rõ rệt so với không cảnh báo hoặc luôn cảnh báo ở ngày 10. Với các phương pháp đã nêu, cảnh báo đúng phát sớm hơn ngày vượt thực tế trung bình khoảng 14 đến 16 ngày (ngày vượt có trung vị là ngày 28).
+P91 [Heading 2] 9.6. Kiểm tra độ nhạy
+P92 [Normal] Thực nghiệm được lặp lại với 5 seed (100 đến 104) ở mức nhiễu σ = 0,12, mỗi lần sinh dữ liệu mới, huấn luyện và chọn ngưỡng lại.
+P93 [Normal] Bảng 5. Độ nhạy theo seed (σ = 0,12; trung bình 5 seed; chi phí tại k = 3)
+P95 [Normal] Ở ngày 20, WAPE trung bình của ba thuật toán chênh nhau chưa đến 0,2 điểm phần trăm (5,2% đến 5,4%); thuật toán có WAPE thấp nhất thay đổi theo seed (CatBoost 3/5, hồi quy tuyến tính 2/5, Random Forest 0/5). Về chi phí ở k = 3, hồi quy tuyến tính thấp nhất trong 4/5 seed, CatBoost trong 1/5. Các seed cho cùng kết luận: không có lợi thế rõ của học máy phi tuyến so với hồi quy tuyến tính. Độ nhạy chỉ kiểm tra ở một mức nhiễu (σ = 0,12).
+P96 [Heading 2] 9.7. Diễn giải thận trọng
+P97 [List Paragraph] Kết quả thuộc về trình sinh dữ liệu: trình này có sẵn nhịp chi dồn đầu tháng theo hộ và mùa vụ. Hồi quy tuyến tính trên các đặc trưng đã chọn có thể đã nắm được phần lớn cấu trúc này, nên mô hình phi tuyến không có thêm lợi thế. Trên dữ liệu thật, thứ hạng giữa các thuật toán có thể khác.
+P98 [List Paragraph] Chênh lệch giữa ba thuật toán là nhỏ về giá trị tuyệt đối, và hồi quy tuyến tính (đơn giản, dễ giải thích) không kém hai mô hình phi tuyến. Với một ứng dụng thực tế, hồi quy tuyến tính hoặc phương pháp tỷ lệ lũy kế điển hình là ứng viên hợp lý để tích hợp trước vào nguyên mẫu.
+P99 [List Paragraph] Chi phí phụ thuộc vào hệ số k chọn tùy ý: thuật toán có chi phí thấp nhất đổi giữa CatBoost (k = 2 và 5) và hồi quy tuyến tính (k = 3), nên không nên xếp hạng chắc chắn theo một giá trị k.
+P100 [List Paragraph] Đồ án chưa đánh giá phát hiện giao dịch bất thường: nhãn bất thường trong dữ liệu mô phỏng chỉ phản ánh kịch bản chèn, và quy tắc ngưỡng chỉ là gợi ý rà soát.
+P101 [List Paragraph] Thực nghiệm không có đối chứng loại hạn mức khỏi đặc trưng: vì mọi đặc trưng và mục tiêu đều chia cho hạn mức, chưa loại trừ được việc mô hình tận dụng thông tin từ hạn mức.
+P102 [Heading 1] 10. Giới hạn và rủi ro
+P103 [List Paragraph] Toàn bộ thực nghiệm dùng dữ liệu mô phỏng; chưa có dữ liệu giao dịch thật và chưa có thử nghiệm với người dùng, nên đồ án không kết luận rằng cảnh báo cải thiện hành vi chi tiêu.
+P104 [List Paragraph] Quy trình AS-IS và các khó khăn nêu ở mục 2 là giả thuyết, chưa được kiểm chứng bằng phỏng vấn hay khảo sát.
+P105 [List Paragraph] Đồ án chưa khảo sát chi tiết các ứng dụng quản lý chi tiêu hiện có (ví dụ Money Lover, MISA MoneyKeeper) nên chưa khẳng định điểm khác biệt so với giải pháp hiện có.
+P106 [List Paragraph] Nguyên mẫu dùng ngoại suy tuyến tính; các mô hình trong notebook chưa được tích hợp.
+P107 [List Paragraph] Tập kiểm tra gồm 4 tháng của 200 hộ mô phỏng; các tháng của cùng một hộ không độc lập, nên khoảng tin cậy được tính bootstrap theo hộ.
+P108 [List Paragraph] Các tham số mốc theo dõi, ngưỡng giao dịch lạ, biên phát lại cảnh báo và định nghĩa vượt ngân sách chưa được giảng viên duyệt.
+P109 [Heading 1] 11. Kết luận và hướng phát triển
+P110 [Normal] Đồ án đã mô hình hóa quy trình quản lý ngân sách có người dùng ra quyết định (AS-IS, TO-BE), xác định 19 quy tắc nghiệp vụ, 10 use case, mô hình dữ liệu truy vết được, và dựng nguyên mẫu web chạy trọn một luồng với 16 kiểm thử logic đạt. Trong thực nghiệm mô phỏng, các mô hình học theo mốc (hồi quy tuyến tính, Random Forest, CatBoost) dự báo chính xác hơn hai quy tắc đơn giản ở các mốc sớm của tháng, nhưng Random Forest và CatBoost không tốt hơn baseline hồi quy tuyến tính; chi phí cảnh báo giữa ba thuật toán chênh nhau ít và thuật toán thấp nhất đổi theo k. Kết quả chưa phải bằng chứng trên hộ thực tế.
+P111 [Normal] Hướng phát triển: kiểm chứng AS-IS bằng phỏng vấn; thu thập chuỗi giao dịch thật có sự đồng ý để đánh giá ngoài mô phỏng; tích hợp module dự báo theo mốc (hồi quy tuyến tính hoặc mô hình khác) vào nguyên mẫu; thử nghiệm với người dùng để đánh giá việc hiểu lý do cảnh báo và hành động đã chọn; mở rộng thu nhập không đều, kịch bản “nếu giảm chi”, nhập từ sao kê, hộ nhiều thành viên.
+P112 [Heading 1] Phụ lục. Sản phẩm kèm theo và phân công
+P113 [List Paragraph] nguyen-mau-ngan-sach.html: nguyên mẫu web (một tệp).
+P114 [List Paragraph] kiem_thu_nguyen_mau.js: bộ kiểm thử logic của nguyên mẫu.
+P115 [List Paragraph] thuc_nghiem_du_bao_ngan_sach.ipynb: notebook sinh dữ liệu mô phỏng, huấn luyện ba thuật toán và chạy thực nghiệm RQ1, RQ2, độ nhạy; du_lieu_mo_phong_tieng_viet.csv: dữ liệu mô phỏng xuất ra từ notebook.
+T1R1 Mã | Quy tắc | Trạng thái
+T1R2 BR01 | Mỗi ngân sách gắn với một kỳ (tháng dương lịch) và một người dùng. | Chốt
+T1R3 BR02 | Hạn mức tổng bắt buộc; hạn mức nhóm tùy chọn. Tổng hạn mức nhóm lớn hơn hạn mức tổng thì hệ thống nhắc, không chặn. | Chốt
+T1R4 BR03 | Hạn mức có hiệu lực từ thời điểm đặt. Mỗi lần sửa tạo phiên bản mới, không ghi đè. | Chốt
+T1R5 BR04 | Mỗi cảnh báo ghi phiên bản hạn mức đã dùng khi phát. | Chốt
+T1R6 BR05 | Giao dịch gồm ngày, số tiền lớn hơn 0, loại, nhóm, phương thức; ngày không ở tương lai. | Chốt
+T1R7 BR06 | Lưu riêng ngày giao dịch và thời điểm nhập. Dự báo tại ngày d chỉ dùng giao dịch đã nhập đến d. | Chốt
+T1R8 BR07 | Sửa hoặc xóa giao dịch lưu phiên bản (xóa mềm) và tính lại chi lũy kế. Cảnh báo đã phát không bị viết lại. | Chốt
+T1R9 BR08 | Giao dịch nghi trùng (cùng ngày, số tiền, nhóm) thì hỏi người dùng, không tự xóa. | Đề xuất
+T1R10 BR09 | Dự báo chạy ở các mốc cố định của kỳ, chỉ dùng dữ liệu đến ngày d. Mốc: ngày 10, 15, 20, 25. | Đề xuất
+T1R11 BR10 | Thiếu lịch sử hoặc thiếu giao dịch thì dùng phương pháp dự phòng, gắn nhãn độ tin cậy thấp và nêu dữ liệu thiếu. | Chốt
+T1R12 BR11 | Phát cảnh báo khi dự báo tổng chi lớn hơn hoặc bằng θ nhân hạn mức tổng hiện hành; θ chọn trên tập kiểm định. | Đề xuất
+T1R13 BR12 | Mỗi cảnh báo gồm dự báo, hạn mức, mức chênh, nhóm chi đóng góp chính, phương pháp và ngày dữ liệu cuối. | Chốt
+T1R14 BR13 | Mỗi kỳ chỉ có một cảnh báo đang mở. Chỉ phát lại khi dự báo tăng thêm 5% so với lần trước, hạn mức đổi, hoặc cảnh báo cũ đã xử lý. | Cần chốt
+T1R15 BR14 | Người dùng xác nhận, bác bỏ (kèm lý do) hoặc hoãn; kèm hành động hoãn chi, điều chỉnh hạn mức hoặc giữ nguyên. Lưu thời điểm quyết định. | Chốt
+T1R16 BR15 | Bác bỏ không xóa cảnh báo. Đối chiếu cuối kỳ so với tổng chi thực tế, không so với quyết định của người dùng. | Chốt
+T1R17 BR16 | Giao dịch lớn hơn 3 lần trung vị cùng nhóm hoặc hơn 30% hạn mức tổng vào danh sách rà soát. Chỉ là gợi ý, không tự động là sai, không chặn việc ghi. | Cần chốt
+T1R18 BR17 | Đóng kỳ: đối chiếu dự báo, cảnh báo, hành động với tổng chi thực tế. Sửa dữ liệu sau khi đóng phải tạo phiên bản và ghi lý do. | Chốt
+T1R19 BR18 | Vượt ngân sách là tổng chi cuối kỳ lớn hơn hạn mức tổng hiệu lực cuối kỳ. Chưa chốt dùng hạn mức tại thời điểm cảnh báo hay cuối kỳ. | Cần chốt
+T1R20 BR19 | Dữ liệu của một người dùng chỉ người đó được truy cập. | Chốt
+T2R1 Mã | Use case | Quy tắc liên quan
+T2R2 UC01 | Đặt hoặc sửa hạn mức | BR01–BR04
+T2R3 UC02 | Ghi giao dịch | BR05, BR06, BR08, BR16
+T2R4 UC03 | Sửa hoặc xóa giao dịch | BR07
+T2R5 UC04 | Quản lý nhóm chi | BR02
+T2R6 UC05 | Xem tổng quan ngân sách và chi lũy kế | BR01, BR06
+T2R7 UC06 | Xem dự báo cuối kỳ | BR09, BR10
+T2R8 UC07 | Xử lý cảnh báo | BR11–BR15
+T2R9 UC08 | Rà soát giao dịch vượt ngưỡng | BR16
+T2R10 UC09 | Đóng kỳ và đối chiếu | BR17, BR18
+T2R11 UC10 | Xem lịch sử phiên bản và quyết định | BR03, BR07, BR14
+T3R1 Giả định | Giá trị
+T3R2 Số hộ, số tháng | 200 hộ, 24 tháng (2023-01 đến 2024-12)
+T3R3 Chi cơ sở của hộ | Phân phối lôgarit chuẩn, trung bình 9,0 triệu đồng/tháng, độ lệch 0,4
+T3R4 Mùa vụ | Tháng 1–2 tăng 20% (Tết), tháng 12 tăng 8%, xu hướng +0,5% mỗi tháng
+T3R5 Nhiễu tổng chi tháng (σ) | 0,12; độ nhạy thử bằng 5 seed khác ở cùng mức nhiễu
+T3R6 Nhịp chi trong tháng | Chi dồn đầu tháng theo hệ số riêng của từng hộ, cuối tuần +20%, nhiễu ngày σ = 0,45, chi mỗi ngày làm tròn đến 50 nghìn đồng
+T3R7 Hạn mức | Chi kỳ vọng nhân (1 + biên), biên từ 0% đến 14% theo từng hộ; làm tròn đến 100 nghìn đồng
+T3R8 Bất thường chèn vào | Đột biến đơn lẻ 6% số kỳ; chuỗi chi cao 6% số kỳ (không dùng để đánh giá)
+T3R9 Chia dữ liệu | Theo thời gian: huấn luyện tháng 4–16, kiểm định tháng 17–20, kiểm tra tháng 21–24
+T3R10 Tập kiểm tra | 800 kỳ-hộ, 34,5% kỳ vượt hạn mức, ngày vượt đầu tiên có trung vị là ngày 28
+T4R1 Phương pháp | Ngày 10 | Ngày 15 | Ngày 20 | Ngày 25
+T4R2 Hồi quy tuyến tính (baseline) | 9,1% | 7,4% | 5,5% | 3,3%
+T4R3 Random Forest | 9,3% | 7,7% | 5,6% | 3,6%
+T4R4 CatBoost | 9,2% | 7,3% | 5,5% | 3,6%
+T4R5 Ngoại suy tuyến tính (quy tắc) | 15,3% | 10,9% | 7,4% | 3,8%
+T4R6 Tỷ lệ lũy kế điển hình (quy tắc) | 12,1% | 8,6% | 5,8% | 3,5%
+T5R1 So sánh | Ngày 10 | Ngày 15 | Ngày 20 | Ngày 25
+T5R2 Random Forest trừ hồi quy tuyến tính | [-0,0; 0,4] | [0,1; 0,5] | [-0,0; 0,2] | [0,2; 0,4]
+T5R3 CatBoost trừ hồi quy tuyến tính | [-0,1; 0,2] | [-0,2; 0,1] | [-0,1; 0,2] | [0,2; 0,4]
+T6R1 Phương pháp | k = 2 | k = 3 | k = 5
+T6R2 Hồi quy tuyến tính (baseline) | 0,174 | 0,215 | 0,290
+T6R3 Random Forest | 0,178 | 0,224 | 0,286
+T6R4 CatBoost | 0,170 | 0,222 | 0,269
+T6R5 Ngoại suy tuyến tính (quy tắc) | 0,244 | 0,281 | 0,342
+T6R6 Tỷ lệ lũy kế điển hình (quy tắc) | 0,201 | 0,230 | 0,281
+T6R7 Không bao giờ cảnh báo | 0,690 | 1,035 | 1,725
+T6R8 Luôn cảnh báo ở ngày 10 | 0,655 | 0,655 | 0,655
+T7R1 Phương pháp | θ | Bắt đúng | Báo sai | Độ sớm (ngày) | Báo sai (kỳ) | Bỏ sót (kỳ)
+T7R2 Hồi quy tuyến tính (baseline) | 1,01 | 89,1% | 15,6% | 14,2 | 82 | 30
+T7R3 Random Forest | 1,03 | 85,5% | 11,3% | 14,1 | 59 | 40
+T7R4 CatBoost | 1,03 | 86,6% | 12,8% | 13,9 | 67 | 37
+T7R5 Ngoại suy tuyến tính (quy tắc) | 1,07 | 89,1% | 25,8% | 15,7 | 135 | 30
+T7R6 Tỷ lệ lũy kế điển hình (quy tắc) | 1,00 | 92,8% | 23,7% | 15,1 | 124 | 20
+T8R1 Chỉ số | Hồi quy tuyến tính | Random Forest | CatBoost
+T8R2 WAPE ngày 20 (trung bình) | 5,3% | 5,4% | 5,2%
+T8R3 Chi phí k = 3 (trung bình) | 0,208 | 0,231 | 0,218
+T8R4 Số seed có chi phí k = 3 thấp nhất | 4/5 | 0/5 | 1/5
