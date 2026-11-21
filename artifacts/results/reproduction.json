@@ -1,6 +1,6 @@
 {
-  "status": "FAIL",
-  "scope": "quick",
+  "status": "PASS_WITH_ENV_DRIFT",
+  "scope": "full",
   "note": "Chỉ áp dụng cho các kịch bản đã tạo.",
   "config": {
     "seed": 20261116,
@@ -26,13 +26,375 @@
     "streak_probability": 0.06
   },
   "config_hash": "335d5cdbe8e0c2aab06b5e466b0bd725a3a071cfa52283f7a5d8f778a43d6e2d",
-  "git_sha": "36e7435e03678ecbed84678a77aad8e8a70dd286",
+  "git_sha": "19af833c561dabd34a541d08df0f71626e2b8d12",
   "python_version": "3.11.9",
   "library_versions": {
     "numpy": "2.2.3",
     "pandas": "2.2.3",
     "scikit-learn": "1.6.1",
     "xgboost": "2.1.4"
+  },
+  "diagnosis_proof": {
+    "pass": true,
+    "data_exact": true,
+    "features_exact": true,
+    "splits_exact": true,
+    "ratios_exact": true,
+    "predictions_within_rule": true,
+    "scores_exact": true,
+    "path": "artifacts/results/p1_drift_diagnosis.json",
+    "sha256": "1170305d38738b4b3f95623a12a23da74cc15b4fa8a66de9ccf44587d3c02d02",
+    "library_versions": {
+      "numpy": "2.2.3",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1",
+      "xgboost": "2.1.4"
+    },
+    "n_jobs": 1
+  },
+  "legacy_reference": {
+    "source": "prompts/P1_loi_khoa_hoc_tai_lap.md and legacy/thuc_nghiem_du_bao_ngan_sach.ipynb",
+    "seed": 20261116,
+    "sigma": 0.12,
+    "shape": [
+      4200,
+      17
+    ],
+    "over_rate_rounded": 0.356,
+    "split_periods": {
+      "train": 2600,
+      "validation": 800,
+      "test": 800
+    },
+    "test_over_periods": 276,
+    "wape_percent": {
+      "lr": [
+        9.1,
+        7.4,
+        5.5,
+        3.3
+      ],
+      "rf": [
+        9.3,
+        7.7,
+        5.6,
+        3.6
+      ],
+      "xgb": [
+        9.3,
+        7.6,
+        5.8,
+        3.9
+      ],
+      "linear": [
+        15.3,
+        10.9,
+        7.4,
+        3.8
+      ],
+      "ratio": [
+        12.1,
+        8.6,
+        5.8,
+        3.5
+      ]
+    },
+    "cost": {
+      "lr": [
+        0.174,
+        0.215,
+        0.29
+      ],
+      "rf": [
+        0.178,
+        0.224,
+        0.286
+      ],
+      "xgb": [
+        0.185,
+        0.23,
+        0.284
+      ],
+      "linear": [
+        0.244,
+        0.281,
+        0.342
+      ],
+      "ratio": [
+        0.201,
+        0.23,
+        0.281
+      ],
+      "never": [
+        0.69,
+        1.035,
+        1.725
+      ],
+      "always": [
+        0.655,
+        0.655,
+        0.655
+      ]
+    },
+    "k3": {
+      "lr": {
+        "theta": 1.01,
+        "recall": 0.891,
+        "false_alarm_rate": 0.156,
+        "lead_days": 14.179,
+        "false_alarms": 82,
+        "misses": 30
+      },
+      "rf": {
+        "theta": 1.03,
+        "false_alarms": 59,
+        "misses": 40
+      },
+      "xgb": {
+        "theta": 1.0,
+        "false_alarms": 124,
+        "misses": 20
+      },
+      "linear": {
+        "theta": 1.07,
+        "recall": 0.891,
+        "false_alarm_rate": 0.258,
+        "lead_days": 15.683,
+        "false_alarms": 135,
+        "misses": 30
+      },
+      "ratio": {
+        "theta": 1.0,
+        "recall": 0.928,
+        "false_alarm_rate": 0.237,
+        "lead_days": 15.059,
+        "false_alarms": 124,
+        "misses": 20
+      },
+      "never": {
+        "theta": null,
+        "recall": 0.0,
+        "false_alarm_rate": 0.0,
+        "lead_days": null,
+        "false_alarms": 0,
+        "misses": 276
+      },
+      "always": {
+        "theta": 0.0,
+        "recall": 1.0,
+        "false_alarm_rate": 1.0,
+        "lead_days": 16.862,
+        "false_alarms": 524,
+        "misses": 0
+      }
+    },
+    "sensitivity_sigma_012_mean": {
+      "wape20": {
+        "lr": 0.053,
+        "rf": 0.054,
+        "xgb": 0.054
+      },
+      "cost3": {
+        "lr": 0.208,
+        "rf": 0.231,
+        "xgb": 0.216
+      }
+    },
+    "tolerance": {
+      "rf_xgb_wape": 0.002,
+      "rf_xgb_cost": 0.01,
+      "rf_xgb_counts": 5,
+      "rf_xgb_theta": 0.02
+    }
+  },
+  "env_baseline": {
+    "wape": {
+      "lr": [
+        0.09075638528851489,
+        0.07380572646266821,
+        0.05485296345752209,
+        0.03328349632086249
+      ],
+      "rf": [
+        0.0929547378690967,
+        0.07655802511170229,
+        0.05585206807072595,
+        0.03614623113838971
+      ],
+      "xgb": [
+        0.09271200607129436,
+        0.07625063123524779,
+        0.05749960487027613,
+        0.03870368539248094
+      ],
+      "linear": [
+        0.15314231335079823,
+        0.10948737441411484,
+        0.07371624836608456,
+        0.03770119720197109
+      ],
+      "ratio": [
+        0.12117109088197478,
+        0.0864963979430913,
+        0.05769042005263647,
+        0.03497492515176511
+      ]
+    },
+    "cost": {
+      "lr": [
+        0.17375,
+        0.215,
+        0.29
+      ],
+      "rf": [
+        0.1775,
+        0.22375,
+        0.28625
+      ],
+      "xgb": [
+        0.19125,
+        0.23125,
+        0.28375
+      ],
+      "linear": [
+        0.24375,
+        0.28125,
+        0.3425
+      ],
+      "ratio": [
+        0.20125,
+        0.23,
+        0.28125
+      ],
+      "never": [
+        0.69,
+        1.035,
+        1.725
+      ],
+      "always": [
+        0.655,
+        0.655,
+        0.655
+      ]
+    },
+    "k3": {
+      "lr": {
+        "theta": 1.01,
+        "false_alarms": 82,
+        "misses": 30
+      },
+      "rf": {
+        "theta": 1.03,
+        "false_alarms": 59,
+        "misses": 40
+      },
+      "xgb": {
+        "theta": 1.0,
+        "false_alarms": 122,
+        "misses": 21
+      },
+      "linear": {
+        "theta": 1.07,
+        "false_alarms": 135,
+        "misses": 30
+      },
+      "ratio": {
+        "theta": 1.0,
+        "false_alarms": 124,
+        "misses": 20
+      },
+      "never": {
+        "theta": null,
+        "false_alarms": 0,
+        "misses": 276
+      },
+      "always": {
+        "theta": 0.0,
+        "false_alarms": 524,
+        "misses": 0
+      }
+    },
+    "sensitivity": {
+      "observations": [
+        {
+          "seed": 100,
+          "wape20": {
+            "lr": 0.05386651400432197,
+            "rf": 0.05450974347517496,
+            "xgb": 0.05411557559350883
+          },
+          "cost3": {
+            "lr": 0.2225,
+            "rf": 0.245,
+            "xgb": 0.2475
+          }
+        },
+        {
+          "seed": 101,
+          "wape20": {
+            "lr": 0.05531630833277163,
+            "rf": 0.0564334478052606,
+            "xgb": 0.05638629844158718
+          },
+          "cost3": {
+            "lr": 0.18,
+            "rf": 0.225,
+            "xgb": 0.20375
+          }
+        },
+        {
+          "seed": 102,
+          "wape20": {
+            "lr": 0.051229991892097884,
+            "rf": 0.051559379463716457,
+            "xgb": 0.052546369806705746
+          },
+          "cost3": {
+            "lr": 0.2225,
+            "rf": 0.24125,
+            "xgb": 0.21375
+          }
+        },
+        {
+          "seed": 103,
+          "wape20": {
+            "lr": 0.052304753403300805,
+            "rf": 0.05196866393184457,
+            "xgb": 0.05276097311768963
+          },
+          "cost3": {
+            "lr": 0.18875,
+            "rf": 0.21375,
+            "xgb": 0.20625
+          }
+        },
+        {
+          "seed": 104,
+          "wape20": {
+            "lr": 0.05141655222339238,
+            "rf": 0.05349038601797303,
+            "xgb": 0.053441604892221065
+          },
+          "cost3": {
+            "lr": 0.22375,
+            "rf": 0.23125,
+            "xgb": 0.25
+          }
+        }
+      ],
+      "mean": {
+        "wape20": {
+          "lr": 0.052826823971176926,
+          "rf": 0.053592324138793924,
+          "xgb": 0.05385016437034249
+        },
+        "cost3": {
+          "lr": 0.20750000000000002,
+          "rf": 0.23125,
+          "xgb": 0.22425
+        }
+      }
+    }
   },
   "data": {
     "shape": [
@@ -361,8 +723,95 @@
       ]
     }
   },
-  "sensitivity": null,
+  "sensitivity": {
+    "observations": [
+      {
+        "seed": 100,
+        "wape20": {
+          "lr": 0.05386651400432197,
+          "rf": 0.05450974347517496,
+          "xgb": 0.05411557559350883
+        },
+        "cost3": {
+          "lr": 0.2225,
+          "rf": 0.245,
+          "xgb": 0.2475
+        }
+      },
+      {
+        "seed": 101,
+        "wape20": {
+          "lr": 0.05531630833277163,
+          "rf": 0.0564334478052606,
+          "xgb": 0.05638629844158718
+        },
+        "cost3": {
+          "lr": 0.18,
+          "rf": 0.225,
+          "xgb": 0.20375
+        }
+      },
+      {
+        "seed": 102,
+        "wape20": {
+          "lr": 0.051229991892097884,
+          "rf": 0.051559379463716457,
+          "xgb": 0.052546369806705746
+        },
+        "cost3": {
+          "lr": 0.2225,
+          "rf": 0.24125,
+          "xgb": 0.21375
+        }
+      },
+      {
+        "seed": 103,
+        "wape20": {
+          "lr": 0.052304753403300805,
+          "rf": 0.05196866393184457,
+          "xgb": 0.05276097311768963
+        },
+        "cost3": {
+          "lr": 0.18875,
+          "rf": 0.21375,
+          "xgb": 0.20625
+        }
+      },
+      {
+        "seed": 104,
+        "wape20": {
+          "lr": 0.05141655222339238,
+          "rf": 0.05349038601797303,
+          "xgb": 0.053441604892221065
+        },
+        "cost3": {
+          "lr": 0.22375,
+          "rf": 0.23125,
+          "xgb": 0.25
+        }
+      }
+    ],
+    "mean": {
+      "wape20": {
+        "lr": 0.052826823971176926,
+        "rf": 0.053592324138793924,
+        "xgb": 0.05385016437034249
+      },
+      "cost3": {
+        "lr": 0.20750000000000002,
+        "rf": 0.23125,
+        "xgb": 0.22425
+      }
+    }
+  },
   "comparisons": {
+    "csv_bytes": {
+      "expected": true,
+      "actual": true,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
     "shape_rows": {
       "expected": 4200,
       "actual": 4200,
@@ -413,32 +862,40 @@
       "pass": true
     },
     "wape_lr_10": {
-      "expected": 0.091,
-      "actual": 0.09075638528851489,
-      "delta": -0.00024361471148511005,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 9.1,
+      "actual": 9.075638528851488,
+      "delta": -0.02436147114851117,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 9.1,
+      "published_decimals": 1
     },
     "wape_lr_15": {
-      "expected": 0.07400000000000001,
-      "actual": 0.07380572646266821,
-      "delta": -0.00019427353733179886,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 7.4,
+      "actual": 7.380572646266821,
+      "delta": -0.019427353733179054,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 7.4,
+      "published_decimals": 1
     },
     "wape_lr_20": {
-      "expected": 0.055,
-      "actual": 0.05485296345752209,
-      "delta": -0.00014703654247791298,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 5.5,
+      "actual": 5.485296345752209,
+      "delta": -0.014703654247790965,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 5.5,
+      "published_decimals": 1
     },
     "wape_lr_25": {
-      "expected": 0.033,
-      "actual": 0.03328349632086249,
-      "delta": 0.0002834963208624905,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 3.3,
+      "actual": 3.3283496320862493,
+      "delta": 0.02834963208624952,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 3.3,
+      "published_decimals": 1
     },
     "wape_rf_10": {
       "expected": 0.09300000000000001,
@@ -497,81 +954,103 @@
       "pass": true
     },
     "wape_linear_10": {
-      "expected": 0.153,
-      "actual": 0.15314231335079823,
-      "delta": 0.00014231335079822882,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 15.3,
+      "actual": 15.314231335079823,
+      "delta": 0.014231335079822216,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 15.3,
+      "published_decimals": 1
     },
     "wape_linear_15": {
-      "expected": 0.109,
-      "actual": 0.10948737441411484,
-      "delta": 0.0004873744141148384,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 10.9,
+      "actual": 10.948737441411485,
+      "delta": 0.048737441411484284,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 10.9,
+      "published_decimals": 1
     },
     "wape_linear_20": {
-      "expected": 0.07400000000000001,
-      "actual": 0.07371624836608456,
-      "delta": -0.00028375163391544667,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 7.4,
+      "actual": 7.371624836608456,
+      "delta": -0.028375163391544334,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 7.4,
+      "published_decimals": 1
     },
     "wape_linear_25": {
-      "expected": 0.038,
-      "actual": 0.03770119720197109,
-      "delta": -0.00029880279802890763,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 3.8,
+      "actual": 3.7701197201971093,
+      "delta": -0.02988027980289054,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 3.8,
+      "published_decimals": 1
     },
     "wape_ratio_10": {
-      "expected": 0.121,
-      "actual": 0.12117109088197478,
-      "delta": 0.00017109088197478362,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 12.1,
+      "actual": 12.117109088197479,
+      "delta": 0.01710908819747914,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 12.1,
+      "published_decimals": 1
     },
     "wape_ratio_15": {
-      "expected": 0.086,
-      "actual": 0.0864963979430913,
-      "delta": 0.000496397943091309,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 8.6,
+      "actual": 8.649639794309131,
+      "delta": 0.049639794309131346,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 8.6,
+      "published_decimals": 1
     },
     "wape_ratio_20": {
-      "expected": 0.057999999999999996,
-      "actual": 0.05769042005263647,
-      "delta": -0.00030957994736352523,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 5.8,
+      "actual": 5.769042005263647,
+      "delta": -0.030957994736352745,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 5.8,
+      "published_decimals": 1
     },
     "wape_ratio_25": {
-      "expected": 0.035,
-      "actual": 0.03497492515176511,
-      "delta": -2.5074848234891978e-05,
-      "tolerance": 0.0005,
-      "pass": true
+      "expected": 3.5,
+      "actual": 3.497492515176511,
+      "delta": -0.002507484823488948,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 3.5,
+      "published_decimals": 1
     },
     "cost_lr_2": {
       "expected": 0.174,
       "actual": 0.17375,
       "delta": -0.0002500000000000002,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.174,
+      "published_decimals": 3
     },
     "cost_lr_3": {
       "expected": 0.215,
       "actual": 0.215,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.215,
+      "published_decimals": 3
     },
     "cost_lr_5": {
       "expected": 0.29,
       "actual": 0.29,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.29,
+      "published_decimals": 3
     },
     "cost_rf_2": {
       "expected": 0.178,
@@ -619,85 +1098,109 @@
       "expected": 0.244,
       "actual": 0.24375,
       "delta": -0.0002500000000000002,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.244,
+      "published_decimals": 3
     },
     "cost_linear_3": {
       "expected": 0.281,
       "actual": 0.28125,
       "delta": 0.00024999999999997247,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.281,
+      "published_decimals": 3
     },
     "cost_linear_5": {
       "expected": 0.342,
       "actual": 0.3425,
       "delta": 0.0005000000000000004,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.342,
+      "published_decimals": 3
     },
     "cost_ratio_2": {
       "expected": 0.201,
       "actual": 0.20125,
       "delta": 0.0002500000000000002,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.201,
+      "published_decimals": 3
     },
     "cost_ratio_3": {
       "expected": 0.23,
       "actual": 0.23,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.23,
+      "published_decimals": 3
     },
     "cost_ratio_5": {
       "expected": 0.281,
       "actual": 0.28125,
       "delta": 0.00024999999999997247,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.281,
+      "published_decimals": 3
     },
     "cost_never_2": {
       "expected": 0.69,
       "actual": 0.69,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.69,
+      "published_decimals": 3
     },
     "cost_never_3": {
       "expected": 1.035,
       "actual": 1.035,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 1.035,
+      "published_decimals": 3
     },
     "cost_never_5": {
       "expected": 1.725,
       "actual": 1.725,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 1.725,
+      "published_decimals": 3
     },
     "cost_always_2": {
       "expected": 0.655,
       "actual": 0.655,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.655,
+      "published_decimals": 3
     },
     "cost_always_3": {
       "expected": 0.655,
       "actual": 0.655,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.655,
+      "published_decimals": 3
     },
     "cost_always_5": {
       "expected": 0.655,
       "actual": 0.655,
       "delta": 0.0,
-      "tolerance": 0.0005,
-      "pass": true
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.655,
+      "published_decimals": 3
     },
     "k3_lr_theta": {
       "expected": 1.01,
@@ -705,6 +1208,33 @@
       "delta": 0.0,
       "tolerance": 0,
       "pass": true
+    },
+    "k3_lr_recall": {
+      "expected": 0.891,
+      "actual": 0.8913043478260869,
+      "delta": 0.0003043478260869037,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.891,
+      "published_decimals": 3
+    },
+    "k3_lr_false_alarm_rate": {
+      "expected": 0.156,
+      "actual": 0.15648854961832062,
+      "delta": 0.0004885496183206217,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.156,
+      "published_decimals": 3
+    },
+    "k3_lr_lead_days": {
+      "expected": 14.179,
+      "actual": 14.178861788617887,
+      "delta": -0.00013821138211334016,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 14.179,
+      "published_decimals": 3
     },
     "k3_lr_false_alarms": {
       "expected": 82,
@@ -724,43 +1254,279 @@
       "expected": 1.03,
       "actual": 1.03,
       "delta": 0.0,
-      "tolerance": 0,
+      "tolerance": 0.02,
       "pass": true
     },
     "k3_rf_false_alarms": {
       "expected": 59,
       "actual": 59,
       "delta": 0.0,
-      "tolerance": 0,
+      "tolerance": 5,
       "pass": true
     },
     "k3_rf_misses": {
       "expected": 40,
       "actual": 40,
       "delta": 0.0,
-      "tolerance": 0,
+      "tolerance": 5,
       "pass": true
     },
     "k3_xgb_theta": {
       "expected": 1.0,
       "actual": 1.0,
       "delta": 0.0,
-      "tolerance": 0,
+      "tolerance": 0.02,
       "pass": true
     },
     "k3_xgb_false_alarms": {
       "expected": 124,
       "actual": 122,
       "delta": -2.0,
-      "tolerance": 0,
-      "pass": false
+      "tolerance": 5,
+      "pass": true
     },
     "k3_xgb_misses": {
       "expected": 20,
       "actual": 21,
       "delta": 1.0,
+      "tolerance": 5,
+      "pass": true
+    },
+    "k3_linear_theta": {
+      "expected": 1.07,
+      "actual": 1.07,
+      "delta": 0.0,
       "tolerance": 0,
-      "pass": false
+      "pass": true
+    },
+    "k3_linear_recall": {
+      "expected": 0.891,
+      "actual": 0.8913043478260869,
+      "delta": 0.0003043478260869037,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.891,
+      "published_decimals": 3
+    },
+    "k3_linear_false_alarm_rate": {
+      "expected": 0.258,
+      "actual": 0.25763358778625955,
+      "delta": -0.0003664122137404524,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.258,
+      "published_decimals": 3
+    },
+    "k3_linear_lead_days": {
+      "expected": 15.683,
+      "actual": 15.682926829268293,
+      "delta": -7.317073170653998e-05,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 15.683,
+      "published_decimals": 3
+    },
+    "k3_linear_false_alarms": {
+      "expected": 135,
+      "actual": 135,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_linear_misses": {
+      "expected": 30,
+      "actual": 30,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_ratio_theta": {
+      "expected": 1.0,
+      "actual": 1.0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_ratio_recall": {
+      "expected": 0.928,
+      "actual": 0.927536231884058,
+      "delta": -0.0004637681159420648,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.928,
+      "published_decimals": 3
+    },
+    "k3_ratio_false_alarm_rate": {
+      "expected": 0.237,
+      "actual": 0.2366412213740458,
+      "delta": -0.0003587786259541814,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.237,
+      "published_decimals": 3
+    },
+    "k3_ratio_lead_days": {
+      "expected": 15.059,
+      "actual": 15.05859375,
+      "delta": -0.00040624999999927525,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 15.059,
+      "published_decimals": 3
+    },
+    "k3_ratio_false_alarms": {
+      "expected": 124,
+      "actual": 124,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_ratio_misses": {
+      "expected": 20,
+      "actual": 20,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_never_theta": {
+      "expected": null,
+      "actual": null,
+      "delta": null,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_never_recall": {
+      "expected": 0.0,
+      "actual": 0.0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.0,
+      "published_decimals": 3
+    },
+    "k3_never_false_alarm_rate": {
+      "expected": 0.0,
+      "actual": 0.0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.0,
+      "published_decimals": 3
+    },
+    "k3_never_lead_days": {
+      "expected": null,
+      "actual": null,
+      "delta": null,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_never_false_alarms": {
+      "expected": 0,
+      "actual": 0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_never_misses": {
+      "expected": 276,
+      "actual": 276,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_always_theta": {
+      "expected": 0.0,
+      "actual": 0.0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_always_recall": {
+      "expected": 1.0,
+      "actual": 1.0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 1.0,
+      "published_decimals": 3
+    },
+    "k3_always_false_alarm_rate": {
+      "expected": 1.0,
+      "actual": 1.0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 1.0,
+      "published_decimals": 3
+    },
+    "k3_always_lead_days": {
+      "expected": 16.862,
+      "actual": 16.86231884057971,
+      "delta": 0.00031884057971254265,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 16.862,
+      "published_decimals": 3
+    },
+    "k3_always_false_alarms": {
+      "expected": 524,
+      "actual": 524,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "k3_always_misses": {
+      "expected": 0,
+      "actual": 0,
+      "delta": 0.0,
+      "tolerance": 0,
+      "pass": true
+    },
+    "sensitivity_wape20_lr": {
+      "expected": 0.053,
+      "actual": 0.052826823971176926,
+      "delta": -0.00017317602882307298,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.053,
+      "published_decimals": 3
+    },
+    "sensitivity_wape20_rf": {
+      "expected": 0.054,
+      "actual": 0.053592324138793924,
+      "delta": -0.0004076758612060749,
+      "tolerance": 0.002,
+      "pass": true
+    },
+    "sensitivity_wape20_xgb": {
+      "expected": 0.054,
+      "actual": 0.05385016437034249,
+      "delta": -0.00014983562965750763,
+      "tolerance": 0.002,
+      "pass": true
+    },
+    "sensitivity_cost3_lr": {
+      "expected": 0.208,
+      "actual": 0.20750000000000002,
+      "delta": -0.0004999999999999727,
+      "tolerance": 0,
+      "pass": true,
+      "actual_published": 0.208,
+      "published_decimals": 3
+    },
+    "sensitivity_cost3_rf": {
+      "expected": 0.231,
+      "actual": 0.23125,
+      "delta": 0.0002500000000000002,
+      "tolerance": 0.01,
+      "pass": true
+    },
+    "sensitivity_cost3_xgb": {
+      "expected": 0.216,
+      "actual": 0.22425,
+      "delta": 0.008250000000000007,
+      "tolerance": 0.01,
+      "pass": true
     }
   }
 }
