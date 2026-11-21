@@ -71,14 +71,16 @@ def _write_atomic(path: Path, payload: dict[str, object]) -> None:
             temporary.unlink()
 
 
-def run_cell(seed: int, sigma: float, scenario: str) -> tuple[dict[str, object], bool]:
+def run_cell(
+    seed: int, sigma: float, scenario: str, *, force: bool = False
+) -> tuple[dict[str, object], bool]:
     """Run one complete grid cell, or reuse its matching JSON checkpoint."""
     if seed not in range(200, 220) or sigma not in SIGMAS or scenario not in SCENARIOS:
         raise ValueError("Cell must use seed 200–219, sigma 0.08/0.12/0.18, scenario S0–S3")
     config = _cell_config(seed, sigma, scenario)
     fingerprint = _config_hash(config)
     path = _cell_path(seed, sigma, scenario)
-    if path.is_file():
+    if path.is_file() and not force:
         saved = json.loads(path.read_text(encoding="utf-8"))
         if saved.get("status") == "COMPLETE" and saved.get("config_hash") == fingerprint:
             return saved, True
@@ -287,6 +289,7 @@ def main() -> int:
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--aggregate", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Recompute matching checkpoints")
     parser.add_argument("--seed", type=int)
     parser.add_argument("--sigma", type=float)
     parser.add_argument("--scenario", choices=SCENARIOS)
@@ -294,7 +297,7 @@ def main() -> int:
     if args.seed is not None:
         if args.sigma is None or args.scenario is None:
             parser.error("--seed requires --sigma and --scenario")
-        cell, skipped = run_cell(args.seed, args.sigma, args.scenario)
+        cell, skipped = run_cell(args.seed, args.sigma, args.scenario, force=args.force)
         print(
             f"{'SKIP' if skipped else 'DONE'} {args.seed}/{args.sigma:.2f}/{args.scenario}: {cell['seconds']:.2f}s"
         )
@@ -303,7 +306,7 @@ def main() -> int:
         parser.error("choose --quick, --full, or one --seed/--sigma/--scenario cell")
     if not args.aggregate:
         for seed, sigma, scenario in grid(args.quick):
-            cell, skipped = run_cell(seed, sigma, scenario)
+            cell, skipped = run_cell(seed, sigma, scenario, force=args.force)
             print(
                 f"{'SKIP' if skipped else 'DONE'} {seed}/{sigma:.2f}/{scenario}: {cell['seconds']:.2f}s",
                 flush=True,
