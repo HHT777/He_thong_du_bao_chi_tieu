@@ -9,13 +9,13 @@ P1 mới triển khai logic mô phỏng, đặc trưng, dự báo và cảnh bá
 | BR03 | N/A | Phiên bản hạn mức và trigger thuộc P4. |
 | BR04 | N/A | Cảnh báo có phiên bản hạn mức thuộc P4. |
 | BR05 | N/A | API ghi giao dịch thuộc P4. |
-| BR06 | Test một phần | `test_br06_future_columns_cannot_change_features`; kiểm tra ngày nhập giao dịch thuộc P4. |
+| BR06 | Test một phần | `test_br06_future_columns_cannot_change_features`; kiểm tra ngày nhập giao dịch trong cơ sở dữ liệu thuộc P4. |
 | BR07 | N/A | Phiên bản giao dịch, xóa mềm và trigger thuộc P4. |
 | BR08 | N/A | Hỏi người dùng khi nghi trùng thuộc P5. |
 | BR09 | Test | `test_br09_fixed_marks_use_observed_cumulative` và test BR06. |
 | BR10 | Test | `test_br10_typical_ratio_learned_from_training_rows`. |
 | BR11 | Test | `test_br11_tune_theta_selects_first_zero_cost_threshold`. |
-| BR12 | N/A | Nội dung cảnh báo trong ứng dụng thuộc P4–P5. |
+| BR12 | Test một phần | `test_br12_forecast_contract_rejects_future_entries` kiểm tra hợp đồng dự báo và đóng góp LR; nội dung cảnh báo trong ứng dụng thuộc P4–P5. |
 | BR13 | N/A | Trạng thái cảnh báo mở và phát lại thuộc P4. |
 | BR14 | N/A | Quyết định người dùng và trigger thuộc P4–P5. |
 | BR15 | N/A | Lưu cảnh báo bác bỏ và đối chiếu thuộc P4. |
