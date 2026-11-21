@@ -70,7 +70,7 @@ def check(python: Path) -> int:
 
 def unavailable(command: str) -> int:
     """Report a task reserved for a later project phase."""
-    phase = {"run": "P4", "exp-quick": "P1", "exp-all": "P1", "e2e": "P6"}[command]
+    phase = {"run": "P4", "e2e": "P6"}[command]
     print(f"{command}: chưa triển khai ở {phase}")
     return 2
 
@@ -89,9 +89,16 @@ def main() -> int:
     command = parser.parse_args().command
     if command == "setup":
         return setup()
-    if command in {"run", "exp-quick", "exp-all", "e2e"}:
+    if command in {"run", "e2e"}:
         return unavailable(command)
     python = project_python()
+    if command in {"exp-quick", "exp-all"}:
+        args = ("-m", "ngansach.cli", "reproduce")
+        return (
+            run(*args, "--quick", python=python)
+            if command == "exp-quick"
+            else run(*args, python=python)
+        )
     return {"lint": lint, "test": test, "check": check}[command](python)
 
 

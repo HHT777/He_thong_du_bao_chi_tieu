@@ -1,0 +1,35 @@
+{
+  "source": "prompts/P1_loi_khoa_hoc_tai_lap.md and legacy/thuc_nghiem_du_bao_ngan_sach.ipynb",
+  "seed": 20261116,
+  "sigma": 0.12,
+  "shape": [4200, 17],
+  "over_rate_rounded": 0.356,
+  "split_periods": {"train": 2600, "validation": 800, "test": 800},
+  "test_over_periods": 276,
+  "wape_percent": {
+    "lr": [9.1, 7.4, 5.5, 3.3],
+    "rf": [9.3, 7.7, 5.6, 3.6],
+    "xgb": [9.3, 7.6, 5.8, 3.9],
+    "linear": [15.3, 10.9, 7.4, 3.8],
+    "ratio": [12.1, 8.6, 5.8, 3.5]
+  },
+  "cost": {
+    "lr": [0.174, 0.215, 0.290],
+    "rf": [0.178, 0.224, 0.286],
+    "xgb": [0.185, 0.230, 0.284],
+    "linear": [0.244, 0.281, 0.342],
+    "ratio": [0.201, 0.230, 0.281],
+    "never": [0.690, 1.035, 1.725],
+    "always": [0.655, 0.655, 0.655]
+  },
+  "k3": {
+    "lr": {"theta": 1.01, "false_alarms": 82, "misses": 30},
+    "rf": {"theta": 1.03, "false_alarms": 59, "misses": 40},
+    "xgb": {"theta": 1.00, "false_alarms": 124, "misses": 20}
+  },
+  "sensitivity_sigma_012_mean": {
+    "wape20": {"lr": 0.053, "rf": 0.054, "xgb": 0.054},
+    "cost3": {"lr": 0.208, "rf": 0.231, "xgb": 0.216}
+  },
+  "tolerance": {"lr_wape": 0.0005, "rf_xgb_wape": 0.002, "rf_xgb_cost": 0.01}
+}
