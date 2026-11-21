@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nguyên mẫu quản lý ngân sách có cảnh báo sớm</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f3;--fg:#17262b;--mu:#58696f;--bd:#cdd7da;--cd:#fff;--ac:#0f766e;--wa:#b45309;--bad:#b91c1c;--ok:#15803d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10191c;--fg:#e6eef0;--mu:#9bb0b6;--bd:#2c3d42;--cd:#172226;--ac:#2dd4bf;--wa:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10191c;--fg:#e6eef0;--mu:#9bb0b6;--bd:#2c3d42;--cd:#172226;--ac:#2dd4bf;--wa:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:4px 0 6px}
+h2{font-size:16px;margin:0 0 8px}
+.mu{color:var(--mu);font-size:13px;margin:0}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:12px 0}
+.c.bad{border-color:var(--bad);color:var(--bad)}
+.c.wa{border-color:var(--wa)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+input,select,button{font:inherit;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;min-height:34px}
+input{min-width:0;max-width:100%}
+button{cursor:pointer;background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.g{background:var(--cd);color:var(--fg);border-color:var(--bd);font-weight:400}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.sc{overflow-x:auto}
+.bar{height:10px;background:var(--bd);border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ac)}
+.bar i.o{background:var(--bad)}
+.chip{display:inline-block;border:1px solid var(--bd);border-radius:10px;padding:0 8px;font-size:12px}
+.al{border-top:1px solid var(--bd);padding:10px 0}
+.fl{color:var(--wa);font-weight:600}
+svg{width:100%;height:auto;display:block}
+.gr{stroke:var(--bd)}.lm{stroke:var(--bad);stroke-dasharray:5 4}.ln{stroke:var(--ac);fill:none;stroke-width:2}.fp{fill:none;stroke:var(--wa);stroke-width:2}.tx{fill:var(--mu);font-size:11px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.k b{display:block;font-size:18px}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const CATS=['Ăn uống','Nhà ở, điện, nước','Đi lại','Giáo dục','Y tế','Khác'],MARKS=[10,15,20,25],WT=[.38,.2,.14,.12,.06,.1];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('vi-VN')+' ₫';
+const init=()=>({limits:[],tx:[],fc:[],al:[],dec:[],day:1,gd:0,closed:false,res:null,auto:true,factor:1.15,theta:1,nid:1,msg:'',pend:null});
+let S;try{S=JSON.parse(localStorage.getItem('ns1'))||init()}catch(e){S=init()}
+const save=()=>{try{localStorage.setItem('ns1',JSON.stringify(S))}catch(e){}};
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cur=()=>S.limits[S.limits.length-1];
+const act=d=>S.tx.filter(t=>!t.del&&t.day<=d&&t.at<=d);
+const cum=d=>act(d).reduce((a,t)=>a+t.amount,0);
+const real=d=>S.tx.filter(t=>!t.del&&t.day<=d).reduce((a,t)=>a+t.amount,0);
+const topCat=d=>{const m={};act(d).forEach(t=>m[t.cat]=(m[t.cat]||0)+t.amount);return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||['—',0]};
+const setLimit=(a,note)=>S.limits.push({v:S.limits.length+1,amount:a,day:S.day,note});
+function doLimit(){const a=+$('lim').value;if(!(a>0)){S.msg='Hạn mức phải lớn hơn 0.';return draw()}
+ const first=!S.limits.length;setLimit(a,first?'đặt đầu kỳ':'sửa thủ công');if(first)gen(S.day);S.msg='';save();draw()}
+function addTx(day,amount,cat,auto,force){
+ if(!(amount>0)||!(day>=1&&day<=S.day)){S.msg='Số tiền phải lớn hơn 0 và ngày không ở tương lai (từ 1 đến ngày hiện tại).';return false}
+ if(!auto&&!force&&act(S.day).some(t=>t.day===day&&t.amount===amount&&t.cat===cat)){S.pend={day,amount,cat};S.msg='';return false}
+ const same=act(S.day).filter(t=>t.cat===cat).map(t=>t.amount).sort((a,b)=>a-b),med=same.length>=3?same[same.length>>1]:0,L=cur();
+ const flag=!!((med&&amount>3*med)||(L&&amount>.3*L.amount));
+ S.tx.push({id:S.nid++,day,amount,cat,at:S.day,flag,del:false});return true}
+function doTx(){if(!cur()){S.msg='Hãy đặt hạn mức trước.';return draw()}if(S.closed)return;S.pend=null;if(addTx(+$('td').value,+$('ta').value,$('tc').value,false))S.msg='';save();draw()}
+function forceTx(){const p=S.pend;S.pend=null;addTx(p.day,p.amount,p.cat,false,true);save();draw()}
+function dropPend(){S.pend=null;draw()}
+function okTx(id){S.tx.find(t=>t.id===id).flag=false;save();draw()}
+function delTx(id){const t=S.tx.find(x=>x.id===id);t.del=true;t.flag=false;save();draw()}
+function gen(d){if(!S.auto||!cur()||S.gd>=d)return;S.gd=d;const r=rng(7000+d),n=1+Math.floor(r()*3),b=cur().amount/30*S.factor;
+ for(let i=0;i<n;i++){let a=b/n*(.6+.8*r());if(r()<.06)a*=4;const u=r();let k=0,s=WT[0];while(u>s&&k<5)s+=WT[++k];addTx(d,Math.round(a/1000)*1000||1000,CATS[k],true)}}
+function runFc(){const L=cur(),d=S.day,f=cum(d)/d*30,n=act(d).length;
+ S.fc.push({day:d,value:f,conf:(d<10||n<5)?'thấp (ít dữ liệu)':'chưa được đánh giá',lv:L.v});
+ const open=S.al.some(a=>a.st==='mở'||a.st==='hoãn'),last=S.al[S.al.length-1];
+ if(f>=S.theta*L.amount&&!open&&(!last||f>last.fc*1.05||last.lv!==L.v)){const tc=topCat(d);S.al.push({id:S.al.length+1,day:d,fc:f,lv:L.v,lim:L.amount,cat:tc[0],catv:tc[1],st:'mở'})}}
+function step(n){if(S.closed)return;if(!cur()){S.msg='Hãy đặt hạn mức trước.';return draw()}
+ for(let i=0;i<n&&S.day<30;i++){S.day++;gen(S.day);if(MARKS.includes(S.day))runFc()}S.msg='';save();draw()}
+function toMark(){const m=[...MARKS,30].find(x=>x>S.day);if(m)step(m-S.day)}
+function decide(id){const a=S.al.find(x=>x.id===id),ch=$('ch'+id).value,ac=$('ac'+id).value,rs=$('rs'+id).value.trim(),nl=+$('nl'+id).value;
+ if(ch==='bác bỏ'&&!rs){S.msg='Bác bỏ cần ghi lý do.';return draw()}
+ if(ch==='hoãn'){a.st='hoãn';S.msg='';save();return draw()}
+ if(ac==='điều chỉnh hạn mức'){if(!(nl>0)){S.msg='Nhập hạn mức mới lớn hơn 0.';return draw()}setLimit(nl,'điều chỉnh sau cảnh báo #'+id)}
+ a.st='đã xử lý';S.dec.push({al:id,ch,ac,rs,day:S.day});S.msg='';save();draw()}
+function closeP(){const L=cur(),t=real(30),v=t>L.amount;let fd=0;if(v)for(let d=1;d<=30;d++)if(real(d)>L.amount){fd=d;break}
+ const early=S.al.filter(a=>v&&a.day<fd);
+ S.res={t,lim:L.amount,lv:L.v,v,fd,miss:v&&!early.length,lead:early.length?fd-Math.min(...early.map(a=>a.day)):0,
+  rows:S.al.map(a=>({id:a.id,day:a.day,k:!v?'báo sai (kỳ không vượt)':a.day<fd?'đúng, sớm '+(fd-a.day)+' ngày':'sau ngày vượt thực tế'})),
+  fc:S.fc.map(f=>({day:f.day,val:f.value,err:f.value-t}))};S.closed=true;save();draw()}
+function reset(){S=init();try{localStorage.removeItem('ns1')}catch(e){}draw()}
+function chart(){const L=cur();if(!L)return'';const pts=[];for(let i=1;i<=S.day;i++)pts.push(cum(i));
+ const mx=Math.max(L.amount*1.25,...pts,...S.fc.map(f=>f.value)),X=i=>40+(i-1)/29*540,Y=v=>150-v/mx*130;
+ return `<svg viewBox="0 0 600 180" role="img" aria-label="Chi lũy kế so với hạn mức"><line class="gr" x1="40" x2="580" y1="150" y2="150"/><line class="lm" x1="40" x2="580" y1="${Y(L.amount)}" y2="${Y(L.amount)}"/><text class="tx" x="580" y="${Y(L.amount)-4}" text-anchor="end">Hạn mức v${L.v}</text><polyline class="ln" points="${pts.map((v,i)=>X(i+1)+','+Y(v)).join(' ')}"/>${S.fc.map(f=>`<circle class="fp" cx="${X(f.day)}" cy="${Y(f.value)}" r="4"/>`).join('')}${[1,...MARKS,30].map(m=>`<text class="tx" x="${X(m)}" y="168" text-anchor="middle">${m}</text>`).join('')}</svg>`}
+function draw(){const L=cur(),d=S.day,c=cum(d),lf=S.fc[S.fc.length-1],pct=L?c/L.amount*100:0,nxt=[...MARKS,30].find(x=>x>d);
+ let h=`<h1>Nguyên mẫu: quản lý ngân sách có cảnh báo sớm</h1><p class="mu">Minh họa một luồng đầy đủ: đặt hạn mức, ghi giao dịch, dự báo tại mốc, cảnh báo, quyết định, đối chiếu cuối kỳ. Dữ liệu là mô phỏng. Chưa tích hợp module học máy: dự báo đang dùng ngoại suy tuyến tính. Các tham số đánh dấu (đề xuất) chưa được chốt.</p>`;
+ if(S.msg)h+=`<div class="c bad" role="alert">${esc(S.msg)}</div>`;
+ h+=`<div class="c"><h2>1. Hạn mức của kỳ (UC01)</h2><div class="row"><input id="lim" type="number" min="1" step="100000" placeholder="Hạn mức tổng (₫)" value="${L?L.amount:''}" ${S.closed?'disabled':''}><button onclick="doLimit()" ${S.closed?'disabled':''}>${L?'Lưu phiên bản mới':'Đặt hạn mức'}</button></div>`;
+ if(L)h+=`<div class="sc"><table><tr><th>Phiên bản</th><th>Hạn mức</th><th>Hiệu lực từ ngày</th><th>Ghi chú</th></tr>${S.limits.map(x=>`<tr><td>v${x.v}</td><td>${fmt(x.amount)}</td><td>${x.day}</td><td>${esc(x.note)}</td></tr>`).join('')}</table></div>`;
+ h+=`</div>`;
+ if(L){
+ h+=`<div class="c"><h2>2. Thời gian trong kỳ (mô phỏng)</h2><div class="k"><div>Ngày hiện tại<b>${d} / 30</b></div><div>Chi lũy kế<b>${fmt(c)}</b></div><div>Đã dùng hạn mức<b>${pct.toFixed(0)}%</b></div><div>Dự báo gần nhất<b>${lf?fmt(lf.value):'chưa có'}</b></div></div><div class="bar"><i class="${pct>100?'o':''}" style="width:${Math.min(100,pct)}%"></i></div>${chart()}<p class="mu">Đường: chi lũy kế. Chấm: dự báo tổng chi cuối kỳ tại mốc ${MARKS.join(', ')} (đề xuất).</p>
+ <div class="row"><button class="g" onclick="step(1)" ${S.closed||d>=30?'disabled':''}>Sang ngày kế</button><button onclick="toMark()" ${S.closed||!nxt?'disabled':''}>${nxt?'Đến ngày '+nxt+(nxt<30?' (mốc dự báo)':' (cuối kỳ)'):'Đã hết kỳ'}</button><button class="g" onclick="closeP()" ${S.closed||d<30?'disabled':''}>Đóng kỳ và đối chiếu</button><button class="g" onclick="reset()">Làm lại từ đầu</button></div>
+ <div class="row mu"><label><input type="checkbox" ${S.auto?'checked':''} onchange="S.auto=this.checked;save()"> Tự sinh giao dịch mô phỏng mỗi ngày</label><label>Hệ số chi <input type="number" step="0.05" min="0.5" max="2" value="${S.factor}" style="width:80px" onchange="S.factor=+this.value||1;save()"></label><label>Ngưỡng θ (đề xuất) <input type="number" step="0.05" min="0.5" max="1.5" value="${S.theta}" style="width:80px" onchange="S.theta=+this.value||1;save()"></label></div></div>`;
+ h+=`<div class="c"><h2>3. Ghi giao dịch (UC02)</h2><div class="row"><label>Ngày <input id="td" type="number" min="1" max="${d}" value="${d}" style="width:70px"></label><input id="ta" type="number" min="1" step="1000" placeholder="Số tiền (₫)"><select id="tc">${CATS.map(x=>`<option>${x}</option>`).join('')}</select><button onclick="doTx()" ${S.closed?'disabled':''}>Ghi giao dịch</button></div>`;
+ if(S.pend)h+=`<div class="c wa">Giao dịch này trùng một giao dịch đã ghi (cùng ngày, số tiền, nhóm). <div class="row"><button onclick="forceTx()">Vẫn ghi</button><button class="g" onclick="dropPend()">Hủy</button></div></div>`;
+ const fl=S.tx.filter(t=>t.flag&&!t.del);
+ if(fl.length)h+=`<p class="fl">Cần rà soát (${fl.length}): chi lớn hơn 3 lần trung vị cùng nhóm hoặc hơn 30% hạn mức tổng (đề xuất). Đây chỉ là gợi ý.</p>`+fl.map(t=>`<div class="row">Ngày ${t.day} · ${esc(t.cat)} · <b>${fmt(t.amount)}</b><button class="g" onclick="okTx(${t.id})">Bình thường</button><button class="g" onclick="delTx(${t.id})">Nhập sai, xóa mềm</button></div>`).join('');
+ const rec=S.tx.filter(t=>!t.del).slice(-10).reverse();
+ h+=`<div class="sc"><table><tr><th>Ngày</th><th>Nhóm</th><th>Số tiền</th><th>Nhập lúc ngày</th></tr>${rec.map(t=>`<tr><td>${t.day}</td><td>${esc(t.cat)}</td><td>${fmt(t.amount)}</td><td>${t.at}</td></tr>`).join('')||'<tr><td colspan="4">Chưa có giao dịch.</td></tr>'}</table></div><p class="mu">Hiển thị 10 giao dịch gần nhất. Dự báo tại ngày d chỉ dùng giao dịch đã nhập đến ngày d.</p></div>`;
+ const al=S.al.slice().reverse().map(a=>{const dc=S.dec.find(x=>x.al===a.id),ex=a.fc-a.lim,op=(a.st==='mở'||a.st==='hoãn')&&!S.closed;
+  return `<div class="al"><b>Cảnh báo #${a.id}</b> · ngày ${a.day} · <span class="chip">${a.st}</span><br>Dự báo tổng chi cuối kỳ <b>${fmt(a.fc)}</b>, hạn mức v${a.lv} <b>${fmt(a.lim)}</b> (chênh ${ex>=0?'+':''}${fmt(ex)}). Nhóm chi đóng góp lớn nhất: ${esc(a.cat)} (${fmt(a.catv)}). Phương pháp: ngoại suy tuyến tính, dữ liệu đến ngày ${a.day}.${dc?`<br>Quyết định ngày ${dc.day}: ${dc.ch}; hành động: ${dc.ac}${dc.rs?'. Lý do: '+esc(dc.rs):''}`:''}${op?`<div class="row"><select id="ch${a.id}"><option>xác nhận</option><option>bác bỏ</option><option>hoãn</option></select><select id="ac${a.id}"><option>hoãn chi</option><option>điều chỉnh hạn mức</option><option>giữ nguyên</option></select><input id="nl${a.id}" type="number" min="1" placeholder="Hạn mức mới (₫)"><input id="rs${a.id}" placeholder="Lý do (bắt buộc nếu bác bỏ)"><button onclick="decide(${a.id})">Lưu quyết định</button></div>`:''}</div>`}).join('');
+ h+=`<div class="c"><h2>4. Cảnh báo và quyết định (UC07)</h2>${al||'<p class="mu">Chưa có cảnh báo. Cảnh báo xuất hiện tại mốc theo dõi khi dự báo lớn hơn hoặc bằng θ nhân hạn mức, và mỗi kỳ chỉ có một cảnh báo đang mở.</p>'}</div>`}
+ if(S.res){const r=S.res;h+=`<div class="c"><h2>5. Đối chiếu cuối kỳ (UC09)</h2><p>Tổng chi thực tế <b>${fmt(r.t)}</b> so với hạn mức v${r.lv} <b>${fmt(r.lim)}</b>: kỳ <b>${r.v?'vượt':'không vượt'}</b>${r.v?`, vượt lần đầu vào ngày ${r.fd}`:''}.</p>${r.miss?'<p class="fl">Bỏ sót: kỳ vượt nhưng không có cảnh báo nào trước ngày vượt thực tế.</p>':''}${r.lead?`<p>Cảnh báo đúng đầu tiên sớm hơn ngày vượt thực tế ${r.lead} ngày.</p>`:''}<div class="sc"><table><tr><th>Cảnh báo</th><th>Ngày</th><th>Kết quả</th></tr>${r.rows.map(x=>`<tr><td>#${x.id}</td><td>${x.day}</td><td>${x.k}</td></tr>`).join('')||'<tr><td colspan="3">Không có cảnh báo nào trong kỳ.</td></tr>'}</table></div><div class="sc"><table><tr><th>Dự báo ngày</th><th>Giá trị dự báo</th><th>Sai lệch so với thực tế</th></tr>${r.fc.map(f=>`<tr><td>${f.day}</td><td>${fmt(f.val)}</td><td>${f.err>=0?'+':''}${fmt(f.err)}</td></tr>`).join('')}</table></div><p class="mu">Kết quả chỉ áp dụng cho kịch bản mô phỏng vừa chạy, không phải bằng chứng về hiệu quả trên hộ thực tế.</p></div>`}
+ $('app').innerHTML=h}
+draw();
+</script></body></html>
