@@ -14,3 +14,4 @@ Các file dưới đây được chuyển nguyên nội dung từ thư mục g�
 | `du_lieu_mo_phong_tieng_viet.csv` | Dữ liệu xuất từ notebook mới |
 | `kiem_thu_nguyen_mau.js` | Kiểm thử logic nguyên mẫu cũ |
 | `nguyen-mau-ngan-sach.html` | Nguyên mẫu web một file |
+| `codex_prompt_pack.zip` | Bản nén bộ prompt gốc, lưu để đối chiếu |
