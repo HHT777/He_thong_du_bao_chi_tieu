@@ -18,4 +18,4 @@
 | I-12 ✔ (trước là I-11) | Hai báo cáo Word, bảng BR13 | Bản tổng thể bỏ điều kiện phát lại cụ thể 5% có ở bản chi tiết; trạng thái cả hai đều Cần chốt. | Báo cáo chi tiết T1R14: `tăng thêm 5%`; tổng thể T9R14: `điều kiện phát lại cần chốt`. | Trung bình | P4, P7 |
 | I-13 ✔ (trước là I-12) | Báo cáo chi tiết P54 | Văn bản nói mô hình 10 thực thể nhưng hình gốc chỉ vẽ 9, thiếu `DoiChieuKy`. | P54: `Hình 3 vẽ 9 thực thể; DoiChieuKy ... không vẽ trong hình`. | Trung bình | P4, P7 |
 
-Các lệnh `rg` chỉ định vị bằng chứng trong bản trích; có thể mở chính file Word/PPTX/notebook để xác minh nguyên văn. Chưa sửa số liệu, kết luận, báo cáo hay slide.
+Các lệnh `rg` chỉ định vị bằng chứng trong bản trích; có thể mở chính file Word/PPTX/notebook để xác minh nguyên văn. Không sửa số liệu hay file trong `legacy/`; kết luận P2 mới được ghi riêng trong `docs/generated/rq_summary.md`.
