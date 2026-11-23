@@ -144,4 +144,5 @@ def test_e5_refuses_quick_grid(tmp_path, monkeypatch):
     monkeypatch.setattr(e5, "RESULT", result_path)
     result = e5.select()
     assert result["status"] == "WAITING_FULL_E4"
+    assert result["recommended_alert_policy"] == "theta"
     assert json.loads(result_path.read_text(encoding="utf-8"))["status"] == "WAITING_FULL_E4"

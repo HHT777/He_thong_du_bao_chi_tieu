@@ -141,6 +141,8 @@ def select() -> dict[str, object]:
             "git_sha": git_sha(),
             "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo; chưa chọn mô hình từ lưới chưa đầy đủ.",
             "completed_cells": aggregate.get("completed_cells", 0) if aggregate else 0,
+            "recommended_alert_policy": "theta",
+            "alert_policy_reason": "DECISION_006_DEFAULT_WHILE_FULL_E4_PENDING",
         }
         _write_json(RESULT, pending)
         return pending
