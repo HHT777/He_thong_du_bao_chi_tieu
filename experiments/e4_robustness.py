@@ -74,6 +74,24 @@ def _write_atomic(path: Path, payload: dict[str, object]) -> None:
             temporary.unlink()
 
 
+def _reference_git_sha() -> str:
+    """Use the common computational SHA of completed checkpoints, retaining execution SHA separately."""
+    references = set()
+    for path in CELLS.glob("*.json"):
+        cell = json.loads(path.read_text(encoding="utf-8"))
+        if cell.get("status") != "COMPLETE" or cell.get("schema_version") != SCHEMA_VERSION:
+            continue
+        try:
+            expected = _config_hash(_cell_config(cell["seed"], cell["sigma"], cell["scenario"]))
+        except (KeyError, ValueError):
+            continue
+        if cell.get("config_hash") == expected:
+            references.add(cell["git_sha"])
+    if len(references) > 1:
+        raise RuntimeError("E4 checkpoints have mixed git_sha; refusing to run or aggregate")
+    return next(iter(references)) if references else git_sha()
+
+
 def run_cell(
     seed: int, sigma: float, scenario: str, *, force: bool = False
 ) -> tuple[dict[str, object], bool]:
@@ -160,7 +178,8 @@ def run_cell(
         "sigma": sigma,
         "scenario": scenario,
         "library_versions": library_versions(),
-        "git_sha": git_sha(),
+        "git_sha": _reference_git_sha(),
+        "execution_git_sha": git_sha(),
         "disclaimer": "Giả định bổ sung do đề tài đặt ra; chỉ áp dụng cho các kịch bản đã tạo.",
         "seconds": time.perf_counter() - start,
         "wape": wapes,
@@ -216,6 +235,8 @@ def aggregate(quick: bool) -> dict[str, object]:
             missing.append(path.name)
             continue
         cells.append(cell)
+    if len({cell["git_sha"] for cell in cells}) > 1:
+        raise RuntimeError("E4 cells have mixed git_sha; refusing aggregate")
     summary = {}
     if not missing:
         for scenario in ("S0", "S1") if quick else SCENARIOS:
