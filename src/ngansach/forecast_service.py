@@ -46,6 +46,15 @@ def predict(
     point = normalized * limit
     residuals = np.asarray(metadata["residuals_vnd"][str(mark_day)], dtype=float)
     quantiles = metadata["quantiles_vnd"][str(mark_day)]
+    if metadata.get("interval_method") == "normalized":
+        calibrated = metadata["normalized_intervals"][str(mark_day)]
+        scale = max(
+            calibrated["scale_intercept_vnd"] + calibrated["scale_slope"] * point,
+            calibrated["epsilon_vnd"],
+        )
+        radii = {level: calibrated["quantiles"][level] * scale for level in ("80", "90")}
+    else:
+        radii = quantiles
     contributions = {}
     if metadata["method"] == "lr":
         contributions = {
@@ -55,10 +64,10 @@ def predict(
         contributions["intercept"] = int(round(float(model.intercept_) * limit))
     return {
         "point": max(0, int(round(point))),
-        "lo80": max(0, int(round(point - quantiles["80"]))),
-        "hi80": max(0, int(round(point + quantiles["80"]))),
-        "lo90": max(0, int(round(point - quantiles["90"]))),
-        "hi90": max(0, int(round(point + quantiles["90"]))),
+        "lo80": max(0, int(round(point - radii["80"]))),
+        "hi80": max(0, int(round(point + radii["80"]))),
+        "lo90": max(0, int(round(point - radii["90"]))),
+        "hi90": max(0, int(round(point + radii["90"]))),
         "p_exceed": float(np.mean(point + residuals > limit)),
         "method": metadata["method"],
         "confidence": "limited",

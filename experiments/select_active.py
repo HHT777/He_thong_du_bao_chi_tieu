@@ -8,6 +8,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LinearRegression
 
 from ngansach.cli import git_sha, library_versions
 from ngansach.config import SimConfig
@@ -25,6 +26,7 @@ ROBUSTNESS = ROOT / "artifacts/results/e4_robustness.json"
 RESULT = ROOT / "artifacts/results/select_active.json"
 ACTIVE_MODEL = ROOT / "artifacts/models/active.joblib"
 ACTIVE_META = ROOT / "artifacts/models/active.json"
+E6_RESULT = ROOT / "artifacts/results/e6_normalized_conformal.json"
 ORDER = ("lr", "rf", "xgb")
 SIGMAS = (0.08, 0.12, 0.18)
 
@@ -109,7 +111,9 @@ def _validation_residuals(
 ) -> tuple[dict[int, np.ndarray], np.ndarray]:
     model = make_models(seed)[method]
     model.fit(train[list(FEATURES)], train.total / train["limit"])
-    point = model.predict(validation[list(FEATURES)]) * validation["limit"]
+    point = np.asarray(model.predict(validation[list(FEATURES)]), dtype=float) * validation[
+        "limit"
+    ].to_numpy(dtype=float)
     residuals = {
         day: np.sort(
             (
@@ -120,6 +124,41 @@ def _validation_residuals(
         for day in (10, 15, 20, 25)
     }
     return residuals, point
+
+
+def _interval_calibration(
+    validation: pd.DataFrame, point: np.ndarray, method: str
+) -> tuple[str, dict[str, dict[str, object]]]:
+    """BR06: calibrate the E6 interval on validation only when E6 passed."""
+    interval_method = "original"
+    if method == "lr" and E6_RESULT.is_file():
+        e6 = json.loads(E6_RESULT.read_text(encoding="utf-8"))
+        if (
+            e6.get("status") == "COMPLETE"
+            and e6.get("completed_seeds") == 20
+            and e6.get("acceptance", {}).get("accepted") is True
+        ):
+            interval_method = "normalized"
+    if interval_method == "original":
+        return interval_method, {}
+    epsilon = 50_000
+    by_mark = {}
+    for day in (10, 15, 20, 25):
+        mask = validation.mark_day.to_numpy() == day
+        val_point = point[mask]
+        residuals = validation.loc[mask, "total"].to_numpy(dtype=float) - val_point
+        scale = LinearRegression().fit(val_point.reshape(-1, 1), np.abs(residuals))
+        predicted_scale = np.maximum(scale.predict(val_point.reshape(-1, 1)), epsilon)
+        scores = np.abs(residuals) / predicted_scale
+        by_mark[str(day)] = {
+            "scale_intercept_vnd": float(scale.intercept_),
+            "scale_slope": float(scale.coef_[0]),
+            "epsilon_vnd": epsilon,
+            "quantiles": {
+                str(int(level * 100)): conformal_quantile(scores, level) for level in (0.80, 0.90)
+            },
+        }
+    return interval_method, by_mark
 
 
 def select() -> dict[str, object]:
@@ -195,6 +234,9 @@ def select() -> dict[str, object]:
         }
         for day in cfg.marks
     }
+    interval_method, normalized_intervals = _interval_calibration(
+        validation, validation_point, choice["selected"]
+    )
     metadata = {
         "schema_version": "1",
         "method": choice["selected"],
@@ -210,6 +252,8 @@ def select() -> dict[str, object]:
         "recommended_alert_policy": alert_policy["recommended"],
         "alert_policy_decision": alert_policy,
         "quantiles_vnd": quantiles,
+        "interval_method": interval_method,
+        "normalized_intervals": normalized_intervals,
         "residuals_vnd": {str(day): residuals[day].tolist() for day in cfg.marks},
         "calibration_note": "Residuals from train-only model on validation; final model refit on train+validation, so formal split-conformal coverage is not guaranteed after refit.",
         "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo.",
@@ -230,6 +274,7 @@ def select() -> dict[str, object]:
         "alert_policy": alert_policy,
         "active_model": str(ACTIVE_MODEL.relative_to(ROOT)).replace("\\", "/"),
         "active_metadata": str(ACTIVE_META.relative_to(ROOT)).replace("\\", "/"),
+        "interval_method": interval_method,
     }
     _write_json(RESULT, payload)
     return payload

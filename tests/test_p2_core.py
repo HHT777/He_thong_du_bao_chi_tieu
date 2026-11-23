@@ -96,6 +96,20 @@ def test_br12_forecast_contract_rejects_future_entries(tmp_path):
         predict(
             values | {"last_entry_day": 11}, 10, model_path=model_path, metadata_path=metadata_path
         )
+    calibrated = json.loads(metadata_path.read_text(encoding="utf-8"))
+    calibrated["interval_method"] = "normalized"
+    calibrated["normalized_intervals"] = {
+        "10": {
+            "scale_intercept_vnd": 2000,
+            "scale_slope": 0,
+            "epsilon_vnd": 50_000,
+            "quantiles": {"80": 0.1, "90": 0.2},
+        }
+    }
+    metadata_path.write_text(json.dumps(calibrated), encoding="utf-8")
+    normalized_result = predict(values, 10, model_path=model_path, metadata_path=metadata_path)
+    assert normalized_result["hi80"] - normalized_result["point"] == 5000
+    assert normalized_result["hi90"] - normalized_result["point"] == 10_000
 
 
 def test_e4_checkpoint_skips_completed_matching_cell(tmp_path, monkeypatch):
