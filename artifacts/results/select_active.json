@@ -1,8 +1,31 @@
 {
   "schema_version": "1",
-  "status": "WAITING_FULL_E4",
+  "status": "SELECTED",
   "config": {
-    "requires_grid": "20 seeds × 3 sigmas × S0–S3"
+    "selection": "lowest mean k=3 cost across full S0–S3 grid; simpler within paired one standard error",
+    "simulation": {
+      "seed": 20261116,
+      "n_households": 200,
+      "n_months": 24,
+      "sigma": 0.12,
+      "marks": [
+        10,
+        15,
+        20,
+        25
+      ],
+      "round_day": 50000,
+      "round_limit": 100000,
+      "base_monthly": 9000000,
+      "base_sigma": 0.4,
+      "seasonal_jan_feb": 1.2,
+      "seasonal_dec": 1.08,
+      "trend_per_month": 0.005,
+      "daily_sigma": 0.45,
+      "limit_margin_max": 0.14,
+      "spike_probability": 0.06,
+      "streak_probability": 0.06
+    }
   },
   "seed": 20261116,
   "library_versions": {
@@ -11,9 +34,171 @@
     "scikit-learn": "1.6.1",
     "xgboost": "2.1.4"
   },
-  "git_sha": "2acd71883e1236f98d8d834ede8fa65777e01efe",
-  "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo; chưa chọn mô hình từ lưới chưa đầy đủ.",
-  "completed_cells": 18,
-  "recommended_alert_policy": "theta",
-  "alert_policy_reason": "DECISION_006_DEFAULT_WHILE_FULL_E4_PENDING"
+  "git_sha": "df09d3a07f79faad2489d6fb016f5cf54bb4bfd3",
+  "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo.",
+  "choice": {
+    "selected": "lr",
+    "minimum_mean": "lr",
+    "mean_cost3": {
+      "lr": 0.22671874999999997,
+      "rf": 0.22704166666666664,
+      "xgb": 0.22969270833333333
+    },
+    "comparison": {
+      "lr": {
+        "gap_vs_best": 0.0,
+        "paired_standard_error": 0.0,
+        "ci95_approx": [
+          0.0,
+          0.0
+        ]
+      },
+      "rf": {
+        "gap_vs_best": 0.00032291666666667274,
+        "paired_standard_error": 0.001843248588337688,
+        "ci95_approx": [
+          -0.0032898505664751957,
+          0.003935683899808541
+        ]
+      },
+      "xgb": {
+        "gap_vs_best": 0.0029739583333333597,
+        "paired_standard_error": 0.0018382060486596323,
+        "ci95_approx": [
+          -0.0006289255220395195,
+          0.006576842188706239
+        ]
+      }
+    },
+    "simpler_first": [
+      "lr",
+      "rf",
+      "xgb"
+    ]
+  },
+  "alert_policy": {
+    "recommended": "theta",
+    "reason": "DECISION_006_DEFAULT",
+    "evidence": {
+      "S0": {
+        "0.08": {
+          "mean_difference": -0.006875000000000001,
+          "ci95": [
+            -0.0121890625,
+            -0.0013750000000000001
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        },
+        "0.12": {
+          "mean_difference": -0.005124999999999999,
+          "ci95": [
+            -0.010628125,
+            0.00043749999999999963
+          ],
+          "strictly_lower": false,
+          "not_worse": false
+        },
+        "0.18": {
+          "mean_difference": -0.009250000000000001,
+          "ci95": [
+            -0.013812499999999997,
+            -0.0038734375000000006
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        }
+      },
+      "S1": {
+        "0.08": {
+          "mean_difference": -0.021000000000000005,
+          "ci95": [
+            -0.028189062500000004,
+            -0.013935937499999999
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        },
+        "0.12": {
+          "mean_difference": -0.02025,
+          "ci95": [
+            -0.026565625,
+            -0.013498437499999997
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        },
+        "0.18": {
+          "mean_difference": -0.018249999999999995,
+          "ci95": [
+            -0.025251562499999994,
+            -0.012
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        }
+      },
+      "S2": {
+        "0.08": {
+          "mean_difference": -0.009312499999999998,
+          "ci95": [
+            -0.0148140625,
+            -0.0034375000000000005
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        },
+        "0.12": {
+          "mean_difference": -0.009625000000000002,
+          "ci95": [
+            -0.01475,
+            -0.0048109375
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        },
+        "0.18": {
+          "mean_difference": -0.0064375000000000005,
+          "ci95": [
+            -0.0112515625,
+            -0.0013734375000000014
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        }
+      },
+      "S3": {
+        "0.08": {
+          "mean_difference": -0.010750000000000001,
+          "ci95": [
+            -0.017374999999999995,
+            -0.0045000000000000005
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        },
+        "0.12": {
+          "mean_difference": -0.009499999999999998,
+          "ci95": [
+            -0.015815625,
+            -0.0031234375
+          ],
+          "strictly_lower": true,
+          "not_worse": true
+        },
+        "0.18": {
+          "mean_difference": -0.0025624999999999997,
+          "ci95": [
+            -0.0075,
+            0.0021249999999999997
+          ],
+          "strictly_lower": false,
+          "not_worse": false
+        }
+      }
+    }
+  },
+  "active_model": "artifacts/models/active.joblib",
+  "active_metadata": "artifacts/models/active.json",
+  "interval_method": "normalized"
 }

@@ -1,0 +1,200 @@
+{
+  "schema_version": "1",
+  "status": "COMPLETE",
+  "config": {
+    "simulation": {
+      "seed": 205,
+      "n_households": 200,
+      "n_months": 24,
+      "sigma": 0.12,
+      "marks": [
+        10,
+        15,
+        20,
+        25
+      ],
+      "round_day": 50000,
+      "round_limit": 100000,
+      "base_monthly": 9000000,
+      "base_sigma": 0.4,
+      "seasonal_jan_feb": 1.2,
+      "seasonal_dec": 1.08,
+      "trend_per_month": 0.005,
+      "daily_sigma": 0.45,
+      "limit_margin_max": 0.14,
+      "spike_probability": 0.06,
+      "streak_probability": 0.06
+    },
+    "scenario": "S0",
+    "epsilon_vnd": 50000,
+    "marks": [
+      10,
+      15,
+      20,
+      25
+    ],
+    "nominal_coverages": [
+      0.8,
+      0.9
+    ],
+    "top_decile_acceptance_level": 0.9,
+    "scale_model": "LinearRegression(abs(validation residual) ~ validation LR point)",
+    "calibration_split": "validation only"
+  },
+  "config_hash": "a33c4c5b518c2aa9fc4a8f405263ccc9bf1ff68fa6ceb6840f6d678fb4f52912",
+  "seed": 205,
+  "library_versions": {
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "2.1.4"
+  },
+  "git_sha": "3ca4ee24fbea1396071adbc23c7de5ece4ddaff6",
+  "disclaimer": "Dữ liệu mô phỏng; chỉ áp dụng cho các kịch bản đã tạo. Dùng cùng validation để fit scale và phân vị, không bảo đảm độ phủ hình thức.",
+  "marks": {
+    "10": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 18390985.933164127,
+      "levels": {
+        "80": {
+          "original_coverage": 0.7875,
+          "normalized_coverage": 0.80375,
+          "original_top_decile_coverage": 0.45,
+          "normalized_top_decile_coverage": 0.7375,
+          "original_radius_vnd": 1528990.7789215464,
+          "normalized_fit": {
+            "scale_intercept_vnd": 8943.198689647252,
+            "scale_slope": 0.08884269692331562,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 1.5267419086386012,
+            "validation_n": 800
+          }
+        },
+        "90": {
+          "original_coverage": 0.88375,
+          "normalized_coverage": 0.915,
+          "original_top_decile_coverage": 0.5875,
+          "normalized_top_decile_coverage": 0.925,
+          "original_radius_vnd": 2126923.7459931746,
+          "normalized_fit": {
+            "scale_intercept_vnd": 8943.198689647252,
+            "scale_slope": 0.08884269692331562,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 2.0652008395334156,
+            "validation_n": 800
+          }
+        }
+      }
+    },
+    "15": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 18429192.801796522,
+      "levels": {
+        "80": {
+          "original_coverage": 0.80125,
+          "normalized_coverage": 0.80625,
+          "original_top_decile_coverage": 0.475,
+          "normalized_top_decile_coverage": 0.8,
+          "original_radius_vnd": 1218870.0221096762,
+          "normalized_fit": {
+            "scale_intercept_vnd": 69047.5280697192,
+            "scale_slope": 0.06478941891758491,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 1.4909672485502898,
+            "validation_n": 800
+          }
+        },
+        "90": {
+          "original_coverage": 0.905,
+          "normalized_coverage": 0.9025,
+          "original_top_decile_coverage": 0.6875,
+          "normalized_top_decile_coverage": 0.9,
+          "original_radius_vnd": 1706854.0000940934,
+          "normalized_fit": {
+            "scale_intercept_vnd": 69047.5280697192,
+            "scale_slope": 0.06478941891758491,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 1.951915614129611,
+            "validation_n": 800
+          }
+        }
+      }
+    },
+    "20": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 18697061.847670633,
+      "levels": {
+        "80": {
+          "original_coverage": 0.795,
+          "normalized_coverage": 0.79125,
+          "original_top_decile_coverage": 0.5,
+          "normalized_top_decile_coverage": 0.775,
+          "original_radius_vnd": 830558.4859643243,
+          "normalized_fit": {
+            "scale_intercept_vnd": 97770.57070187596,
+            "scale_slope": 0.0420923605883174,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 1.4572994209098347,
+            "validation_n": 800
+          }
+        },
+        "90": {
+          "original_coverage": 0.89875,
+          "normalized_coverage": 0.89,
+          "original_top_decile_coverage": 0.6875,
+          "normalized_top_decile_coverage": 0.875,
+          "original_radius_vnd": 1175512.6539755631,
+          "normalized_fit": {
+            "scale_intercept_vnd": 97770.57070187596,
+            "scale_slope": 0.0420923605883174,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 1.8640588074898587,
+            "validation_n": 800
+          }
+        }
+      }
+    },
+    "25": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 18334400.15215015,
+      "levels": {
+        "80": {
+          "original_coverage": 0.7975,
+          "normalized_coverage": 0.80875,
+          "original_top_decile_coverage": 0.5875,
+          "normalized_top_decile_coverage": 0.8,
+          "original_radius_vnd": 487466.6073808316,
+          "normalized_fit": {
+            "scale_intercept_vnd": 43360.90697526804,
+            "scale_slope": 0.027268453020062054,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 1.4468894940509378,
+            "validation_n": 800
+          }
+        },
+        "90": {
+          "original_coverage": 0.88875,
+          "normalized_coverage": 0.88625,
+          "original_top_decile_coverage": 0.6875,
+          "normalized_top_decile_coverage": 0.9,
+          "original_radius_vnd": 688875.6540964115,
+          "normalized_fit": {
+            "scale_intercept_vnd": 43360.90697526804,
+            "scale_slope": 0.027268453020062054,
+            "epsilon_vnd": 50000,
+            "normalized_quantile": 1.7877275499933802,
+            "validation_n": 800
+          }
+        }
+      }
+    }
+  }
+}
