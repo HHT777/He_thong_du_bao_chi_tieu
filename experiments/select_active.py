@@ -26,6 +26,7 @@ RESULT = ROOT / "artifacts/results/select_active.json"
 ACTIVE_MODEL = ROOT / "artifacts/models/active.joblib"
 ACTIVE_META = ROOT / "artifacts/models/active.json"
 ORDER = ("lr", "rf", "xgb")
+SIGMAS = (0.08, 0.12, 0.18)
 
 
 def _write_json(path: Path, payload: dict[str, object]) -> None:
@@ -65,6 +66,44 @@ def choose_model(cells: list[dict[str, object]]) -> dict[str, object]:
     }
 
 
+def choose_alert_policy(aggregate: dict[str, object], method: str) -> dict[str, object]:
+    """BR11: apply locked decision 006 to paired k=3 cost intervals."""
+    evidence = {}
+    for scenario in ("S0", "S1", "S2", "S3"):
+        evidence[scenario] = {}
+        for sigma in SIGMAS:
+            key = f"{scenario}|{sigma:.2f}"
+            try:
+                score = aggregate["summary"][key]["policy_prob_vs_theta"][method]["3"]
+                lower, upper = score["ci95"]
+                if score["n_seeds"] != 20:
+                    raise KeyError("incomplete seed count")
+                evidence[scenario][f"{sigma:.2f}"] = {
+                    "mean_difference": score["mean_difference"],
+                    "ci95": [lower, upper],
+                    "strictly_lower": upper < 0,
+                    "not_worse": upper <= 0,
+                }
+            except (KeyError, TypeError):
+                return {
+                    "recommended": "theta",
+                    "reason": "INCOMPLETE_EVIDENCE",
+                    "evidence": evidence,
+                }
+    s0_s1 = all(
+        sum(item["strictly_lower"] for item in evidence[scenario].values()) >= 2
+        for scenario in ("S0", "S1")
+    )
+    s2_s3 = all(
+        all(item["not_worse"] for item in evidence[scenario].values()) for scenario in ("S2", "S3")
+    )
+    return {
+        "recommended": "probability" if s0_s1 and s2_s3 else "theta",
+        "reason": "DECISION_006_ALL_CONDITIONS_MET" if s0_s1 and s2_s3 else "DECISION_006_DEFAULT",
+        "evidence": evidence,
+    }
+
+
 def _validation_residuals(
     train: pd.DataFrame, validation: pd.DataFrame, method: str, seed: int
 ) -> tuple[dict[int, np.ndarray], np.ndarray]:
@@ -91,6 +130,7 @@ def select() -> dict[str, object]:
         or aggregate.get("grid") != "full"
         or aggregate.get("status") != "COMPLETE"
         or aggregate.get("completed_cells") != 240
+        or aggregate.get("schema_version") != "2"
     ):
         pending = {
             "schema_version": "1",
@@ -108,6 +148,7 @@ def select() -> dict[str, object]:
         json.loads((ROOT / relative).read_text(encoding="utf-8")) for relative in aggregate["cells"]
     ]
     choice = choose_model(cells)
+    alert_policy = choose_alert_policy(aggregate, choice["selected"])
     cfg = SimConfig()
     frame = generate_scenario(cfg, "S0").frame
     train, validation, _ = temporal_split(build_mark_table(frame, cfg.marks))
@@ -164,6 +205,8 @@ def select() -> dict[str, object]:
         "trained_at_utc": datetime.now(timezone.utc).isoformat(),
         "theta3_recommended": theta,
         "p_star3_recommended": p_star,
+        "recommended_alert_policy": alert_policy["recommended"],
+        "alert_policy_decision": alert_policy,
         "quantiles_vnd": quantiles,
         "residuals_vnd": {str(day): residuals[day].tolist() for day in cfg.marks},
         "calibration_note": "Residuals from train-only model on validation; final model refit on train+validation, so formal split-conformal coverage is not guaranteed after refit.",
@@ -182,6 +225,7 @@ def select() -> dict[str, object]:
         "git_sha": git_sha(),
         "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo.",
         "choice": choice,
+        "alert_policy": alert_policy,
         "active_model": str(ACTIVE_MODEL.relative_to(ROOT)).replace("\\", "/"),
         "active_metadata": str(ACTIVE_META.relative_to(ROOT)).replace("\\", "/"),
     }

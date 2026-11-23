@@ -21,6 +21,7 @@ from ngansach.cli import git_sha, library_versions
 from ngansach.config import SimConfig
 from ngansach.evaluation.metrics import wape
 from ngansach.evaluation.paired import paired_cost, paired_wape
+from ngansach.evaluation.policy import compare_policies, residual_policy, stratified_seed_interval
 from ngansach.experiment import evaluate_rq2, train_and_predict
 from ngansach.sim.scenarios import ASSUMPTIONS, SCENARIOS, generate_scenario
 
@@ -32,7 +33,7 @@ FIGURE = ROOT / "artifacts" / "figures" / "e4_wape20.png"
 SIGMAS = (0.08, 0.12, 0.18)
 METHODS = ("lr", "rf", "xgb")
 BOOTSTRAP_ITERATIONS = 1000
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 
 
 def _cell_path(seed: int, sigma: float, scenario: str) -> Path:
@@ -47,6 +48,8 @@ def _cell_config(seed: int, sigma: float, scenario: str) -> dict[str, object]:
         "scenario_assumptions": ASSUMPTIONS[scenario],
         "bootstrap_iterations": BOOTSTRAP_ITERATIONS,
         "n_jobs": 1,
+        "probability_policy": "validation residual CDF per point model; p* selected on validation",
+        "policy_cost_weights": [2, 3, 5],
     }
 
 
@@ -82,7 +85,11 @@ def run_cell(
     path = _cell_path(seed, sigma, scenario)
     if path.is_file() and not force:
         saved = json.loads(path.read_text(encoding="utf-8"))
-        if saved.get("status") == "COMPLETE" and saved.get("config_hash") == fingerprint:
+        if (
+            saved.get("status") == "COMPLETE"
+            and saved.get("schema_version") == SCHEMA_VERSION
+            and saved.get("config_hash") == fingerprint
+        ):
             return saved, True
     start = time.perf_counter()
     cfg = replace(SimConfig(), seed=seed, sigma=sigma)
@@ -115,6 +122,35 @@ def run_cell(
                 BOOTSTRAP_ITERATIONS,
             ),
         }
+    policies = {}
+    coverage = {}
+    probability_metrics = {}
+    calibration_sizes = {}
+    for method_index, method in enumerate(METHODS):
+        calibrated = residual_policy(validation, test, method, cfg.marks)
+        coverage[method] = calibrated["coverage"]
+        probability_metrics[method] = calibrated["probability_metrics"]
+        calibration_sizes[method] = calibrated["calibration_sizes"]
+        policies[method] = {}
+        for k in (2, 3, 5):
+            bootstrap_seed = (
+                seed * 10000
+                + SCENARIOS.index(scenario) * 1000
+                + SIGMAS.index(sigma) * 100
+                + method_index * 10
+                + k
+            )
+            policies[method][str(k)] = compare_policies(
+                validation,
+                test,
+                method,
+                calibrated["validation_probability"],
+                calibrated["test_probability"],
+                k,
+                cfg.marks,
+                bootstrap_seed,
+                BOOTSTRAP_ITERATIONS,
+            )
     payload = {
         "schema_version": SCHEMA_VERSION,
         "status": "COMPLETE",
@@ -138,6 +174,10 @@ def run_cell(
             for method in METHODS
         },
         "paired_bootstrap": paired,
+        "policy_prob_vs_theta": policies,
+        "interval_coverage": coverage,
+        "probability_metrics": probability_metrics,
+        "calibration_sizes": calibration_sizes,
     }
     _write_atomic(path, payload)
     return payload, False
@@ -168,7 +208,11 @@ def aggregate(quick: bool) -> dict[str, object]:
             missing.append(path.name)
             continue
         cell = json.loads(path.read_text(encoding="utf-8"))
-        if cell.get("status") != "COMPLETE" or cell.get("config_hash") != expected_hash:
+        if (
+            cell.get("status") != "COMPLETE"
+            or cell.get("schema_version") != SCHEMA_VERSION
+            or cell.get("config_hash") != expected_hash
+        ):
             missing.append(path.name)
             continue
         cells.append(cell)
@@ -229,6 +273,50 @@ def aggregate(quick: bool) -> dict[str, object]:
                             ),
                         }
                         for method in ("rf", "xgb")
+                    },
+                    "policy_prob_vs_theta": {
+                        method: {
+                            str(k): stratified_seed_interval(
+                                [cell["policy_prob_vs_theta"][method][str(k)] for cell in subset],
+                                900000
+                                + SCENARIOS.index(scenario) * 10000
+                                + SIGMAS.index(sigma) * 1000
+                                + METHODS.index(method) * 100
+                                + k,
+                            )
+                            for k in (2, 3, 5)
+                        }
+                        for method in METHODS
+                    },
+                    "coverage": {
+                        method: {
+                            str(day): {
+                                nominal: _stats(
+                                    [
+                                        cell["interval_coverage"][method][str(day)][nominal]
+                                        for cell in subset
+                                    ]
+                                )
+                                for nominal in ("80", "90")
+                            }
+                            for day in (10, 15, 20, 25)
+                        }
+                        for method in METHODS
+                    },
+                    "probability_metrics": {
+                        method: {
+                            str(day): {
+                                metric: _stats(
+                                    [
+                                        cell["probability_metrics"][method][str(day)][metric]
+                                        for cell in subset
+                                    ]
+                                )
+                                for metric in ("brier", "ece10")
+                            }
+                            for day in (10, 15, 20, 25)
+                        }
+                        for method in METHODS
                     },
                 }
     result = {

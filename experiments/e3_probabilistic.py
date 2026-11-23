@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULT = ROOT / "artifacts/results/e3_probabilistic.json"
 RELIABILITY_FIGURE = ROOT / "artifacts/figures/e3_reliability.png"
 COVERAGE_FIGURE = ROOT / "artifacts/figures/e3_coverage.png"
+DECILE_FIGURE = ROOT / "artifacts/figures/e3_day25_deciles.png"
 BOOTSTRAP_ITERATIONS = 300
 
 
@@ -131,6 +132,7 @@ def run() -> dict[str, object]:
                 "bayes_approx": _policy(val_prob, test_prob, validation, test, k, 1 / (1 + k)),
                 "validation_tuned": _policy(val_prob, test_prob, validation, test, k, float("nan")),
             }
+    day25_diagnostic = coverage_by_forecast_decile(validation, test, fitted, 25)
     payload = {
         "schema_version": "1",
         "config": {
@@ -151,6 +153,7 @@ def run() -> dict[str, object]:
         },
         "metrics_by_mark": per_mark,
         "interval_coverage": coverage,
+        "day25_coverage_diagnostic": day25_diagnostic,
         "alert_policies": policies,
     }
     RESULT.parent.mkdir(parents=True, exist_ok=True)
@@ -159,7 +162,73 @@ def run() -> dict[str, object]:
     )
     figure_reliability(per_mark, cfg)
     figure_coverage(coverage, cfg)
+    figure_decile_coverage(day25_diagnostic, cfg)
     return payload
+
+
+def coverage_by_forecast_decile(validation, test, fitted, day: int) -> dict[str, object]:
+    """Report fixed-radius conformal coverage and residual spread by forecast decile."""
+    val_rows = validation.loc[validation.mark_day == day]
+    test_rows = test.loc[test.mark_day == day]
+    point = test_rows.lr.to_numpy(dtype=float)
+    edges = np.quantile(point, np.linspace(0, 1, 11))
+    val_bin = np.digitize(val_rows.lr.to_numpy(dtype=float), edges[1:-1])
+    test_bin = np.digitize(point, edges[1:-1])
+    val_error = (val_rows.total - val_rows.lr).to_numpy(dtype=float)
+    test_error = (test_rows.total - test_rows.lr).to_numpy(dtype=float)
+    result = []
+    for index in range(10):
+        val_mask = val_bin == index
+        test_mask = test_bin == index
+        row = {
+            "decile": index + 1,
+            "forecast_min_vnd": float(edges[index]),
+            "forecast_max_vnd": float(edges[index + 1]),
+            "validation_n": int(val_mask.sum()),
+            "test_n": int(test_mask.sum()),
+            "validation_residual_sd_vnd": float(np.std(val_error[val_mask], ddof=1))
+            if val_mask.sum() > 1
+            else None,
+            "test_residual_sd_vnd": float(np.std(test_error[test_mask], ddof=1))
+            if test_mask.sum() > 1
+            else None,
+        }
+        for nominal in ("80", "90"):
+            bounds = fitted.intervals[nominal][day]
+            covered = (test_rows.total.to_numpy() >= bounds[:, 0]) & (
+                test_rows.total.to_numpy() <= bounds[:, 1]
+            )
+            row[f"coverage{nominal}"] = float(covered[test_mask].mean())
+        result.append(row)
+    return {
+        "mark_day": day,
+        "calibration_n": len(val_rows),
+        "test_n": len(test_rows),
+        "quantile_edges_from": "test LR point forecasts; descriptive grouping only",
+        "method_unchanged": True,
+        "deciles": result,
+    }
+
+
+def figure_decile_coverage(diagnostic: dict[str, object], cfg: SimConfig) -> None:
+    """Show observed 80/90 coverage by LR forecast decile at day 25."""
+    DECILE_FIGURE.parent.mkdir(parents=True, exist_ok=True)
+    fig, axis = plt.subplots(figsize=(9, 4))
+    x = np.arange(1, 11)
+    for nominal in ("80", "90"):
+        axis.plot(
+            x,
+            [row[f"coverage{nominal}"] for row in diagnostic["deciles"]],
+            marker="o",
+            label=f"Độ phủ {nominal}%",
+        )
+        axis.axhline(int(nominal) / 100, linestyle="--", alpha=0.4)
+    axis.set(xlabel="Thập phân vị dự báo LR", ylabel="Độ phủ thực nghiệm", ylim=(0, 1))
+    axis.legend()
+    fig.suptitle(f"E3: độ phủ ngày 25, S0, seed {cfg.seed} — chỉ áp dụng cho các kịch bản đã tạo")
+    fig.tight_layout()
+    fig.savefig(DECILE_FIGURE, dpi=140)
+    plt.close(fig)
 
 
 def figure_reliability(per_mark: dict[str, object], cfg: SimConfig) -> None:

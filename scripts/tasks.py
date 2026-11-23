@@ -98,6 +98,13 @@ def main() -> int:
             if status:
                 return status
         status = run(
+            str(ROOT / "experiments" / "e1_multiseed.py"),
+            "--quick" if command == "exp-quick" else "--full",
+            python=python,
+        )
+        if status:
+            return status
+        status = run(
             str(ROOT / "experiments" / "e4_robustness.py"),
             "--quick" if command == "exp-quick" else "--full",
             python=python,
