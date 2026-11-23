@@ -132,7 +132,7 @@ def run() -> dict[str, object]:
                 "bayes_approx": _policy(val_prob, test_prob, validation, test, k, 1 / (1 + k)),
                 "validation_tuned": _policy(val_prob, test_prob, validation, test, k, float("nan")),
             }
-    day25_diagnostic = coverage_by_forecast_decile(validation, test, fitted, 25)
+    day25_diagnostic = coverage_by_forecast_decile(validation, test, fitted, 25, cfg.seed)
     payload = {
         "schema_version": "1",
         "config": {
@@ -166,7 +166,7 @@ def run() -> dict[str, object]:
     return payload
 
 
-def coverage_by_forecast_decile(validation, test, fitted, day: int) -> dict[str, object]:
+def coverage_by_forecast_decile(validation, test, fitted, day: int, seed: int) -> dict[str, object]:
     """Report fixed-radius conformal coverage and residual spread by forecast decile."""
     val_rows = validation.loc[validation.mark_day == day]
     test_rows = test.loc[test.mark_day == day]
@@ -199,6 +199,11 @@ def coverage_by_forecast_decile(validation, test, fitted, day: int) -> dict[str,
                 test_rows.total.to_numpy() <= bounds[:, 1]
             )
             row[f"coverage{nominal}"] = float(covered[test_mask].mean())
+            row[f"coverage{nominal}_ci95"] = _coverage(
+                covered[test_mask],
+                test_rows.household_id.to_numpy()[test_mask],
+                seed + day * 100 + index * 10 + int(nominal),
+            )["ci95"]
         result.append(row)
     return {
         "mark_day": day,

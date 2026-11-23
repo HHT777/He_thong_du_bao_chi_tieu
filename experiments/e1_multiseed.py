@@ -117,7 +117,11 @@ def run_seed(seed: int, *, force: bool = False) -> tuple[dict[str, object], bool
     path = CELLS / f"seed{seed}.json"
     if path.is_file() and not force:
         saved = json.loads(path.read_text(encoding="utf-8"))
-        if saved.get("status") == "COMPLETE" and saved.get("config_hash") == fingerprint:
+        if (
+            saved.get("status") == "COMPLETE"
+            and saved.get("schema_version") == SCHEMA_VERSION
+            and saved.get("config_hash") == fingerprint
+        ):
             return saved, True
     start = time.perf_counter()
     cfg = replace(SimConfig(), seed=seed, sigma=0.12)
@@ -203,7 +207,11 @@ def aggregate(quick: bool) -> dict[str, object]:
             missing.append(seed)
             continue
         cell = json.loads(path.read_text(encoding="utf-8"))
-        if cell.get("status") != "COMPLETE" or cell.get("config_hash") != _hash(_config(seed)):
+        if (
+            cell.get("status") != "COMPLETE"
+            or cell.get("schema_version") != SCHEMA_VERSION
+            or cell.get("config_hash") != _hash(_config(seed))
+        ):
             missing.append(seed)
             continue
         cells.append(cell)

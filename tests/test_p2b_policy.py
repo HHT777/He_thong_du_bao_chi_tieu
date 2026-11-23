@@ -1,5 +1,7 @@
 """P2b policy comparisons preserve validation-only calibration and alert scoring."""
 
+import json
+
 import numpy as np
 import pandas as pd
 
@@ -52,3 +54,20 @@ def test_br11_policy_selection_requires_all_locked_conditions():
     summary["S1|0.12"]["policy_prob_vs_theta"]["lr"]["3"]["ci95"] = [-0.03, -0.01]
     summary["S3|0.18"]["policy_prob_vs_theta"]["lr"]["3"]["ci95"] = [0.01, 0.03]
     assert choose_alert_policy({"summary": summary}, "lr")["recommended"] == "theta"
+
+
+def test_e1_seed_checkpoint_skips_matching_result(tmp_path, monkeypatch):
+    from experiments import e1_multiseed as e1
+
+    monkeypatch.setattr(e1, "CELLS", tmp_path)
+    config = e1._config(200)
+    saved = {
+        "schema_version": e1.SCHEMA_VERSION,
+        "status": "COMPLETE",
+        "config_hash": e1._hash(config),
+        "seconds": 33.0,
+        "seed": 200,
+    }
+    (tmp_path / "seed200.json").write_text(json.dumps(saved), encoding="utf-8")
+    result, skipped = e1.run_seed(200)
+    assert skipped and result == saved
