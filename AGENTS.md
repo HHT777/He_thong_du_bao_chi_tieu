@@ -34,8 +34,8 @@ make lint       # hoặc python scripts/tasks.py lint; ruff check + format --che
 make test       # hoặc python scripts/tasks.py test; pytest nhanh (không slow/e2e)
 make check      # hoặc python scripts/tasks.py check; lint + test + BR/UC + checksum
 make run        # hoặc python scripts/tasks.py run; app P4
-make exp-quick  # hoặc python scripts/tasks.py exp-quick; thực nghiệm P1
-make exp-all    # hoặc python scripts/tasks.py exp-all; thực nghiệm P1
+make exp-quick  # hoặc python scripts/tasks.py exp-quick; E1–E3, E1 nhiều seed quick, E4 quick
+make exp-all    # hoặc python scripts/tasks.py exp-all; E1–E3, E1/E4 đầy đủ, E5
 make e2e        # hoặc python scripts/tasks.py e2e; Playwright P6
 ```
 PowerShell: `py -3.11 -m venv .venv`; `.\.venv\Scripts\Activate.ps1`; `python scripts/tasks.py setup`. Nếu PowerShell chặn kích hoạt, gọi `.\.venv\Scripts\python.exe scripts/tasks.py check` trực tiếp.

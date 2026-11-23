@@ -15,3 +15,7 @@ Mỗi ô ghi `artifacts/results/e4_cells/{scenario}_seed{seed}_sigma{sigma}.json
 ## Cách đảo ngược
 
 Chạy lại ô cần thay thế sau khi đổi cấu hình/schema; checkpoint cũ không được nhận nếu hash khác. Sau khi đổi **mã thực nghiệm** nhưng giữ nguyên cấu hình, dùng `--force` để tái sinh checkpoint vì `config_hash` không bao gồm mã nguồn. Có thể chạy `--full` tuần tự hoặc chia ô thành nhiều tiến trình ngoài sandbox rồi gọi `--aggregate --full`. Không thay seed, σ, kịch bản hay số hộ để rút thời gian.
+
+## Đo lại cho P2b (trước lưới đầy đủ)
+
+Sau khi thêm so chính sách xác suất−θ, độ phủ và Brier/ECE, 18 checkpoint `--quick --force` trong [`e4_robustness.json`](../../artifacts/results/e4_robustness.json) ghi trung bình **14,925 giây/ô** (tổng thời gian xử lý từng ô **268,644 giây**). Ngoại suy không đổi lưới: `14,924689 × 240 / 60 ≈ 59,7 phút` chạy tuần tự cho E4 đầy đủ. E1 nhiều seed đã chạy 20/20; tổng `seconds` trong [`e1_multiseed.json`](../../artifacts/results/e1_multiseed.json) và các checkpoint là khoảng **681 giây = 11,35 phút**. Vì vậy `exp-all` tuần tự cần tối thiểu khoảng **71 phút** cho riêng E1 nhiều seed và E4 theo số đo này, chưa kể E1/E2/E3 đơn seed, tổng hợp và E5. Ước lượng E4 chỉ lấy S0/S1 quick; S2/S3 chưa được đo trong sandbox, và tranh CPU/RAM khi chạy nhiều tiến trình có thể làm lệch thời gian thực.
