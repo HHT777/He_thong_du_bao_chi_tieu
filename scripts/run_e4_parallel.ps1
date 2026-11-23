@@ -28,14 +28,10 @@ foreach ($seed in 200..219) {
         foreach ($scenario in @('S0', 'S1', 'S2', 'S3')) {
             while ($running.Count -ge $MaxWorkers) { Wait-One $running $failed }
             $name = "${scenario}_seed${seed}_sigma${sigma}"
-            $output = Join-Path $repo "artifacts\results\e4_cells\${name}.out.log"
-            $errorLog = Join-Path $repo "artifacts\results\e4_cells\${name}.err.log"
-            New-Item -ItemType Directory -Force -Path (Split-Path $output) | Out-Null
             $process = Start-Process -FilePath $python -ArgumentList @(
                 'experiments/e4_robustness.py', '--seed', "$seed", '--sigma', $sigma,
                 '--scenario', $scenario
-            ) -WorkingDirectory $repo -WindowStyle Hidden -PassThru `
-              -RedirectStandardOutput $output -RedirectStandardError $errorLog
+            ) -WorkingDirectory $repo -WindowStyle Hidden -PassThru
             [void]$running.Add(@{ Name = $name; Process = $process })
         }
     }
