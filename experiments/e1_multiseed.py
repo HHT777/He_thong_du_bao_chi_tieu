@@ -108,6 +108,23 @@ def _cost_components(
     }
 
 
+def _mae_from_checkpoint(cell: dict[str, object], name: str, method: str, day: int) -> float:
+    """Recover MAE exactly from WAPE and the stored test target denominator."""
+    reference = cell["paired_vs_A0"]["A1"]["lr"]["wape"][str(day)]
+    actual_total = sum(reference["household_denominators"])
+    test_rows = len(reference["household_ids"]) * 4  # temporal_split test months 20–23
+    return float(cell["results"][name]["wape"][method][str(day)] * actual_total / test_rows)
+
+
+def _mae_components(cell: dict[str, object], name: str, method: str, day: int) -> dict[str, object]:
+    """Convert paired absolute-error sums to paired MAE with four periods per household."""
+    source = cell["paired_vs_A0"][name][method]["wape"][str(day)]
+    return {
+        "household_numerators": source["household_numerators"],
+        "household_denominators": [4] * len(source["household_ids"]),
+    }
+
+
 def run_seed(seed: int, *, force: bool = False) -> tuple[dict[str, object], bool]:
     """Run one fixed E1 seed or reuse its matching JSON checkpoint."""
     if seed not in range(200, 220):
@@ -239,6 +256,24 @@ def aggregate(quick: bool) -> dict[str, object]:
                     }
                     for method in METHODS
                 },
+                "mae_vnd": {
+                    method: {
+                        str(day): {
+                            "mean": float(
+                                statistics.fmean(
+                                    _mae_from_checkpoint(cell, name, method, day) for cell in cells
+                                )
+                            ),
+                            "std": float(
+                                statistics.stdev(
+                                    _mae_from_checkpoint(cell, name, method, day) for cell in cells
+                                )
+                            ),
+                        }
+                        for day in (10, 15, 20, 25)
+                    }
+                    for method in METHODS
+                },
                 "cost3": {
                     method: {
                         "mean": float(
@@ -285,6 +320,27 @@ def aggregate(quick: bool) -> dict[str, object]:
                             }
                             for day in (10, 15, 20, 25)
                         },
+                        "mae_vnd": {
+                            str(day): {
+                                **stratified_seed_interval(
+                                    [_mae_components(cell, name, method, day) for cell in cells],
+                                    820000
+                                    + (1 if name == "A1" else 2) * 10000
+                                    + METHODS.index(method) * 100
+                                    + day,
+                                ),
+                                "point_wins": sum(
+                                    sum(
+                                        cell["paired_vs_A0"][name][method]["wape"][str(day)][
+                                            "household_numerators"
+                                        ]
+                                    )
+                                    < 0
+                                    for cell in cells
+                                ),
+                            }
+                            for day in (10, 15, 20, 25)
+                        },
                         "cost3": {
                             **stratified_seed_interval(
                                 [cell["paired_vs_A0"][name][method]["cost3"] for cell in cells],
@@ -313,6 +369,7 @@ def aggregate(quick: bool) -> dict[str, object]:
             "scenario": "S0",
             "sigma": 0.12,
             "bootstrap_iterations": BOOTSTRAP_ITERATIONS,
+            "mae_derivation": "WAPE times sum(test total) divided by 800 rows; paired MAE uses stored absolute-error differences and four test periods per household",
         },
         "seeds": seeds,
         "completed_seeds": len(cells),
