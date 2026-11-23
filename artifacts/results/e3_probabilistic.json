@@ -36,7 +36,7 @@
     "scikit-learn": "1.6.1",
     "xgboost": "2.1.4"
   },
-  "git_sha": "6845b9bf8a601a31949fd602235c02ef40ec67b5",
+  "git_sha": "bed2a6c8cd2f68763bebfcccdedb35abdddcd77c",
   "disclaimer": "Dữ liệu mô phỏng; chỉ áp dụng cho các kịch bản đã tạo. Ngưỡng Bayes bỏ qua thời điểm cảnh báo nên chỉ là xấp xỉ.",
   "methods": {
     "conformal_lr": "LR + split conformal per mark; empirical residual CDF",
@@ -1278,6 +1278,205 @@
         ]
       }
     }
+  },
+  "day25_coverage_diagnostic": {
+    "mark_day": 25,
+    "calibration_n": 800,
+    "test_n": 800,
+    "quantile_edges_from": "test LR point forecasts; descriptive grouping only",
+    "method_unchanged": true,
+    "deciles": [
+      {
+        "decile": 1,
+        "forecast_min_vnd": 2762155.9546897714,
+        "forecast_max_vnd": 6144553.205554719,
+        "validation_n": 94,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 328921.61531186395,
+        "test_residual_sd_vnd": 298285.21316702367,
+        "coverage80": 0.9375,
+        "coverage80_ci95": [
+          0.8783783783783784,
+          0.9890736980410894
+        ],
+        "coverage90": 0.9625,
+        "coverage90_ci95": [
+          0.9230769230769231,
+          1.0
+        ]
+      },
+      {
+        "decile": 2,
+        "forecast_min_vnd": 6144553.205554719,
+        "forecast_max_vnd": 7474337.8788301665,
+        "validation_n": 84,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 311856.07928353857,
+        "test_residual_sd_vnd": 299055.7308654218,
+        "coverage80": 0.9625,
+        "coverage80_ci95": [
+          0.9225524475524476,
+          1.0
+        ],
+        "coverage90": 0.9875,
+        "coverage90_ci95": [
+          0.9602499999999999,
+          1.0
+        ]
+      },
+      {
+        "decile": 3,
+        "forecast_min_vnd": 7474337.8788301665,
+        "forecast_max_vnd": 8609984.683676952,
+        "validation_n": 93,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 321722.65994698566,
+        "test_residual_sd_vnd": 641404.0288238197,
+        "coverage80": 0.925,
+        "coverage80_ci95": [
+          0.8571949770914644,
+          0.9753201219512195
+        ],
+        "coverage90": 0.95,
+        "coverage90_ci95": [
+          0.9,
+          0.9881687675070029
+        ]
+      },
+      {
+        "decile": 4,
+        "forecast_min_vnd": 8609984.683676952,
+        "forecast_max_vnd": 9576326.484020974,
+        "validation_n": 85,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 375281.11982527893,
+        "test_residual_sd_vnd": 478258.60671389906,
+        "coverage80": 0.85,
+        "coverage80_ci95": [
+          0.7831325301204819,
+          0.9235881207400195
+        ],
+        "coverage90": 0.875,
+        "coverage90_ci95": [
+          0.8036986521181002,
+          0.9359279960545783
+        ]
+      },
+      {
+        "decile": 5,
+        "forecast_min_vnd": 9576326.484020974,
+        "forecast_max_vnd": 10483514.53133175,
+        "validation_n": 76,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 362148.2349823121,
+        "test_residual_sd_vnd": 510935.7993975939,
+        "coverage80": 0.875,
+        "coverage80_ci95": [
+          0.7964024637877352,
+          0.9459459459459459
+        ],
+        "coverage90": 0.925,
+        "coverage90_ci95": [
+          0.8666213635027916,
+          0.974025974025974
+        ]
+      },
+      {
+        "decile": 6,
+        "forecast_min_vnd": 10483514.53133175,
+        "forecast_max_vnd": 11478785.668945957,
+        "validation_n": 68,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 575559.1519394999,
+        "test_residual_sd_vnd": 692800.3715235803,
+        "coverage80": 0.7875,
+        "coverage80_ci95": [
+          0.6885694803330462,
+          0.8705882352941177
+        ],
+        "coverage90": 0.8375,
+        "coverage90_ci95": [
+          0.75,
+          0.9162180591444156
+        ]
+      },
+      {
+        "decile": 7,
+        "forecast_min_vnd": 11478785.668945957,
+        "forecast_max_vnd": 12990172.740483582,
+        "validation_n": 92,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 614699.0461271091,
+        "test_residual_sd_vnd": 576786.4867403866,
+        "coverage80": 0.7875,
+        "coverage80_ci95": [
+          0.7069011684518014,
+          0.8712217194570135
+        ],
+        "coverage90": 0.9,
+        "coverage90_ci95": [
+          0.8301710484637314,
+          0.9632000903342366
+        ]
+      },
+      {
+        "decile": 8,
+        "forecast_min_vnd": 12990172.740483582,
+        "forecast_max_vnd": 14718067.58445421,
+        "validation_n": 72,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 530772.1635794832,
+        "test_residual_sd_vnd": 900322.0174757483,
+        "coverage80": 0.7125,
+        "coverage80_ci95": [
+          0.6050459511010924,
+          0.7961451836451835
+        ],
+        "coverage90": 0.8125,
+        "coverage90_ci95": [
+          0.7337341772151899,
+          0.8918658536585365
+        ]
+      },
+      {
+        "decile": 9,
+        "forecast_min_vnd": 14718067.58445421,
+        "forecast_max_vnd": 17503260.567074258,
+        "validation_n": 70,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 656470.1030184339,
+        "test_residual_sd_vnd": 608660.6508968131,
+        "coverage80": 0.625,
+        "coverage80_ci95": [
+          0.5163106540084388,
+          0.7362838855421686
+        ],
+        "coverage90": 0.7625,
+        "coverage90_ci95": [
+          0.64150294039027,
+          0.8629148135477249
+        ]
+      },
+      {
+        "decile": 10,
+        "forecast_min_vnd": 17503260.567074258,
+        "forecast_max_vnd": 32490767.745882306,
+        "validation_n": 66,
+        "test_n": 80,
+        "validation_residual_sd_vnd": 1111262.80901956,
+        "test_residual_sd_vnd": 753072.531361721,
+        "coverage80": 0.525,
+        "coverage80_ci95": [
+          0.41096837944664033,
+          0.6417134831460674
+        ],
+        "coverage90": 0.6875,
+        "coverage90_ci95": [
+          0.5788985487404162,
+          0.7961891042430591
+        ]
+      }
+    ]
   },
   "alert_policies": {
     "2": {

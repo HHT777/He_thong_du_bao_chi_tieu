@@ -39,7 +39,7 @@
     "scikit-learn": "1.6.1",
     "xgboost": "2.1.4"
   },
-  "git_sha": "6845b9bf8a601a31949fd602235c02ef40ec67b5",
+  "git_sha": "3f46b961af2de199f8ae06da5867532755cced73",
   "disclaimer": "S1–S3 là giả định bổ sung do đề tài đặt ra; chỉ áp dụng cho các kịch bản đã tạo.",
   "results": {
     "S0": {

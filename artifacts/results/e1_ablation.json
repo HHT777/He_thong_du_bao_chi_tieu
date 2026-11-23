@@ -68,7 +68,7 @@
     "scikit-learn": "1.6.1",
     "xgboost": "2.1.4"
   },
-  "git_sha": "6845b9bf8a601a31949fd602235c02ef40ec67b5",
+  "git_sha": "3f46b961af2de199f8ae06da5867532755cced73",
   "disclaimer": "Giả định bổ sung do đề tài đặt ra; chỉ áp dụng cho các kịch bản đã tạo. A2 vẫn dùng avg3 làm mẫu số dù bỏ đặc trưng lịch sử tường minh.",
   "s0_env_baseline_check": {
     "wape_within_1e_6": true,

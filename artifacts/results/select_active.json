@@ -11,7 +11,7 @@
     "scikit-learn": "1.6.1",
     "xgboost": "2.1.4"
   },
-  "git_sha": "6845b9bf8a601a31949fd602235c02ef40ec67b5",
+  "git_sha": "bed2a6c8cd2f68763bebfcccdedb35abdddcd77c",
   "disclaimer": "Chỉ áp dụng cho các kịch bản đã tạo; chưa chọn mô hình từ lưới chưa đầy đủ.",
   "completed_cells": 18
 }
