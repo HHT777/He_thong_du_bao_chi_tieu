@@ -104,6 +104,7 @@ def test_e4_checkpoint_skips_completed_matching_cell(tmp_path, monkeypatch):
     monkeypatch.setattr(e4, "CELLS", tmp_path)
     config = e4._cell_config(200, 0.12, "S0")
     saved = {
+        "schema_version": e4.SCHEMA_VERSION,
         "status": "COMPLETE",
         "config_hash": e4._config_hash(config),
         "seconds": 15.0,
