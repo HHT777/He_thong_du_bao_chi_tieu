@@ -337,6 +337,15 @@ def test_br09_demo_routes_toggle_and_advance_all_marks_idempotently():
         assert seeded.status_code == 201, seeded.text
         body = seeded.json()
         headers = {"Authorization": f"Bearer {body['access_token']}"}
+        for invalid_headers in (
+            {},
+            {
+                "Authorization": f"Bearer {issue_token(body['user_id'], on.state.jwt_secret, minutes=-1)}"
+            },
+            {"Authorization": f"Bearer {issue_token(body['user_id'], 'wrong-signature')}"},
+        ):
+            denied = client.post("/api/demo/advance", headers=invalid_headers, json={"days": 1})
+            assert denied.status_code == 401
         another = client.post("/api/demo/seed").json()
         another_headers = {"Authorization": f"Bearer {another['access_token']}"}
         blocked = client.post(
