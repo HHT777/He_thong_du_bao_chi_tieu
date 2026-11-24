@@ -3,10 +3,14 @@
 import os
 import secrets
 from datetime import date
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
+from starlette.responses import Response
+from starlette.types import Scope
 
 from app.config import BusinessConfig
 from app.db.session import make_engine, make_session_factory
@@ -33,6 +37,18 @@ from app.routers import (
 )
 from app.security import BodySizeLimitMiddleware
 from fastapi.exceptions import RequestValidationError
+
+
+WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
+
+
+class FrontendStaticFiles(StaticFiles):
+    """Keep unknown API paths out of the frontend static mount."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        if scope["path"] == "/api" or scope["path"].startswith("/api/"):
+            raise HTTPException(status_code=404)
+        return await super().get_response(path, scope)
 
 
 def create_app(
@@ -82,6 +98,7 @@ def create_app(
         api.include_router(module.router)
     if api.state.demo_mode:
         api.include_router(demo.router)
+    api.mount("/", FrontendStaticFiles(directory=WEB_ROOT, html=True), name="web")
     return api
 
 

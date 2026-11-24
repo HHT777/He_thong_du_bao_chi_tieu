@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { vnd, percent, dateVN } from "../js/util/format.js";
+import { daysInMonth, dayInPeriod } from "../js/util/date.js";
+
+test("VND and percentages use vi-VN and integer money", () => {
+  assert.match(vnd(1234567), /1\.234\.567\s*₫/u);
+  assert.match(percent(0.125), /12,5\s*%/u);
+  assert.equal(vnd(null), "—");
+  assert.equal(percent(null), "—");
+});
+
+test("calendar formatting handles leap months and period cutoff", () => {
+  assert.equal(daysInMonth(2028, 2), 29);
+  assert.equal(daysInMonth(2026, 11), 30);
+  assert.equal(dayInPeriod("2026-11-15", 2026, 11), 15);
+  assert.equal(dayInPeriod("2026-12-01", 2026, 11), 30);
+  assert.equal(dayInPeriod("2026-10-31", 2026, 11), 0);
+  assert.match(dateVN("2026-11-01"), /01\/11\/2026/u);
+});

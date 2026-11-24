@@ -128,6 +128,37 @@ def seed_demo(
             note="Hạn mức demo đại diện",
         )
     )
+    # Decision 016: reuse the highest-spend simulated month for the current demo.
+    chosen_month = max(range(len(history_totals)), key=lambda index: history_totals[index])
+    current_days = calendar.monthrange(current_year, current_month)[1]
+    current_daily = [int(value) for value in daily[0, chosen_month, :current_days]]
+    if current_days < 30:
+        current_daily[-1] += int(daily[0, chosen_month, current_days:].sum())
+    for day_number, amount in enumerate(current_daily, start=1):
+        if amount <= 0:
+            continue
+        count = min(amount, int(rng.integers(1, 4)))
+        weights = rng.integers(1, 100, size=count)
+        pieces = (amount * weights // weights.sum()).tolist()
+        pieces[-1] += amount - sum(pieces)
+        for piece in pieces:
+            if piece <= 0:
+                continue
+            txn_date = date(current_year, current_month, day_number)
+            entered_day = txn_date + timedelta(days=int(rng.integers(0, 3)))
+            category_index = int(rng.choice(len(categories), p=CATEGORY_WEIGHTS))
+            session.add(
+                TransactionRecord(
+                    period_id=current.id,
+                    category_id=categories[category_index].id,
+                    txn_date=txn_date,
+                    entered_at=datetime.combine(entered_day, time(hour=12), tzinfo=timezone.utc),
+                    amount_vnd=piece,
+                    kind="expense",
+                    method="demo",
+                    review_status="none",
+                )
+            )
     session.commit()
     return {
         "user_id": user.id,

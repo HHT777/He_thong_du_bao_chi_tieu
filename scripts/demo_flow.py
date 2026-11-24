@@ -102,6 +102,16 @@ def demo_counts(database: Path) -> dict[str, int]:
 def run_flow(client: httpx.Client, database: Path) -> None:
     """BR01–BR19: verify the main demo path over HTTP and persisted SQLite."""
     checked(client.get("/api/health"), 200, "health")
+    page = client.get("/")
+    if (
+        page.status_code != 200
+        or '<script type="module" src="js/main.js"></script>' not in page.text
+    ):
+        raise RuntimeError(f"frontend: HTTP {page.status_code} hoặc thiếu entrypoint")
+    module = client.get("/js/main.js")
+    if module.status_code != 200 or "registerRoute" not in module.text:
+        raise RuntimeError(f"frontend module: HTTP {module.status_code}")
+    print("OK frontend: HTML và ES module qua Uvicorn", flush=True)
     docs = client.get("/docs")
     if docs.status_code != 200 or "swagger-ui" not in docs.text.lower():
         raise RuntimeError(f"docs: HTTP {docs.status_code}")
@@ -127,6 +137,14 @@ def run_flow(client: httpx.Client, database: Path) -> None:
     limit_path = f"/api/periods/{period_id}/limits"
     limits = checked(client.get(limit_path), 200, "hạn mức ban đầu")
     original_limit = limits[0]["amount_vnd"]
+    seeded_transactions = checked(
+        client.get(f"/api/periods/{period_id}/transactions"), 200, "giao dịch demo đã sinh"
+    )
+    seeded_spend_at_close = sum(
+        item["amount_vnd"]
+        for item in seeded_transactions
+        if item["kind"] == "expense" and item["entered_at"][:10] <= "2026-11-30"
+    )
     expense = original_limit * 2
     transaction = checked(
         client.post(
@@ -205,7 +223,8 @@ def run_flow(client: httpx.Client, database: Path) -> None:
     )
     assert day_30["simulated_today"] == "2026-11-30"
     closed = checked(client.post(f"/api/periods/{period_id}/close"), 200, "đóng kỳ")
-    assert closed["total_vnd"] == expense and closed["exceed_close"] is False
+    assert closed["total_vnd"] == expense + seeded_spend_at_close
+    assert closed["exceed_close"] is False
     reconciliation = checked(
         client.get(f"/api/periods/{period_id}/reconciliation"), 200, "đối chiếu"
     )

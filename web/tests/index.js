@@ -1,0 +1,5 @@
+import "./format.test.mjs";
+import "./store.test.mjs";
+import "./axis.test.mjs";
+import "./cumulative.test.mjs";
+import "./escape.test.mjs";
