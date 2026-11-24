@@ -12,13 +12,17 @@ from pathlib import Path
 import joblib
 import numpy as np
 
-from experiments.e6_normalized_conformal import EPSILON_VND, normalized_interval
 from ngansach.cli import git_sha, library_versions
 from ngansach.config import SimConfig
 from ngansach.features import FEATURES, build_mark_table
 from ngansach.models.probabilistic import conformal_quantile
 from ngansach.sim.scenarios import generate_scenario
 from ngansach.splits import temporal_split
+
+if __package__:
+    from .e6_normalized_conformal import EPSILON_VND, normalized_interval
+else:
+    from e6_normalized_conformal import EPSILON_VND, normalized_interval
 
 
 ROOT = Path(__file__).resolve().parents[1]
