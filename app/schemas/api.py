@@ -26,6 +26,10 @@ class RegisterInput(EmailInput):
     password: str = Field(min_length=8, max_length=128)
 
 
+class DemoSeedInput(RegisterInput):
+    """Optional credentials supplied only when demo mode is enabled."""
+
+
 class LoginInput(EmailInput):
     password: str
 

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.deps import get_session, get_user_id
-from app.schemas.api import AdvanceInput
+from app.schemas.api import AdvanceInput, DemoSeedInput
 from app.services import demo_service
 
 
@@ -12,10 +12,18 @@ router = APIRouter(prefix="/api/demo", tags=["demo"])
 
 
 @router.post("/seed", status_code=201)
-def seed(request: Request, session: Session = Depends(get_session)):
+def seed(
+    request: Request,
+    payload: DemoSeedInput | None = None,
+    session: Session = Depends(get_session),
+):
     """Create an isolated demo owner and six history months."""
     return demo_service.seed_demo(
-        session, request.app.state.jwt_secret, request.app.state.today_override
+        session,
+        request.app.state.jwt_secret,
+        request.app.state.today_override,
+        email=payload.email if payload else None,
+        password=payload.password if payload else None,
     )
 
 

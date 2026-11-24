@@ -56,7 +56,10 @@ def create_app(
     if os.getenv("APP_ENV", "development").lower() == "production" and not environment_secret:
         raise RuntimeError("Production requires the JWT_SECRET environment variable.")
     api.state.jwt_secret = jwt_secret or environment_secret or secrets.token_urlsafe(32)
-    api.state.today_override = today_override
+    demo_today = os.getenv("DEMO_TODAY") if api.state.demo_mode else None
+    api.state.today_override = today_override or (
+        date.fromisoformat(demo_today) if demo_today else None
+    )
     api.state.predictor = predictor
     api.add_middleware(BodySizeLimitMiddleware)
     api.add_exception_handler(ApiError, api_error_handler)

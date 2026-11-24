@@ -35,6 +35,8 @@ def seed_demo(
     today: date | None,
     *,
     seed: int = 20261116,
+    email: str | None = None,
+    password: str | None = None,
 ) -> dict[str, object]:
     """BR01, BR05, BR06: seed one isolated user with six simulated history months."""
     today = today or datetime.now(timezone.utc).date()
@@ -42,8 +44,8 @@ def seed_demo(
     _, daily = generate_with_daily(cfg)
     rng = np.random.default_rng(seed + 1)
     user = User(
-        email=f"demo-{secrets.token_hex(8)}@example.local",
-        password_hash=hash_password(secrets.token_urlsafe(32)),
+        email=email or f"demo-{secrets.token_hex(8)}@example.local",
+        password_hash=hash_password(password or secrets.token_urlsafe(32)),
     )
     session.add(user)
     session.flush()
