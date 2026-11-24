@@ -32,11 +32,12 @@ def shifted_month(day: date, offset: int) -> tuple[int, int]:
 def seed_demo(
     session: Session,
     secret: str,
-    today: date,
+    today: date | None,
     *,
     seed: int = 20261116,
 ) -> dict[str, object]:
     """BR01, BR05, BR06: seed one isolated user with six simulated history months."""
+    today = today or datetime.now(timezone.utc).date()
     cfg = replace(SimConfig(), seed=seed, n_households=1, n_months=6)
     _, daily = generate_with_daily(cfg)
     rng = np.random.default_rng(seed + 1)

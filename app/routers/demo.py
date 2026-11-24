@@ -1,7 +1,5 @@
 """Opt-in demo HTTP adapter."""
 
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
@@ -16,8 +14,9 @@ router = APIRouter(prefix="/api/demo", tags=["demo"])
 @router.post("/seed", status_code=201)
 def seed(request: Request, session: Session = Depends(get_session)):
     """Create an isolated demo owner and six history months."""
-    day = request.app.state.today_override or datetime.now(timezone.utc).date()
-    return demo_service.seed_demo(session, request.app.state.jwt_secret, day)
+    return demo_service.seed_demo(
+        session, request.app.state.jwt_secret, request.app.state.today_override
+    )
 
 
 @router.post("/advance")

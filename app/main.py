@@ -31,6 +31,7 @@ from app.routers import (
     periods,
     transactions,
 )
+from app.security import BodySizeLimitMiddleware
 from fastapi.exceptions import RequestValidationError
 
 
@@ -51,9 +52,13 @@ def create_app(
     api.state.demo_mode = (
         os.getenv("DEMO_MODE", "false").lower() == "true" if demo_mode is None else demo_mode
     )
-    api.state.jwt_secret = jwt_secret or os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
+    environment_secret = os.getenv("JWT_SECRET")
+    if os.getenv("APP_ENV", "development").lower() == "production" and not environment_secret:
+        raise RuntimeError("Production requires the JWT_SECRET environment variable.")
+    api.state.jwt_secret = jwt_secret or environment_secret or secrets.token_urlsafe(32)
     api.state.today_override = today_override
     api.state.predictor = predictor
+    api.add_middleware(BodySizeLimitMiddleware)
     api.add_exception_handler(ApiError, api_error_handler)
     api.add_exception_handler(RequestValidationError, validation_error_handler)
     api.add_exception_handler(IntegrityError, integrity_error_handler)
