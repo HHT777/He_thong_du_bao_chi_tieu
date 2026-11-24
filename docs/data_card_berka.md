@@ -14,6 +14,23 @@ File có **1.056.320** dòng, **4.500** tài khoản, từ **1993-01-01 đến 1
 
 Năm chia tập: train **1993–1996**, validation **1997**, test **1998**. Sàn 10% từ train và hàng đủ lịch sử là **3.263,2 đơn vị tiền nguồn**, không tính lại trên validation/test. Hai định dạng ngày được hỗ trợ: `YYMMDD` của `.asc` và ISO của CSV. File hiện tại không có cột ngày nhập riêng; bộ nạp dùng ngày giao dịch làm ngày có sẵn, nên **không thể kiểm tra giao dịch nhập muộn thật**. Fixture BR06 vẫn kiểm tra điều kiện hai ngày khi cột ngày nhập tồn tại.
 
+## Cấu trúc dòng tiền ra và dịch chuyển theo năm (P3b)
+
+Nguồn: [`external_berka.json`](../artifacts/results/external_berka.json), khóa `source_findings` và `margins.*.counts`. Tỷ trọng dưới đây tính theo **tổng số tiền** của hai loại ghi nợ đã khóa, không phải tỷ trọng số giao dịch. Theo `operation`: `VYBER` **77,20%**, `PREVOD NA UCET` **22,20%**, `VYBER KARTOU` **0,60%**. Theo `k_symbol`: rỗng hoặc chỉ có khoảng trắng **80,84%**, `SIPO` **16,45%**, `UVER` **1,82%**, `POJISTNE` **0,80%**, `SLUZBY` **0,09%**, `SANKC. UROK` khoảng **0,001%**. Tách rỗng và khoảng trắng nguyên dạng trong JSON; không tự gán nhãn chi tiêu cho các giá trị đó.
+
+Định nghĩa mô tả khoản cố định hằng tháng: **cùng tài khoản, operation, k_symbol, số tiền đúng bằng nhau ở ít nhất ba tháng liên tiếp**. Có **4.391/4.500** tài khoản thỏa ít nhất một chuỗi như vậy. Đây không chứng minh khoản đó là chi tiêu hộ gia đình hay là nguyên nhân mô hình cây có chi phí thấp hơn LR; giả thuyết đó **chưa kiểm chứng**.
+
+| Năm | Số giao dịch | Tài khoản có giao dịch | Trung vị giao dịch/tài khoản-tháng có quan sát | Tỷ lệ kỳ vượt margin 0,05 sau lọc |
+| --- | ---: | ---: | ---: | ---: |
+| 1993 | 28.205 | 1.139 | 3 | chưa đủ lịch sử |
+| 1994 | 91.628 | 1.578 | 5 | 40,25% |
+| 1995 | 133.022 | 2.239 | 6 | 38,86% |
+| 1996 | 196.779 | 3.602 | 5 | 38,27% |
+| 1997 | 284.409 | 4.496 | 6 | 38,67% |
+| 1998 | 322.277 | 4.492 | 6 | 36,25% |
+
+Các tỷ lệ vượt dùng đúng hàng đủ điều kiện lịch sử 12 tháng và sàn train; chúng không đại diện cho mọi tài khoản-tháng của file. Từ train 1993–1996 đến test 1998, số tài khoản quan sát và mật độ giao dịch/tháng thay đổi đáng kể. Không thể quy một mình sự thay đổi kết quả mô hình cho khoản định kỳ hoặc mật độ giao dịch.
+
 ## Cách tái lập và quyền sử dụng
 
 1. Người dùng **tự kiểm tra điều khoản nguồn** tại trang CTU trước khi tải, dùng hoặc phân phối dữ liệu; tài liệu này không khẳng định giấy phép tái phân phối.

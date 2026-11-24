@@ -41,7 +41,7 @@
     "scikit-learn": "1.6.1",
     "xgboost": "2.1.4"
   },
-  "git_sha": "5d276b8c0c00a16ed389856e83ce88cbe95f0b96",
+  "git_sha": "3ed8c6e3c691519208a27664a178d6fe7842e992",
   "disclaimer": "Dòng tiền ra tài khoản ngân hàng, không phải chi tiêu hộ gia đình có phân loại; hạn mức chỉ là đại diện.",
   "margins": {
     "0.00": {
@@ -51,7 +51,17 @@
         "test_rows": 175216,
         "train_accounts": 2166,
         "validation_accounts": 3473,
-        "test_accounts": 4375
+        "test_accounts": 4375,
+        "test_periods": 43804,
+        "test_over_periods": 17203,
+        "test_over_rate": 0.3927266916263355,
+        "test_over_rate_by_year": {
+          "1994": 0.4427645788336933,
+          "1995": 0.4242993160788521,
+          "1996": 0.4179726815240834,
+          "1997": 0.41862513764354253,
+          "1998": 0.3927266916263355
+        }
       },
       "T1": {
         "wape": {
@@ -875,6 +885,23 @@
           ]
         }
       },
+      "transfer_by_model": {
+        "lr": {
+          "wape20_ratio_vs_t1_lr": 1.106065177008134,
+          "cost3_difference_vs_t1_lr": 0.011368824764861674,
+          "status": "đạt"
+        },
+        "rf": {
+          "wape20_ratio_vs_t1_lr": 1.2196545041505835,
+          "cost3_difference_vs_t1_lr": 0.011437311661035565,
+          "status": "không chuyển giao được"
+        },
+        "xgb": {
+          "wape20_ratio_vs_t1_lr": 1.2141814080646043,
+          "cost3_difference_vs_t1_lr": 0.0024426992968679118,
+          "status": "không chuyển giao được"
+        }
+      },
       "transfer_rule": {
         "wape20_relative_max": 1.2,
         "cost3_absolute_gap_max": 0.03,
@@ -888,7 +915,17 @@
         "test_rows": 175216,
         "train_accounts": 2166,
         "validation_accounts": 3473,
-        "test_accounts": 4375
+        "test_accounts": 4375,
+        "test_periods": 43804,
+        "test_over_periods": 15879,
+        "test_over_rate": 0.36250114144826956,
+        "test_over_rate_by_year": {
+          "1994": 0.4024992286331379,
+          "1995": 0.38862813463859464,
+          "1996": 0.38274622573687994,
+          "1997": 0.386723297152745,
+          "1998": 0.36250114144826956
+        }
       },
       "T1": {
         "wape": {
@@ -1712,6 +1749,23 @@
           ]
         }
       },
+      "transfer_by_model": {
+        "lr": {
+          "wape20_ratio_vs_t1_lr": 1.118530576333995,
+          "cost3_difference_vs_t1_lr": 0.005341977901561434,
+          "status": "đạt"
+        },
+        "rf": {
+          "wape20_ratio_vs_t1_lr": 1.239269440054184,
+          "cost3_difference_vs_t1_lr": 0.004360332389736099,
+          "status": "không chuyển giao được"
+        },
+        "xgb": {
+          "wape20_ratio_vs_t1_lr": 1.2928467929780907,
+          "cost3_difference_vs_t1_lr": 0.009063099260341434,
+          "status": "không chuyển giao được"
+        }
+      },
       "transfer_rule": {
         "wape20_relative_max": 1.2,
         "cost3_absolute_gap_max": 0.03,
@@ -1725,7 +1779,17 @@
         "test_rows": 175216,
         "train_accounts": 2166,
         "validation_accounts": 3473,
-        "test_accounts": 4375
+        "test_accounts": 4375,
+        "test_periods": 43804,
+        "test_over_periods": 14650,
+        "test_over_rate": 0.334444342982376,
+        "test_over_rate_by_year": {
+          "1994": 0.3642394322739895,
+          "1995": 0.35657771221670914,
+          "1996": 0.3487179487179487,
+          "1997": 0.3550416863300299,
+          "1998": 0.334444342982376
+        }
       },
       "T1": {
         "wape": {
@@ -2549,6 +2613,23 @@
           ]
         }
       },
+      "transfer_by_model": {
+        "lr": {
+          "wape20_ratio_vs_t1_lr": 1.13008530626028,
+          "cost3_difference_vs_t1_lr": 9.131586156518878e-05,
+          "status": "đạt"
+        },
+        "rf": {
+          "wape20_ratio_vs_t1_lr": 1.236430862208064,
+          "cost3_difference_vs_t1_lr": 0.002830791708519853,
+          "status": "không chuyển giao được"
+        },
+        "xgb": {
+          "wape20_ratio_vs_t1_lr": 1.2428660888638687,
+          "cost3_difference_vs_t1_lr": 0.010912245457035952,
+          "status": "không chuyển giao được"
+        }
+      },
       "transfer_rule": {
         "wape20_relative_max": 1.2,
         "cost3_absolute_gap_max": 0.03,
@@ -2562,7 +2643,17 @@
         "test_rows": 175216,
         "train_accounts": 2166,
         "validation_accounts": 3473,
-        "test_accounts": 4375
+        "test_accounts": 4375,
+        "test_periods": 43804,
+        "test_over_periods": 13570,
+        "test_over_rate": 0.3097890603597845,
+        "test_over_rate_by_year": {
+          "1994": 0.33276766430114163,
+          "1995": 0.32754458897680033,
+          "1996": 0.32072849269110953,
+          "1997": 0.32524775837659275,
+          "1998": 0.3097890603597845
+        }
       },
       "T1": {
         "wape": {
@@ -3386,10 +3477,110 @@
           ]
         }
       },
+      "transfer_by_model": {
+        "lr": {
+          "wape20_ratio_vs_t1_lr": 1.1423370292661252,
+          "cost3_difference_vs_t1_lr": -0.00609533375947402,
+          "status": "đạt"
+        },
+        "rf": {
+          "wape20_ratio_vs_t1_lr": 1.254106672418776,
+          "cost3_difference_vs_t1_lr": -0.0071226372020820605,
+          "status": "không chuyển giao được"
+        },
+        "xgb": {
+          "wape20_ratio_vs_t1_lr": 1.258084426546303,
+          "cost3_difference_vs_t1_lr": -0.003789608254953891,
+          "status": "không chuyển giao được"
+        }
+      },
       "transfer_rule": {
         "wape20_relative_max": 1.2,
         "cost3_absolute_gap_max": 0.03,
         "status": "đạt"
+      }
+    }
+  },
+  "source_findings": {
+    "debit_amount_total": 3030379533.0,
+    "debit_amount_mix": {
+      "operation": {
+        "PREVOD NA UCET": {
+          "amount": 672638484.0,
+          "share": 0.2219650960136022
+        },
+        "VYBER": {
+          "amount": 2339570649.0,
+          "share": 0.7720388233627896
+        },
+        "VYBER KARTOU": {
+          "amount": 18170400.0,
+          "share": 0.005996080623608145
+        }
+      },
+      "k_symbol": {
+        "": {
+          "amount": 2341043509.0,
+          "share": 0.7725248548924911
+        },
+        " ": {
+          "amount": 108619633.0,
+          "share": 0.03584357398707391
+        },
+        "POJISTNE": {
+          "amount": 24175193.0,
+          "share": 0.007977612288077713
+        },
+        "SANKC. UROK": {
+          "amount": 37736.0,
+          "share": 1.245256562389804e-05
+        },
+        "SIPO": {
+          "amount": 498506416.0,
+          "share": 0.1645029642562597
+        },
+        "SLUZBY": {
+          "amount": 2744045.0,
+          "share": 0.0009055119895439183
+        },
+        "UVER": {
+          "amount": 55253001.0,
+          "share": 0.018233030020929724
+        }
+      }
+    },
+    "fixed_monthly_payment_definition": "same account, operation, k_symbol and exact amount in at least 3 consecutive months",
+    "accounts_with_fixed_monthly_payment": 4391,
+    "annual": {
+      "1993": {
+        "transactions": 28205,
+        "accounts": 1139,
+        "median_transactions_per_observed_account_month": 3.0
+      },
+      "1994": {
+        "transactions": 91628,
+        "accounts": 1578,
+        "median_transactions_per_observed_account_month": 5.0
+      },
+      "1995": {
+        "transactions": 133022,
+        "accounts": 2239,
+        "median_transactions_per_observed_account_month": 6.0
+      },
+      "1996": {
+        "transactions": 196779,
+        "accounts": 3602,
+        "median_transactions_per_observed_account_month": 5.0
+      },
+      "1997": {
+        "transactions": 284409,
+        "accounts": 4496,
+        "median_transactions_per_observed_account_month": 6.0
+      },
+      "1998": {
+        "transactions": 322277,
+        "accounts": 4492,
+        "median_transactions_per_observed_account_month": 6.0
       }
     }
   },
