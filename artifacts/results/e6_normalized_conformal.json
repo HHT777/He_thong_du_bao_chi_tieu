@@ -1,0 +1,193 @@
+{
+  "schema_version": "1",
+  "status": "COMPLETE",
+  "config": {
+    "seeds": [
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219
+    ],
+    "scenario": "S0",
+    "sigma": 0.12,
+    "epsilon_vnd": 50000,
+    "marks": [
+      10,
+      15,
+      20,
+      25
+    ],
+    "nominal_coverages": [
+      0.8,
+      0.9
+    ],
+    "top_decile_acceptance_level": 0.9,
+    "decision": "007"
+  },
+  "seeds": [
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219
+  ],
+  "library_versions": {
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "2.1.4"
+  },
+  "git_sha": "3ca4ee24fbea1396071adbc23c7de5ece4ddaff6",
+  "disclaimer": "Dữ liệu mô phỏng; chỉ áp dụng cho các kịch bản đã tạo. Đây là kiểm tra thực nghiệm, không bảo đảm độ phủ hình thức.",
+  "completed_seeds": 20,
+  "summary": {
+    "10": {
+      "80": {
+        "nominal": 0.8,
+        "original_mean": 0.78825,
+        "original_std": 0.01588610780061093,
+        "normalized_mean": 0.80275,
+        "normalized_std": 0.02149280785457508,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.48375,
+        "normalized_top_decile_mean": 0.795
+      },
+      "90": {
+        "nominal": 0.9,
+        "original_mean": 0.88825,
+        "original_std": 0.01621402901323743,
+        "normalized_mean": 0.9001250000000001,
+        "normalized_std": 0.019355996622833924,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.63625,
+        "normalized_top_decile_mean": 0.905
+      }
+    },
+    "15": {
+      "80": {
+        "nominal": 0.8,
+        "original_mean": 0.7891250000000001,
+        "original_std": 0.026160876272946616,
+        "normalized_mean": 0.8019999999999999,
+        "normalized_std": 0.024653520086015686,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.4925,
+        "normalized_top_decile_mean": 0.8106249999999999
+      },
+      "90": {
+        "nominal": 0.9,
+        "original_mean": 0.8895,
+        "original_std": 0.016020135356547557,
+        "normalized_mean": 0.901,
+        "normalized_std": 0.019741753774810963,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.64625,
+        "normalized_top_decile_mean": 0.9075
+      }
+    },
+    "20": {
+      "80": {
+        "nominal": 0.8,
+        "original_mean": 0.7858125,
+        "original_std": 0.023474072343085694,
+        "normalized_mean": 0.8003125000000001,
+        "normalized_std": 0.023427081017489134,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.48562500000000003,
+        "normalized_top_decile_mean": 0.8006249999999999
+      },
+      "90": {
+        "nominal": 0.9,
+        "original_mean": 0.890875,
+        "original_std": 0.013285206454034353,
+        "normalized_mean": 0.8985625,
+        "normalized_std": 0.019615024283226846,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.646875,
+        "normalized_top_decile_mean": 0.906875
+      }
+    },
+    "25": {
+      "80": {
+        "nominal": 0.8,
+        "original_mean": 0.7833125,
+        "original_std": 0.014425825480348556,
+        "normalized_mean": 0.8025625,
+        "normalized_std": 0.019011228503453593,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.49124999999999996,
+        "normalized_top_decile_mean": 0.805
+      },
+      "90": {
+        "nominal": 0.9,
+        "original_mean": 0.89125,
+        "original_std": 0.012643908456352854,
+        "normalized_mean": 0.8974375,
+        "normalized_std": 0.01576698645404711,
+        "normalized_within_0_03": true,
+        "original_top_decile_mean": 0.6425,
+        "normalized_top_decile_mean": 0.9025000000000001
+      }
+    }
+  },
+  "acceptance": {
+    "all_eight_general_coverages_within_0_03": true,
+    "day25_top_decile_90_gain": 0.2600000000000001,
+    "gain_at_least_0_10": true,
+    "accepted": true
+  },
+  "recommended_lr_interval": "normalized",
+  "cells": [
+    "artifacts/results/e6_cells/seed200.json",
+    "artifacts/results/e6_cells/seed201.json",
+    "artifacts/results/e6_cells/seed202.json",
+    "artifacts/results/e6_cells/seed203.json",
+    "artifacts/results/e6_cells/seed204.json",
+    "artifacts/results/e6_cells/seed205.json",
+    "artifacts/results/e6_cells/seed206.json",
+    "artifacts/results/e6_cells/seed207.json",
+    "artifacts/results/e6_cells/seed208.json",
+    "artifacts/results/e6_cells/seed209.json",
+    "artifacts/results/e6_cells/seed210.json",
+    "artifacts/results/e6_cells/seed211.json",
+    "artifacts/results/e6_cells/seed212.json",
+    "artifacts/results/e6_cells/seed213.json",
+    "artifacts/results/e6_cells/seed214.json",
+    "artifacts/results/e6_cells/seed215.json",
+    "artifacts/results/e6_cells/seed216.json",
+    "artifacts/results/e6_cells/seed217.json",
+    "artifacts/results/e6_cells/seed218.json",
+    "artifacts/results/e6_cells/seed219.json"
+  ]
+}

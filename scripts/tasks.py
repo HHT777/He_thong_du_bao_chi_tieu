@@ -70,7 +70,7 @@ def check(python: Path) -> int:
 
 def unavailable(command: str) -> int:
     """Report a task reserved for a later project phase."""
-    phase = {"run": "P4", "exp-quick": "P1", "exp-all": "P1", "e2e": "P6"}[command]
+    phase = {"run": "P4", "e2e": "P6"}[command]
     print(f"{command}: chưa triển khai ở {phase}")
     return 2
 
@@ -89,9 +89,31 @@ def main() -> int:
     command = parser.parse_args().command
     if command == "setup":
         return setup()
-    if command in {"run", "exp-quick", "exp-all", "e2e"}:
+    if command in {"run", "e2e"}:
         return unavailable(command)
     python = project_python()
+    if command in {"exp-quick", "exp-all"}:
+        for script in ("e1_ablation.py", "e2_scenarios.py", "e3_probabilistic.py"):
+            status = run(str(ROOT / "experiments" / script), python=python)
+            if status:
+                return status
+        status = run(
+            str(ROOT / "experiments" / "e1_multiseed.py"),
+            "--quick" if command == "exp-quick" else "--full",
+            python=python,
+        )
+        if status:
+            return status
+        status = run(
+            str(ROOT / "experiments" / "e4_robustness.py"),
+            "--quick" if command == "exp-quick" else "--full",
+            python=python,
+        )
+        if status:
+            return status
+        if command == "exp-all":
+            return run(str(ROOT / "experiments" / "select_active.py"), python=python)
+        return 0
     return {"lint": lint, "test": test, "check": check}[command](python)
 
 
