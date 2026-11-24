@@ -1,0 +1,137 @@
+{
+  "schema_version": "1",
+  "status": "COMPLETE",
+  "config": {
+    "simulation": {
+      "seed": 213,
+      "n_households": 200,
+      "n_months": 24,
+      "sigma": 0.12,
+      "marks": [
+        10,
+        15,
+        20,
+        25
+      ],
+      "round_day": 50000,
+      "round_limit": 100000,
+      "base_monthly": 9000000,
+      "base_sigma": 0.4,
+      "seasonal_jan_feb": 1.2,
+      "seasonal_dec": 1.08,
+      "trend_per_month": 0.005,
+      "daily_sigma": 0.45,
+      "limit_margin_max": 0.14,
+      "spike_probability": 0.06,
+      "streak_probability": 0.06
+    },
+    "scenario": "S3",
+    "model_sha256": "9dc10bb7892d3533b88fcd9d5b55295a35b2080785f7a329b6b189a098f3d336",
+    "model_role": "frozen active LR; no per-seed refit",
+    "calibration": "scenario-specific validation",
+    "epsilon_vnd": 50000,
+    "marks": [
+      10,
+      15,
+      20,
+      25
+    ],
+    "levels": [
+      80,
+      90
+    ]
+  },
+  "config_hash": "5162c9673eb682be62c242c91d8fabdb22f63f36d998b7f3c1fd18d5c7389396",
+  "scenario": "S3",
+  "seed": 213,
+  "library_versions": {
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "2.1.4"
+  },
+  "git_sha": "61db029a3ddb201373885ae9abf4c90bdabc6a1c",
+  "disclaimer": "Dữ liệu mô phỏng; chỉ áp dụng cho các kịch bản đã tạo. Mô hình LR cố định, hiệu chuẩn trên validation của từng kịch bản.",
+  "marks": {
+    "10": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 19962162.527680665,
+      "levels": {
+        "80": {
+          "original": 0.77375,
+          "normalized": 0.7775,
+          "original_top_decile": 0.4625,
+          "normalized_top_decile": 0.8125
+        },
+        "90": {
+          "original": 0.87125,
+          "normalized": 0.89875,
+          "original_top_decile": 0.5875,
+          "normalized_top_decile": 0.925
+        }
+      }
+    },
+    "15": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 20235237.76465745,
+      "levels": {
+        "80": {
+          "original": 0.77625,
+          "normalized": 0.7775,
+          "original_top_decile": 0.3875,
+          "normalized_top_decile": 0.7625
+        },
+        "90": {
+          "original": 0.8725,
+          "normalized": 0.88875,
+          "original_top_decile": 0.55,
+          "normalized_top_decile": 0.9125
+        }
+      }
+    },
+    "20": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 20377815.360365737,
+      "levels": {
+        "80": {
+          "original": 0.78375,
+          "normalized": 0.8075,
+          "original_top_decile": 0.425,
+          "normalized_top_decile": 0.8125
+        },
+        "90": {
+          "original": 0.91,
+          "normalized": 0.9025,
+          "original_top_decile": 0.675,
+          "normalized_top_decile": 0.925
+        }
+      }
+    },
+    "25": {
+      "validation_n": 800,
+      "test_n": 800,
+      "top_decile_n": 80,
+      "top_decile_cutoff_vnd": 20210798.420762006,
+      "levels": {
+        "80": {
+          "original": 0.79375,
+          "normalized": 0.84125,
+          "original_top_decile": 0.4375,
+          "normalized_top_decile": 0.7875
+        },
+        "90": {
+          "original": 0.9125,
+          "normalized": 0.92,
+          "original_top_decile": 0.65,
+          "normalized_top_decile": 0.875
+        }
+      }
+    }
+  }
+}
