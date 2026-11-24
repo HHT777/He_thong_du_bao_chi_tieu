@@ -4,7 +4,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
 
-from app.config import BusinessConfig
+from app.config import MODEL_TRAINING_MONTH_DAYS, BusinessConfig
 from app.domain.rules import LedgerVersion, as_of_entries, month_bounds, positive_vnd
 
 
@@ -51,15 +51,15 @@ def checkpoint_features(
     before_five = sum(item.amount_vnd for item in visible if item.txn_date.day <= cutoff)
     previous = history_vnd[-1] if history_vnd else 0
     previous_three = sum(history_vnd[-3:]) / 3 if len(history_vnd) >= 3 else 0.0
-    # The trained LR feature uses a 30-day scale; the fallback below uses calendar n.
-    linear_30 = cumulative / day.day * 30
-    last_five_30 = (cumulative - before_five) / 5 * 30
+    # Decision 013: the trained LR scale differs from the calendar-n fallback.
+    linear_model_scale = cumulative / day.day * MODEL_TRAINING_MONTH_DAYS
+    last_five_model_scale = (cumulative - before_five) / 5 * MODEL_TRAINING_MONTH_DAYS
     return {
         "mark_day": day.day,
-        "linear_normalized": linear_30 / limit_vnd,
+        "linear_normalized": linear_model_scale / limit_vnd,
         "previous_normalized": previous / limit_vnd,
         "previous_three_normalized": previous_three / limit_vnd,
-        "last_five_normalized": last_five_30 / limit_vnd,
+        "last_five_normalized": last_five_model_scale / limit_vnd,
         "cumulative_normalized": cumulative / limit_vnd,
         "month_of_year": day.month,
     }
@@ -97,8 +97,10 @@ def forecast_at(
         if first <= item.txn_date <= day and item.kind == "expense"
     )
     limitations = []
-    if last.day != 30:
-        limitations.append("Mô hình active được huấn luyện trên tháng 30 ngày.")
+    if last.day != MODEL_TRAINING_MONTH_DAYS:
+        limitations.append(
+            f"Mô hình active được huấn luyện trên tháng {MODEL_TRAINING_MONTH_DAYS} ngày."
+        )
     if len(history_vnd) < 3 or predictor is None:
         limitations.append("Thiếu ít nhất ba tháng lịch sử hoặc chưa có mô hình dự báo.")
         return ForecastResult(

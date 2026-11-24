@@ -99,7 +99,17 @@ def _seed_rows(session: Session) -> tuple[BudgetLimit, TransactionRevision, Deci
     return limit, revision, decision
 
 
-def test_br03_br07_br14_sqlite_append_only_triggers_reject_update_and_delete(migrated_engine):
+@pytest.mark.parametrize(
+    ("table", "action"),
+    [
+        (table, action)
+        for table in ("budget_limit", "transaction_revision", "decision")
+        for action in ("UPDATE", "DELETE")
+    ],
+)
+def test_br03_br07_br14_sqlite_append_only_triggers_reject_update_and_delete(
+    migrated_engine, table, action
+):
     engine, _ = migrated_engine
     with Session(engine) as session:
         limit, revision, decision = _seed_rows(session)
@@ -108,15 +118,68 @@ def test_br03_br07_br14_sqlite_append_only_triggers_reject_update_and_delete(mig
             "transaction_revision": revision.id,
             "decision": decision.id,
         }
+    identifier = ids[table]
+    statement = (
+        f"UPDATE {table} SET id=id WHERE id={identifier}"
+        if action == "UPDATE"
+        else f"DELETE FROM {table} WHERE id={identifier}"
+    )
     with engine.connect() as connection:
-        for table, identifier in ids.items():
-            for statement in (
-                f"UPDATE {table} SET id=id WHERE id={identifier}",
-                f"DELETE FROM {table} WHERE id={identifier}",
-            ):
-                with pytest.raises(IntegrityError, match="append-only table"):
-                    connection.execute(text(statement))
-                connection.rollback()
+        with pytest.raises(IntegrityError) as error:
+            connection.execute(text(statement))
+        assert "append-only table" in str(error.value.orig)
+        connection.rollback()
+        assert connection.scalar(text(f"SELECT count(*) FROM {table} WHERE id={identifier}")) == 1
+
+
+def test_br03_br07_br14_sqlite_append_only_tables_accept_insert_and_transaction_update(
+    migrated_engine,
+):
+    engine, _ = migrated_engine
+    with Session(engine) as session:
+        limit, revision, decision = _seed_rows(session)
+        period_id = limit.period_id
+        transaction_id = revision.transaction_id
+        alert_id = decision.alert_id
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO budget_limit "
+                "(period_id, scope_key, version, amount_vnd, effective_at) "
+                "VALUES (:period_id, 0, 2, 11000000, '2026-05-11')"
+            ),
+            {"period_id": period_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO transaction_revision "
+                "(transaction_id, version, txn_date, entered_at, amount_vnd, kind, "
+                "is_deleted, reason) "
+                "VALUES (:transaction_id, 3, '2026-05-05', '2026-05-07', 200, "
+                "'expense', 0, 'sửa tiếp')"
+            ),
+            {"transaction_id": transaction_id},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO decision (alert_id, choice, action, created_at) "
+                "VALUES (:alert_id, 'confirm', 'keep', '2026-05-12')"
+            ),
+            {"alert_id": alert_id},
+        )
+        connection.execute(
+            text('UPDATE "transaction" SET amount_vnd=101 WHERE id=:transaction_id'),
+            {"transaction_id": transaction_id},
+        )
+        for table in ("budget_limit", "transaction_revision", "decision"):
+            assert connection.scalar(text(f"SELECT count(*) FROM {table}")) == 2
+        assert (
+            connection.scalar(
+                text('SELECT amount_vnd FROM "transaction" WHERE id=:transaction_id'),
+                {"transaction_id": transaction_id},
+            )
+            == 101
+        )
 
 
 def test_br01_br05_sqlite_constraints_and_ten_entities(migrated_engine):

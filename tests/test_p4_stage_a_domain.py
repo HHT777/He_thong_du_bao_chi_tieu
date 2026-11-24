@@ -3,9 +3,9 @@
 from datetime import date, datetime, timezone
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 
-from app.config import BusinessConfig
+from app.config import MODEL_TRAINING_MONTH_DAYS, BusinessConfig
 from app.domain.alerts import (
     AlertState,
     alert_content,
@@ -161,6 +161,7 @@ def test_br06_income_is_visible_but_excluded_from_expense_forecast():
     )
 
 
+@example(future_txn_day=8, future_entry_day=11, amount=123_000)
 @given(
     future_txn_day=st.integers(min_value=1, max_value=31),
     future_entry_day=st.integers(min_value=11, max_value=31),
@@ -222,14 +223,17 @@ def test_br07_revision_and_soft_delete_change_current_but_not_past():
 def test_br08_suspected_duplicate_requires_explicit_force_later():
     rows = [entry(1, 8, 123_000)]
     assert duplicate_ids(rows, date(2026, 5, 8), 123_000, 1, date(2026, 5, 10)) == [1]
+    assert duplicate_ids(rows, date(2026, 5, 8), 123_001, 1, date(2026, 5, 10)) == []
     assert duplicate_ids(rows, date(2026, 5, 8), 123_000, 2, date(2026, 5, 10)) == []
     assert len(rows) == 1
 
 
 def test_br09_only_configured_marks_and_active_features():
+    assert MODEL_TRAINING_MONTH_DAYS == 30
     rows = [entry(1, 8, 100)]
     features = checkpoint_features(rows, date(2026, 5, 10), 1000, [400, 500, 600])
     assert features["cumulative_normalized"] == 0.1
+    assert features["linear_normalized"] == 0.3
     assert features["previous_three_normalized"] == 0.5
     with pytest.raises(ValueError, match="mốc"):
         forecast_at(rows, date(2026, 5, 9), 1000, [], BusinessConfig())

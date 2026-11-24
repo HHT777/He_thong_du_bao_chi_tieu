@@ -5,6 +5,10 @@ from math import isfinite
 from dataclasses import dataclass
 
 
+# Decision 013: active.json has no training-month-days key; the S0 model used 30 days.
+MODEL_TRAINING_MONTH_DAYS = 30
+
+
 @dataclass(frozen=True)
 class BusinessConfig:
     """BR09, BR11, BR13, BR16, BR18: configurable proposed business thresholds."""
