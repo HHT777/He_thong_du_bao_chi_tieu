@@ -1,0 +1,80 @@
+"""FastAPI application factory for the budget product."""
+
+import os
+import secrets
+from datetime import date
+
+from fastapi import FastAPI
+from sqlalchemy import Engine
+from sqlalchemy.exc import IntegrityError
+
+from app.config import BusinessConfig
+from app.db.session import make_engine, make_session_factory
+from app.errors import (
+    ApiError,
+    api_error_handler,
+    integrity_error_handler,
+    validation_error_handler,
+    value_error_handler,
+)
+from app.routers import (
+    alerts,
+    audit,
+    auth,
+    categories,
+    close,
+    demo,
+    forecasts,
+    health,
+    lab,
+    limits,
+    periods,
+    transactions,
+)
+from fastapi.exceptions import RequestValidationError
+
+
+def create_app(
+    *,
+    engine: Engine | None = None,
+    business_config: BusinessConfig | None = None,
+    demo_mode: bool | None = None,
+    jwt_secret: str | None = None,
+    today_override: date | None = None,
+    predictor=None,
+) -> FastAPI:
+    """Create one API with injected DB, clock, and predictor for isolated tests."""
+    api = FastAPI(title="Quản lý ngân sách và cảnh báo sớm", version="0.1.0")
+    api.state.engine = engine or make_engine()
+    api.state.session_factory = make_session_factory(api.state.engine)
+    api.state.business_config = business_config or BusinessConfig.from_environment()
+    api.state.demo_mode = (
+        os.getenv("DEMO_MODE", "false").lower() == "true" if demo_mode is None else demo_mode
+    )
+    api.state.jwt_secret = jwt_secret or os.getenv("JWT_SECRET") or secrets.token_urlsafe(32)
+    api.state.today_override = today_override
+    api.state.predictor = predictor
+    api.add_exception_handler(ApiError, api_error_handler)
+    api.add_exception_handler(RequestValidationError, validation_error_handler)
+    api.add_exception_handler(IntegrityError, integrity_error_handler)
+    api.add_exception_handler(ValueError, value_error_handler)
+    for module in (
+        auth,
+        periods,
+        limits,
+        categories,
+        transactions,
+        forecasts,
+        alerts,
+        close,
+        audit,
+        lab,
+        health,
+    ):
+        api.include_router(module.router)
+    if api.state.demo_mode:
+        api.include_router(demo.router)
+    return api
+
+
+app = create_app()

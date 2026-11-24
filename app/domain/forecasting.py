@@ -21,6 +21,9 @@ class ForecastResult:
     data_as_of: date
     limitations: tuple[str, ...]
     features: dict[str, float | int]
+    lo90_vnd: int | None = None
+    hi90_vnd: int | None = None
+    contributions: dict[str, int] | None = None
 
 
 Predictor = Callable[[dict[str, float | int], int], dict[str, object]]
@@ -148,4 +151,7 @@ def forecast_at(
         data_as_of=day,
         limitations=tuple(limitations),
         features=features,
+        lo90_vnd=predicted.get("lo90"),
+        hi90_vnd=predicted.get("hi90"),
+        contributions=predicted.get("contributions"),
     )
