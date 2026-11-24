@@ -180,8 +180,12 @@ def _score(
             thresholds[str(k)][method] = theta
             alerts[str(k)][method] = evaluate_alerts(forecasts, limits, cross, theta, k, MARKS)
         forecasts, limits, cross = alert_arrays(test, "lr")
-        alerts[str(k)]["never"] = evaluate_alerts(forecasts, limits, cross, 99.0, k, MARKS)
-        alerts[str(k)]["always"] = evaluate_alerts(forecasts, limits, cross, 0.0, k, MARKS)
+        alerts[str(k)]["never"] = evaluate_alerts(
+            np.zeros_like(forecasts), limits, cross, 1.0, k, MARKS
+        )
+        alerts[str(k)]["always"] = evaluate_alerts(
+            np.ones_like(forecasts), limits, cross, 0.0, k, MARKS
+        )
     paired = {}
     for method in ("rf", "xgb"):
         paired[method] = {
@@ -218,6 +222,53 @@ def _score(
     )
 
 
+def _source_findings(transactions: pd.DataFrame, debit_types: set[str]) -> dict[str, object]:
+    """Describe debit mix and temporal density without changing experiment inputs."""
+    debit = transactions.loc[transactions.type.isin(debit_types)].copy()
+    total_amount = float(debit.amount.sum())
+    mix = {}
+    for column in ("operation", "k_symbol"):
+        mix[column] = {
+            str(value): {"amount": float(amount), "share": float(amount / total_amount)}
+            for value, amount in debit.groupby(column, dropna=False).amount.sum().items()
+        }
+    debit["period"] = debit.date.dt.to_period("M")
+    # One exact amount, operation, and symbol in at least three consecutive months.
+    distinct = debit[["account_id", "period", "operation", "k_symbol", "amount"]].drop_duplicates()
+    distinct = distinct.sort_values(["account_id", "operation", "k_symbol", "amount", "period"])
+    group = distinct.groupby(["account_id", "operation", "k_symbol", "amount"], sort=False)
+    previous = group.period.shift(1)
+    consecutive = (
+        (distinct.period - previous).map(lambda value: value.n if pd.notna(value) else -1).eq(1)
+    )
+    run = (
+        (~consecutive)
+        .groupby([distinct.account_id, distinct.operation, distinct.k_symbol, distinct.amount])
+        .cumsum()
+    )
+    repeated = (
+        distinct.assign(run=run)
+        .groupby(["account_id", "operation", "k_symbol", "amount", "run"], sort=False)
+        .size()
+    )
+    recurring_accounts = repeated.loc[repeated >= 3].index.get_level_values("account_id").nunique()
+    annual = {}
+    for year, rows in transactions.groupby(transactions.date.dt.year):
+        monthly_counts = rows.groupby(["account_id", rows.date.dt.to_period("M")]).size()
+        annual[str(year)] = {
+            "transactions": len(rows),
+            "accounts": int(rows.account_id.nunique()),
+            "median_transactions_per_observed_account_month": float(monthly_counts.median()),
+        }
+    return {
+        "debit_amount_total": total_amount,
+        "debit_amount_mix": mix,
+        "fixed_monthly_payment_definition": "same account, operation, k_symbol and exact amount in at least 3 consecutive months",
+        "accounts_with_fixed_monthly_payment": int(recurring_accounts),
+        "annual": annual,
+    }
+
+
 def run_with_transactions(
     transactions: pd.DataFrame,
     *,
@@ -228,6 +279,11 @@ def run_with_transactions(
     """Run T1/T2 and all fixed margins; fixture results stay in memory only."""
     monthly = monthly_outflow_table(transactions, debit_types=debit_types)
     floor = training_floor(monthly, split["train_years"])
+    findings = (
+        _source_findings(transactions, debit_types)
+        if label == "real_public_bank_outflow_proxy_budget"
+        else None
+    )
     sim_models, sim_ratios = _fit_simulation()
     margins = {}
     for margin_index, margin in enumerate(MARGINS):
@@ -267,9 +323,17 @@ def run_with_transactions(
             SEED + margin_index * 10_000 + 9000,
         )
         t1_wape20 = t1["wape"]["lr"]["20"]
-        t2_wape20 = t2["wape"]["lr"]["20"]
         t1_cost3 = t1["alerts"]["3"]["lr"]["cost"]
-        t2_cost3 = t2["alerts"]["3"]["lr"]["cost"]
+        transfer_by_model = {}
+        for method in ("lr", "rf", "xgb"):
+            ratio = t2["wape"][method]["20"] / t1_wape20
+            gap = t2["alerts"]["3"][method]["cost"] - t1_cost3
+            transfer_by_model[method] = {
+                "wape20_ratio_vs_t1_lr": ratio,
+                "cost3_difference_vs_t1_lr": gap,
+                "status": "đạt" if ratio <= 1.20 and gap <= 0.03 else "không chuyển giao được",
+            }
+        periods = test.loc[test.mark_day == MARKS[0]]
         margins[f"{margin:.2f}"] = {
             "counts": {
                 "train_rows": len(train),
@@ -278,16 +342,22 @@ def run_with_transactions(
                 "train_accounts": int(train.household_id.nunique()),
                 "validation_accounts": int(validation.household_id.nunique()),
                 "test_accounts": int(test.household_id.nunique()),
+                "test_periods": len(periods),
+                "test_over_periods": int((periods.cross_day > 0).sum()),
+                "test_over_rate": float((periods.cross_day > 0).mean()),
+                "test_over_rate_by_year": {
+                    str(year): float((rows.cross_day > 0).mean())
+                    for year, rows in table.loc[table.mark_day == MARKS[0]].groupby("year")
+                },
             },
             "T1": t1,
             "T2": t2,
             "transfer_vs_t1_lr": {"wape20": transfer_wape, "cost3": transfer_cost},
+            "transfer_by_model": transfer_by_model,
             "transfer_rule": {
                 "wape20_relative_max": 1.20,
                 "cost3_absolute_gap_max": 0.03,
-                "status": "đạt"
-                if t2_wape20 <= 1.20 * t1_wape20 and t2_cost3 <= t1_cost3 + 0.03
-                else "không chuyển giao được",
+                "status": transfer_by_model["lr"]["status"],
             },
         }
     return {
@@ -309,6 +379,7 @@ def run_with_transactions(
         "git_sha": git_sha(),
         "disclaimer": "Dòng tiền ra tài khoản ngân hàng, không phải chi tiêu hộ gia đình có phân loại; hạn mức chỉ là đại diện.",
         "margins": margins,
+        "source_findings": findings,
     }
 
 

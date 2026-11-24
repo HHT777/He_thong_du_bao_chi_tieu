@@ -3,6 +3,7 @@
 import csv
 from datetime import date
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -14,6 +15,7 @@ from ngansach.data.berka import (
     training_floor,
     with_proxy_budget,
 )
+from ngansach.features import FEATURES, build_mark_table
 
 
 def _write_source(path, rows, *, delimiter):
@@ -177,6 +179,54 @@ def test_br06_synthetic_fixture_proxy_budget_ignores_current_and_future_months(t
     assert (
         first.loc[first.period == "1994-06", "limit"].iloc[0]
         != second.loc[second.period == "1994-06", "limit"].iloc[0]
+    )
+
+
+def test_br06_synthetic_fixture_random_future_edits_preserve_checkpoint_features(tmp_path):
+    rng = np.random.default_rng(9301)
+    rows = []
+    for month in pd.period_range("1993-01", "1994-12", freq="M"):
+        for day in (3, 8, 12, 18, 24, 27):
+            stamp = month.start_time + pd.Timedelta(days=day - 1)
+            rows.append(
+                {
+                    "trans_id": str(len(rows) + 1),
+                    "account_id": "7",
+                    "date": stamp.date().isoformat(),
+                    "entry_date": stamp.date().isoformat(),
+                    "type": "DEBIT",
+                    "operation": "PAY",
+                    "amount": str(int(rng.integers(10, 200))),
+                }
+            )
+    source = tmp_path / "trans.csv"
+    _write_source(source, rows, delimiter=",")
+    original = load_transactions(source)
+    target_month = pd.Period("1994-06", freq="M")
+    for day in (10, 15, 20, 25):
+        changed = original.copy()
+        future = (changed.date.dt.to_period("M") == target_month) & (changed.date.dt.day > day)
+        changed.loc[future, "amount"] = rng.integers(500, 5000, size=int(future.sum()))
+        base_monthly = monthly_outflow_table(original, debit_types={"DEBIT"})
+        changed_monthly = monthly_outflow_table(changed, debit_types={"DEBIT"})
+        base_budget = with_proxy_budget(base_monthly, margin=0.05, floor=-1)
+        changed_budget = with_proxy_budget(changed_monthly, margin=0.05, floor=-1)
+        base_row = base_budget.loc[base_budget.period == str(target_month)]
+        changed_row = changed_budget.loc[changed_budget.period == str(target_month)]
+        assert base_row["limit"].iloc[0] == changed_row["limit"].iloc[0]
+        base_features = build_mark_table(base_row, (day,)).loc[:, FEATURES]
+        changed_features = build_mark_table(changed_row, (day,)).loc[:, FEATURES]
+        pd.testing.assert_frame_equal(base_features, changed_features)
+        assert base_row.total.iloc[0] != changed_row.total.iloc[0]
+    changed = original.copy()
+    later = changed.date >= target_month.start_time
+    changed.loc[later, "amount"] = rng.integers(500, 5000, size=int(later.sum()))
+    later_monthly = monthly_outflow_table(changed, debit_types={"DEBIT"})
+    base_budget = with_proxy_budget(base_monthly, margin=0.05, floor=-1)
+    later_budget = with_proxy_budget(later_monthly, margin=0.05, floor=-1)
+    assert (
+        base_budget.loc[base_budget.period == str(target_month), "limit"].iloc[0]
+        == later_budget.loc[later_budget.period == str(target_month), "limit"].iloc[0]
     )
 
 
