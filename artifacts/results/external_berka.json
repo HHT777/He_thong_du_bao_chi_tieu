@@ -1,0 +1,19 @@
+{
+  "schema_version": "1",
+  "data_source": "real_public_bank_outflow_proxy_budget",
+  "status": "data_not_available",
+  "seed": 20261116,
+  "library_versions": {
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "2.1.4"
+  },
+  "git_sha": "97541889802efefaa4e46d6746bef559f09200d1",
+  "expected_paths": [
+    "data/external/berka/trans.csv",
+    "data/external/berka/trans.asc"
+  ],
+  "source_background": "Prompts/P3 mô tả khoảng 52 giao dịch/tài khoản/năm; chưa đo từ file thật.",
+  "disclaimer": "Chưa có dữ liệu Berka thật. Fixture tự sinh mang nhãn SYNTHETIC_FIXTURE; không có kết quả kiểm chứng ngoài mô phỏng."
+}
