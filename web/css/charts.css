@@ -6,6 +6,8 @@
 .legend-band { background: color-mix(in srgb, var(--accent) 35%, transparent); height: 10px !important; }
 .legend-future { background: var(--grid); height: 10px !important; }.legend-alert { background: var(--danger); }
 .chart-canvas { overflow-x: auto; }.cumulative-chart { min-width: 620px; width: 100%; height: auto; display: block; }
+.chart-scroll-hint { display: none; margin: 8px 0 0; font-size: .78rem; }
+@media (max-width: 640px) { .chart-scroll-hint { display: block; } }
 .chart-future { fill: var(--grid); opacity: .5; }.chart-grid { stroke: var(--grid); stroke-width: 1; }
 .chart-label { fill: var(--text-muted); font-size: 10px; font-family: system-ui, sans-serif; }
 .chart-limit { fill: none; stroke: var(--warn); stroke-width: 2.5; stroke-dasharray: 6 4; }

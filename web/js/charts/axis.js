@@ -20,12 +20,13 @@ export function polylinePath(points, x, y) {
 
 export function stepPath(points, x, y) {
   if (!points.length) return "";
-  return `M${x(points[0].day)} ${y(points[0].value)} ` + points.slice(1)
-    .map((point) => `H${x(point.day)} V${y(point.value)}`).join(" ");
+  return [`M${x(points[0].day)} ${y(points[0].value)}`,
+    ...points.slice(1).map((point) => `H${x(point.day)} V${y(point.value)}`)].join(" ");
 }
 
 export function bandPath(points, x, y) {
-  if (points.length < 2) return "";
+  if (points.length < 2 || points.some((point) =>
+    !Number.isFinite(point.lo) || !Number.isFinite(point.hi) || point.lo > point.hi)) return "";
   const upper = points.map((point) => `${x(point.day)} ${y(point.hi)}`);
   const lower = [...points].reverse().map((point) => `${x(point.day)} ${y(point.lo)}`);
   return `M${upper[0]} ` + [...upper.slice(1), ...lower].map((pair) => `L${pair}`).join(" ") + " Z";

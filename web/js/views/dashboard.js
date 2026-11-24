@@ -189,8 +189,8 @@ async function loadDashboard(container) {
     ]);
     if (container.isConnected) renderData(container,
       { periods, period, overview, transactions, limits, forecasts, alerts, categories });
-  } catch {
-    if (container.isConnected) container.replaceChildren(emptyState(t("requestFailed"), t("networkError"),
+  } catch (error) {
+    if (container.isConnected) container.replaceChildren(emptyState(t("requestFailed"), error.message || t("networkError"),
       h("button", { type: "button", className: "button", onClick: () => loadDashboard(container) }, t("retry"))));
   }
 }

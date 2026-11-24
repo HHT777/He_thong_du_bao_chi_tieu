@@ -18,3 +18,12 @@ test("calendar formatting handles leap months and period cutoff", () => {
   assert.equal(dayInPeriod("2026-10-31", 2026, 11), 0);
   assert.match(dateVN("2026-11-01"), /01\/11\/2026/u);
 });
+
+test("format and date helpers handle zero, negative, absent, and month boundaries", () => {
+  assert.match(vnd(0), /0\s*₫/u);
+  assert.match(vnd(-1_000_000_000_000), /-1\.000\.000\.000\.000\s*₫/u);
+  assert.equal(dateVN(null), "—");
+  assert.equal(dateVN("bad"), "—");
+  assert.equal(dayInPeriod("2026-11-01", 2026, 11), 1);
+  assert.equal(dayInPeriod("2026-11-30", 2026, 11), 30);
+});

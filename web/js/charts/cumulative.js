@@ -53,8 +53,10 @@ export function buildLimitSteps(limits, year, month, cutoffDay) {
 
 export function buildForecastBand(forecasts, cutoffDay) {
   return forecasts.filter((row) => row.mark_day <= cutoffDay)
+    .filter((row) => row.point_vnd != null && Number.isFinite(Number(row.point_vnd)))
     .map((row) => ({ day: row.mark_day, value: Number(row.point_vnd),
-      lo: Number(row.lo80_vnd), hi: Number(row.hi80_vnd) }))
+      lo: row.lo80_vnd == null || !Number.isFinite(Number(row.lo80_vnd)) ? null : Number(row.lo80_vnd),
+      hi: row.hi80_vnd == null || !Number.isFinite(Number(row.hi80_vnd)) ? null : Number(row.hi80_vnd) }))
     .sort((a, b) => a.day - b.day);
 }
 
@@ -69,7 +71,7 @@ export function cumulativeChart({ transactions, limits, forecasts, alerts, perio
   const steps = buildLimitSteps(limits, period.year, period.month, cutoffDay);
   const band = buildForecastBand(forecasts, cutoffDay);
   const ceiling = Math.max(1, ...cumulative.map((point) => point.value),
-    ...steps.map((point) => point.value || 0), ...band.map((point) => point.hi));
+    ...steps.map((point) => point.value || 0), ...band.map((point) => point.hi ?? point.value));
   const ticks = niceTicks(ceiling);
   const x = linearScale(1, monthDays, 64, 868);
   const y = linearScale(0, ticks.at(-1) || 1, 270, 30);
@@ -90,8 +92,10 @@ export function cumulativeChart({ transactions, limits, forecasts, alerts, perio
   if (validSteps.length) chart.append(svg("path", { d: stepPath(validSteps, x, y), class: "chart-limit" }));
   if (band.length > 1) chart.append(svg("path", { d: bandPath(band, x, y), class: "chart-band" }));
   for (const point of band) {
-    chart.append(svg("line", { x1: x(point.day), x2: x(point.day), y1: y(point.lo),
-      y2: y(point.hi), class: "chart-range" }));
+    if (Number.isFinite(point.lo) && Number.isFinite(point.hi) && point.lo <= point.hi) {
+      chart.append(svg("line", { x1: x(point.day), x2: x(point.day), y1: y(point.lo),
+        y2: y(point.hi), class: "chart-range" }));
+    }
     chart.append(svg("circle", { cx: x(point.day), cy: y(point.value), r: 5, class: "chart-forecast" }));
   }
   if (cumulative.length) chart.append(svg("path", { d: polylinePath(cumulative, x, y), class: "chart-spent" }));
@@ -120,5 +124,6 @@ export function cumulativeChart({ transactions, limits, forecasts, alerts, perio
       legendItem("legend-spent", t("spentLegend")), legendItem("legend-limit", t("limitLegend")),
       legendItem("legend-band", t("forecastLegend")), legendItem("legend-future", t("futureLegend")),
       legendItem("legend-alert", t("alertLegend"))),
-    visual, table, h("div", { className: "chart-actions" }, toggle));
+    visual, table, h("p", { className: "chart-scroll-hint" }, t("chartScrollHint")),
+    h("div", { className: "chart-actions" }, toggle));
 }

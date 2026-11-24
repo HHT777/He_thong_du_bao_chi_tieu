@@ -39,3 +39,37 @@ test("forecast band uses backend snapshots through the visible cutoff", () => {
   ], 10);
   assert.deepEqual(band, [{ day: 10, value: 100, lo: 70, hi: 130 }]);
 });
+
+test("empty ledgers, negative adjustments, and huge amounts remain finite", () => {
+  assert.deepEqual(visibleExpenses([], 2026, 11, 10), []);
+  assert.equal(buildCumulativePoints([], 2026, 11, 0).length, 0);
+  assert.deepEqual(buildCumulativePoints([], 2026, 11, 2), [
+    { day: 1, value: 0 }, { day: 2, value: 0 },
+  ]);
+  const points = buildCumulativePoints([
+    { txn_date: "2026-11-01", entered_at: "2026-11-01", amount_vnd: -5, kind: "expense" },
+    { txn_date: "2026-11-02", entered_at: "2026-11-02", amount_vnd: 1_000_000_000_000, kind: "expense" },
+  ], 2026, 11, 2);
+  assert.deepEqual(points, [
+    { day: 1, value: -5 }, { day: 2, value: 999_999_999_995 },
+  ]);
+  assert.ok(buildLimitSteps([], 2026, 11, 10).every((point) => point.value === null));
+  assert.deepEqual(buildForecastBand([], 10), []);
+});
+
+test("one version step and absent or invalid forecast bounds do not invent a band", () => {
+  const steps = buildLimitSteps([
+    { category_id: null, effective_at: "2026-11-15", version: 1, amount_vnd: 1_000_000_000_000 },
+  ], 2026, 11, 20);
+  assert.equal(steps[13].value, null);
+  assert.equal(steps[14].value, 1_000_000_000_000);
+  const band = buildForecastBand([
+    { mark_day: 10, point_vnd: 100, lo80_vnd: null, hi80_vnd: undefined },
+    { mark_day: 15, point_vnd: 200, lo80_vnd: "bad", hi80_vnd: 300 },
+    { mark_day: 20, point_vnd: null, lo80_vnd: 0, hi80_vnd: 100 },
+  ], 20);
+  assert.deepEqual(band, [
+    { day: 10, value: 100, lo: null, hi: null },
+    { day: 15, value: 200, lo: null, hi: 300 },
+  ]);
+});

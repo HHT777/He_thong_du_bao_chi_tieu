@@ -1,6 +1,7 @@
 """P5 Stage A static hosting and stable active-model demo signal."""
 
 from datetime import date
+import json
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -17,7 +18,9 @@ def test_static_frontend_mount_follows_api_routes():
         assert page.status_code == 200
         assert '<script type="module" src="js/main.js"></script>' in page.text
         assert "onclick=" not in page.text and "<style" not in page.text
-        assert client.get("/js/main.js").status_code == 200
+        module = client.get("/js/main.js")
+        assert module.status_code == 200
+        assert module.headers["content-type"].startswith("text/javascript")
         assert client.get("/css/tokens.css").status_code == 200
         assert client.get("/api/health").json() == {"status": "ok"}
         assert client.get("/docs").status_code == 200
@@ -66,3 +69,47 @@ def test_br06_demo_seed_current_month_has_active_alert_at_day_15_and_20():
         )
         assert full_demo_spend > initial_limit
     engine.dispose()
+
+
+def test_br06_demo_seed_ledger_is_bytewise_deterministic_for_fixed_seed():
+    """BR06: two isolated demo seeds produce identical ledger bytes, excluding random auth material."""
+    snapshots = []
+    for _ in range(2):
+        engine = create_engine(
+            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        )
+        Base.metadata.create_all(engine)
+        app = create_app(
+            engine=engine,
+            demo_mode=True,
+            jwt_secret="seed-determinism-secret",
+            today_override=date(2026, 11, 1),
+        )
+        with TestClient(app) as client:
+            seeded = client.post(
+                "/api/demo/seed",
+                json={"email": "fixed-demo@example.test", "password": "fixed-password-123"},
+            )
+            assert seeded.status_code == 201, seeded.text
+            headers = {"Authorization": f"Bearer {seeded.json()['access_token']}"}
+            periods = client.get("/api/periods", headers=headers).json()
+            ledger = {
+                "seed": seeded.json()["seed"],
+                "periods": periods,
+                "categories": client.get("/api/categories", headers=headers).json(),
+                "transactions": [
+                    client.get(f"/api/periods/{period['id']}/transactions", headers=headers).json()
+                    for period in periods
+                ],
+                "limits": [
+                    client.get(f"/api/periods/{period['id']}/limits", headers=headers).json()
+                    for period in periods
+                ],
+            }
+            snapshots.append(
+                json.dumps(
+                    ledger, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                ).encode("utf-8")
+            )
+        engine.dispose()
+    assert snapshots[0] == snapshots[1]

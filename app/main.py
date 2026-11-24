@@ -2,6 +2,7 @@
 
 import os
 import secrets
+import mimetypes
 from datetime import date
 from pathlib import Path
 
@@ -40,6 +41,7 @@ from fastapi.exceptions import RequestValidationError
 
 
 WEB_ROOT = Path(__file__).resolve().parents[1] / "web"
+mimetypes.add_type("text/javascript", ".js")
 
 
 class FrontendStaticFiles(StaticFiles):

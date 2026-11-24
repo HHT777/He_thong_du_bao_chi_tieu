@@ -52,6 +52,7 @@ const messages = Object.freeze({
   alertLegend: "Cảnh báo",
   chartTable: "Xem dạng bảng",
   chartVisual: "Xem biểu đồ",
+  chartScrollHint: "Vuốt ngang để xem hết biểu đồ, hoặc xem dạng bảng.",
   chartDay: "Ngày",
   chartSpent: "Lũy kế",
   chartLimit: "Hạn mức",
