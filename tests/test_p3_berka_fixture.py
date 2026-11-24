@@ -8,6 +8,7 @@ import pytest
 
 from experiments.external_berka import run_with_transactions
 from ngansach.data.berka import (
+    calendar_year_split,
     load_transactions,
     monthly_outflow_table,
     training_floor,
@@ -66,6 +67,26 @@ def test_synthetic_fixture_loads_original_and_exported_dates(tmp_path):
     exported_frame = load_transactions(exported)
     pd.testing.assert_frame_equal(original_frame, exported_frame)
     assert original_frame.date.iloc[0] == pd.Timestamp("1993-01-31")
+
+
+def test_synthetic_fixture_calendar_split_excludes_partial_year():
+    dates = list(pd.date_range("1993-07-01", "1993-12-01", freq="MS"))
+    dates += list(pd.date_range("1994-01-01", "1996-12-01", freq="MS"))
+    fixture = pd.DataFrame(
+        {
+            "account_id": [7] * len(dates),
+            "date": dates,
+            "entry_date": dates,
+            "type": ["DEBIT"] * len(dates),
+            "operation": ["PAY"] * len(dates),
+            "amount": [100.0] * len(dates),
+        }
+    )
+    assert calendar_year_split(fixture) == {
+        "train_years": [1994],
+        "validation_year": 1995,
+        "test_year": 1996,
+    }
 
 
 def test_br06_synthetic_fixture_clips_month_end_and_late_entry(tmp_path):
