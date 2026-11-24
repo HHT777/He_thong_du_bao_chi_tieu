@@ -1,0 +1,118 @@
+{
+  "schema_version": "1",
+  "data_source": "real_public_bank_outflow_proxy_budget",
+  "status": "source_inspected_no_model",
+  "source_path": "data/external/berka/trans.csv",
+  "source_sha256": "0ddd7cf4dcf4ecba601683885bd5bfd77bddfae859408e3be74fae52e9238db7",
+  "source_columns": [
+    "trans_id",
+    "account_id",
+    "date",
+    "type",
+    "operation",
+    "amount",
+    "balance",
+    "k_symbol",
+    "bank",
+    "account"
+  ],
+  "row_count": 1056320,
+  "account_count": 4500,
+  "date_min": "1993-01-01",
+  "date_max": "1998-12-31",
+  "profile": {
+    "columns": [
+      "trans_id",
+      "account_id",
+      "date",
+      "type",
+      "operation",
+      "amount",
+      "balance",
+      "k_symbol",
+      "bank",
+      "account",
+      "entry_date"
+    ],
+    "type_counts": {
+      "VYDAJ": 634571,
+      "PRIJEM": 405083,
+      "VYBER": 16666
+    },
+    "operation_counts": {
+      "VYBER": 434918,
+      "PREVOD NA UCET": 208283,
+      "": 183114,
+      "VKLAD": 156743,
+      "PREVOD Z UCTU": 65226,
+      "VYBER KARTOU": 8036
+    },
+    "rows_by_year": {
+      "1993": 28205,
+      "1994": 91628,
+      "1995": 133022,
+      "1996": 196779,
+      "1997": 284409,
+      "1998": 322277
+    },
+    "months_by_year": {
+      "1993": 12,
+      "1994": 12,
+      "1995": 12,
+      "1996": 12,
+      "1997": 12,
+      "1998": 12
+    }
+  },
+  "median_transactions_per_observed_account_year": 65.0,
+  "median_transactions_per_observed_account_month": 5.0,
+  "balance_evidence": {
+    "status": "checked_isolated_account_dates",
+    "method": "sort by account_id/date/trans_id; exclude dates with multiple transactions and their immediate predecessor; compare balance delta with ±amount (absolute tolerance 0.011)",
+    "by_type": {
+      "PRIJEM": {
+        "isolated_rows": 137349,
+        "balance_plus_amount": 132698,
+        "balance_minus_amount": 0,
+        "other": 4651
+      },
+      "VYBER": {
+        "isolated_rows": 9597,
+        "balance_plus_amount": 0,
+        "balance_minus_amount": 9592,
+        "other": 5
+      },
+      "VYDAJ": {
+        "isolated_rows": 259995,
+        "balance_plus_amount": 0,
+        "balance_minus_amount": 258826,
+        "other": 1169
+      }
+    }
+  },
+  "chosen_debit_types": [
+    "VYBER",
+    "VYDAJ"
+  ],
+  "calendar_split": {
+    "train_years": [
+      1993,
+      1994,
+      1995,
+      1996
+    ],
+    "validation_year": 1997,
+    "test_year": 1998
+  },
+  "training_floor_quantile": 0.1,
+  "training_floor": 3263.2000000000003,
+  "training_floor_candidate_months": 46957,
+  "library_versions": {
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "2.1.4"
+  },
+  "git_sha": "0ab2333c67e06c93931bcd737d2752fdf4f7da28",
+  "note": "Chỉ kiểm tra nguồn, nhãn ghi nợ và sàn từ train; chưa fit/chấm bất kỳ mô hình nào."
+}

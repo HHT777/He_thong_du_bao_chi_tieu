@@ -2,22 +2,24 @@
 
 ## Nguồn và tình trạng tại P3
 
-Nguồn dự kiến là bảng `trans` của [CTU Relational Repository — Financial](https://relational.fel.cvut.cz/dataset/Financial), bản dữ liệu giao dịch ngân hàng Séc đã ẩn danh của thử thách PKDD'99, do Petr Berka và Marta Šochorová soạn. File cục bộ chấp nhận là `data/external/berka/trans.csv` (xuất CTU) hoặc `trans.asc` (bản gốc). **Hiện chưa có file thật trong repo hoặc máy chạy P3**; `artifacts/results/external_berka.json` ghi `data_not_available`.
+Nguồn là bảng `trans` của [CTU Relational Repository — Financial](https://relational.fel.cvut.cz/dataset/Financial), bản dữ liệu giao dịch ngân hàng Séc đã ẩn danh của thử thách PKDD'99, do Petr Berka và Marta Šochorová soạn. File cục bộ là `data/external/berka/trans.csv` (xuất CTU), SHA-256 `0ddd7cf4dcf4ecba601683885bd5bfd77bddfae859408e3be74fae52e9238db7`; **dữ liệu thô không được commit**. Nguồn thống kê: [`berka_source_inspection.json`](../artifacts/results/berka_source_inspection.json).
 
-Theo mô tả nguồn trong [`prompts/P3_du_lieu_that_berka.md`](../prompts/P3_du_lieu_that_berka.md), giao dịch thưa, khoảng **52 giao dịch/tài khoản/năm**. Đây là số mô tả nguồn, **chưa đo lại từ file thật**. Không có phân loại chi tiêu hoặc hạn mức ngân sách do khách hàng đặt. Giao dịch ghi nợ là **dòng tiền ra tài khoản ngân hàng**, có thể gồm lệnh thanh toán định kỳ và chuyển khoản; **không phải chi tiêu hộ gia đình có phân loại**. Hạn mức trong thực nghiệm là đại diện tính từ ba tháng trước, không phải ngân sách thực tế.
+File có **1.056.320** dòng, **4.500** tài khoản, từ **1993-01-01 đến 1998-12-31**. Các cột thật: `trans_id, account_id, date, type, operation, amount, balance, k_symbol, bank, account`. Trung vị là **65 giao dịch/tài khoản-năm có quan sát** và **5 giao dịch/tài khoản-tháng có quan sát**; con số khoảng 52/năm trong prompt là mô tả nguồn trước khi kiểm tra, không thay thế thống kê đã đo. Không có phân loại chi tiêu hoặc hạn mức ngân sách do khách hàng đặt. Giao dịch ghi nợ là **dòng tiền ra tài khoản ngân hàng**, có thể gồm lệnh thanh toán định kỳ và chuyển khoản; **không phải chi tiêu hộ gia đình có phân loại**. Hạn mức trong thực nghiệm là đại diện tính từ ba tháng trước, không phải ngân sách thực tế.
 
 ## Kiểm tra bắt buộc trước thực nghiệm thật
 
-Chạy `python experiments/external_berka.py --inspect` sau khi đặt file. Lệnh này chỉ in tên cột, số dòng theo năm, các giá trị và tần suất `type`/`operation`; chưa chạy mô hình. Xác định nhãn ghi nợ từ **giá trị quan sát thực tế**, ghi vào thẻ này, rồi khóa năm huấn luyện/kiểm định/kiểm tra ở quyết định bổ sung trước khi chạy T1/T2. Không dùng nhãn ghi nợ hay năm suy đoán từ trí nhớ. Hai định dạng ngày được hỗ trợ: `YYMMDD` của `.asc` và ngày ISO của CSV. Nếu có ngày nhập riêng, đặc trưng tại mốc chỉ dùng giao dịch có cả ngày giao dịch và ngày nhập không sau mốc.
+Đã chạy `scripts/inspect_berka.py` chỉ trên dữ liệu nguồn; **chưa chạy mô hình** tại bước kiểm tra. Giá trị `type` thực tế: `VYDAJ` **634.571**, `PRIJEM` **405.083**, `VYBER` **16.666**. Giá trị `operation`: `VYBER` **434.918**, `PREVOD NA UCET` **208.283**, rỗng **183.114**, `VKLAD` **156.743**, `PREVOD Z UCTU` **65.226**, `VYBER KARTOU` **8.036**. Số dòng theo năm 1993–1998: **28.205; 91.628; 133.022; 196.779; 284.409; 322.277**; cả sáu năm đủ 12 tháng.
 
-**Chưa xác nhận từ dữ liệu thật:** tên cột sau xuất, nhãn ghi nợ, giá trị `operation`, số dòng/năm, năm chia tập, ngưỡng sàn 10% và mọi chỉ số T1/T2. Không diễn giải fixture tự sinh là quan sát ngân hàng.
+**Nhãn ghi nợ được chọn: `VYDAJ` và `VYBER`.** Kiểm chứng bằng `balance` sau giao dịch: sắp theo tài khoản/ngày/`trans_id`, chỉ xét ngày có đúng một giao dịch và ngày trước cũng đơn lẻ để tránh thứ tự giao dịch cùng ngày. Trong các dòng ấy, `VYDAJ` có **258.826/259.995** làm `balance` giảm đúng `amount`, `VYBER` **9.592/9.597** làm giảm; `PRIJEM` **132.698/137.349** làm tăng. Các dòng còn lại không được suy đoán lại nhãn; có thể do thiếu giao dịch/biến động số dư khác. `operation` hỗ trợ cách hiểu chuyển tiền đi/rút tiền. Nhãn và cách lọc đã khóa ở [011](decisions/011-p3-berka-years.md).
+
+Năm chia tập: train **1993–1996**, validation **1997**, test **1998**. Sàn 10% từ train và hàng đủ lịch sử là **3.263,2 đơn vị tiền nguồn**, không tính lại trên validation/test. Hai định dạng ngày được hỗ trợ: `YYMMDD` của `.asc` và ISO của CSV. File hiện tại không có cột ngày nhập riêng; bộ nạp dùng ngày giao dịch làm ngày có sẵn, nên **không thể kiểm tra giao dịch nhập muộn thật**. Fixture BR06 vẫn kiểm tra điều kiện hai ngày khi cột ngày nhập tồn tại.
 
 ## Cách tái lập và quyền sử dụng
 
 1. Người dùng **tự kiểm tra điều khoản nguồn** tại trang CTU trước khi tải, dùng hoặc phân phối dữ liệu; tài liệu này không khẳng định giấy phép tái phân phối.
 2. Chạy `python scripts/download_berka.py` với môi trường đã cài tùy chọn `external`, hoặc tự xuất bảng `trans` vào một trong hai đường dẫn trên. Không commit dữ liệu thô.
-3. Chạy `python experiments/external_berka.py --inspect`, ghi các giá trị nguồn và năm cụ thể theo quyết định [010](decisions/010-p3-berka-design.md).
-4. Sau khi khóa năm, chạy `python experiments/external_berka.py --debit-type <nhãn thực tế> --train-years <các năm> --validation-year <năm> --test-year <năm>`. Lưới biên cố định được tính toàn bộ; số liệu và SHA nguồn ghi trong `artifacts/results/external_berka.json`.
+3. Kiểm tra lại nguồn bằng `.\.venv\Scripts\python.exe scripts/inspect_berka.py --debit-type VYDAJ --debit-type VYBER`, đối chiếu SHA và quyết định [011](decisions/011-p3-berka-years.md).
+4. Chạy `.\.venv\Scripts\python.exe experiments/external_berka.py --debit-type VYDAJ --debit-type VYBER --train-years 1993,1994,1995,1996 --validation-year 1997 --test-year 1998`. Lưới biên cố định được tính toàn bộ; số liệu và SHA nguồn ghi trong `artifacts/results/external_berka.json`.
 
 ## Giới hạn diễn giải
 
