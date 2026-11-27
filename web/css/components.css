@@ -64,5 +64,25 @@
 .timeline { display: flex; flex-wrap: wrap; gap: var(--space-2); }.timeline__item { padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: .82rem; }
 .timeline__item.is-done { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
 .disclosure { margin-top: var(--space-4); font-size: .78rem; }
+.view-stack { display: grid; gap: var(--space-5); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.form-grid .field { margin-bottom: 0; }
+.form-actions, .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.form-actions { margin-top: var(--space-5); }
+.form-error { color: var(--danger); min-height: 1.5em; margin: var(--space-2) 0; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-bottom: var(--space-4); }
+.filter-row .field { margin: 0; flex: 1 1 180px; }
+.pagination { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
+.warning-list { color: var(--warn); margin: var(--space-3) 0; }
+.audit-list { display: grid; gap: var(--space-3); padding: 0; list-style: none; }
+.audit-list li { border-left: 3px solid var(--accent); padding: var(--space-2) var(--space-4); background: var(--background); border-radius: 0 8px 8px 0; }
+.audit-time { display: block; color: var(--text-muted); font-size: .8rem; }
+.reconciliation-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--space-3); }
+.reconciliation-fact { border: 1px solid var(--border); border-radius: 10px; padding: var(--space-3); }
+.reconciliation-fact dt { color: var(--text-muted); font-size: .8rem; }
+.reconciliation-fact dd { margin: 4px 0 0; font-weight: 700; }
+.demo-label { display: inline-block; margin-top: var(--space-2); }
+.decision-card { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); margin: var(--space-3) 0; }
 @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }.dashboard-grid { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr 1fr; gap: var(--space-3); }.kpi-card { padding: var(--space-4); min-height: 145px; }.kpi-card__value { font-size: 1.22rem; }.alert-card__facts { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .form-grid, .reconciliation-grid { grid-template-columns: 1fr; } }

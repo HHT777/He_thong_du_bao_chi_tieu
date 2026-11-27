@@ -4,8 +4,7 @@ import { vnd, percent, dateVN } from "../util/format.js";
 import { dayInPeriod } from "../util/date.js";
 import { api } from "../api.js";
 import { store } from "../store.js";
-import { toggleTheme } from "../theme.js";
-import { navigate } from "../router.js";
+import { appShell, themeButton } from "../components/app-shell.js";
 import { kpiCard } from "../components/kpi-card.js";
 import { badge } from "../components/badge.js";
 import { skeleton } from "../components/skeleton.js";
@@ -24,40 +23,6 @@ const featureLabels = {
   month_of_year: "featureMonthOfYear",
   intercept: "featureIntercept",
 };
-
-function themeButton() {
-  const button = h("button", { type: "button", className: "icon-button" }, t("themeSymbol"));
-  const update = () => button.setAttribute("aria-label", t(store.getState().theme === "dark" ? "themeLight" : "themeDark"));
-  update();
-  button.addEventListener("click", () => { toggleTheme(); update(); });
-  return button;
-}
-
-function logoutButton(compact = false) {
-  return h("button", { type: "button", className: compact ? "icon-button" : "button button--quiet",
-    "aria-label": t("logout"), onClick: () => {
-      store.setState({ token: null, user: null, selectedPeriodId: null });
-      navigate("/login");
-    } }, h("span", { "aria-hidden": "true" }, t("logoutSymbol")),
-    compact ? null : h("span", { className: "button__text" }, t("logout")));
-}
-
-function dashboardShell(content) {
-  const brand = h("div", { className: "brand" },
-    h("span", { className: "brand__mark", "aria-hidden": "true" }, t("brandSymbol")),
-    h("div", { className: "brand__copy" },
-      h("div", { className: "brand__name" }, t("appName")),
-      h("div", { className: "brand__tagline" }, t("appTagline"))));
-  const navLink = () => h("a", { href: "#/dashboard", "aria-current": "page" },
-    h("span", { "aria-hidden": "true" }, t("dashboardSymbol")),
-    h("span", { className: "side-nav__text" }, t("dashboard")));
-  return h("div", { className: "app-shell" },
-    h("aside", { className: "sidebar" }, brand,
-      h("nav", { className: "side-nav", "aria-label": t("dashboard") }, navLink()),
-      h("div", { className: "sidebar__footer" }, logoutButton())),
-    h("main", { className: "main-content", id: "main-content" }, content),
-    h("nav", { className: "mobile-nav", "aria-label": t("dashboard") }, navLink(), logoutButton(true)));
-}
 
 function periodSelect(periods, selected) {
   const select = h("select", { id: "period-select", "aria-label": t("currentPeriod") },
@@ -148,7 +113,9 @@ function renderData(container, data) {
   const status = badge(t(period.status === "open" ? "periodStatusOpen" : "periodStatusClosed"),
     period.status === "open" ? "ok" : "neutral");
   const header = h("header", { className: "page-header" },
-    h("div", {}, h("h1", {}, t("dashboard")), h("p", {}, t("dashboardIntro"))),
+    h("div", {}, h("h1", {}, t("dashboard")), h("p", {}, t("dashboardIntro")),
+      periods.some((item) => item.simulated_today)
+        ? h("div", { className: "demo-label" }, badge(t("demoData"), "warn")) : null),
     h("div", { className: "page-header__actions" }, status, periodSelect(periods, period), themeButton()));
   const kpis = h("div", { className: "kpi-grid" },
     kpiCard({ label: t("spent"), value: vnd(overview.spent_vnd), hint: t("spentHint") }),
@@ -175,7 +142,8 @@ async function loadDashboard(container) {
     const periods = await api.get("/api/periods");
     if (!container.isConnected) return;
     if (!periods.length) {
-      container.replaceChildren(emptyState(t("noPeriods"), t("noPeriodsHint")));
+      container.replaceChildren(emptyState(t("noPeriods"), t("noPeriodsHint"),
+        h("a", { href: "#/limits", className: "button" }, t("createPeriod"))));
       return;
     }
     const selectedId = store.getState().selectedPeriodId;
@@ -198,5 +166,5 @@ async function loadDashboard(container) {
 export function dashboardView() {
   const content = h("div", { id: "dashboard-content" }, skeleton(3));
   queueMicrotask(() => loadDashboard(content));
-  return dashboardShell(content);
+  return appShell(content, "/dashboard");
 }
