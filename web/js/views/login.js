@@ -13,6 +13,14 @@ export function loginView(mode = "login") {
   const submit = h("button", { type: "submit", className: "button button--block" }, t(register ? "signUp" : "signIn"));
   const errorLine = h("p", { className: "auth-form__error", role: "alert" });
   const form = h("form", { className: "auth-form" }, email.element, password.element, errorLine, submit);
+  async function acceptSession(result, demo = false) {
+    store.setState({ token: result.access_token });
+    const user = await api.get("/api/me", { silent: true });
+    const periods = await api.get("/api/periods", { silent: true });
+    store.setState({ user, selectedPeriodId: null, demo: demo || periods.some((row) => row.simulated_today),
+      demoFingerprint: result.seed_fingerprint || null });
+    navigate("/dashboard");
+  }
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     errorLine.textContent = "";
@@ -21,15 +29,32 @@ export function loginView(mode = "login") {
     try {
       const endpoint = register ? "/api/auth/register" : "/api/auth/login";
       const result = await api.post(endpoint, { email: email.input.value.trim(), password: password.input.value }, { silent: true });
-      store.setState({ token: result.access_token });
-      const user = await api.get("/api/me", { silent: true });
-      store.setState({ user, selectedPeriodId: null });
-      navigate("/dashboard");
+      await acceptSession(result);
     } catch (error) {
       errorLine.textContent = error.message || t("authFailed");
     } finally { submit.disabled = false; }
   });
   const switchLink = h("a", { href: register ? "#/login" : "#/register" }, t(register ? "signIn" : "signUp"));
+  const demoSlot = h("div", { className: "demo-login" });
+  queueMicrotask(async () => {
+    if (register) return;
+    try {
+      const health = await api.get("/api/health", { silent: true });
+      if (!health.demo_mode || !demoSlot.isConnected) return;
+      const button = h("button", { type: "button", className: "button button--quiet button--block" },
+        t("demoLogin"));
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        errorLine.textContent = "";
+        try {
+          const result = await api.post("/api/demo/seed", undefined, { silent: true });
+          await acceptSession(result, true);
+        } catch (error) { errorLine.textContent = error.message || t("authFailed");
+          button.disabled = false; }
+      });
+      demoSlot.replaceChildren(button);
+    } catch { /* Health errors are handled by the ordinary login flow. */ }
+  });
   return h("div", { className: "auth-page" },
     h("section", { className: "auth-hero" },
       h("div", { className: "brand" }, h("span", { className: "brand__mark", "aria-hidden": "true" }, t("brandSymbol")),
@@ -41,5 +66,5 @@ export function loginView(mode = "login") {
     h("section", { className: "auth-panel" }, h("div", { className: "auth-panel__inner" },
       h("h2", {}, t(register ? "signUp" : "welcomeBack")),
       h("p", {}, t(register ? "registerIntro" : "authIntro")),
-      form, h("p", { className: "auth-switch" }, t(register ? "haveAccount" : "needAccount"), " ", switchLink))));
+      form, demoSlot, h("p", { className: "auth-switch" }, t(register ? "haveAccount" : "needAccount"), " ", switchLink))));
 }

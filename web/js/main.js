@@ -10,6 +10,7 @@ import { alertsView } from "./views/alerts.js";
 import { reviewView } from "./views/review.js";
 import { closePeriodView } from "./views/close-period.js";
 import { auditView } from "./views/audit.js";
+import { labView } from "./views/lab.js";
 
 document.title = t("appName");
 initTheme();
@@ -23,4 +24,5 @@ registerRoute("/alerts", alertsView);
 registerRoute("/review", reviewView);
 registerRoute("/close-period", closePeriodView);
 registerRoute("/audit", auditView);
+registerRoute("/lab", labView);
 startRouter(document.getElementById("app"));

@@ -15,4 +15,5 @@ export function createStore(initial = {}) {
   };
 }
 
-export const store = createStore({ token: null, user: null, selectedPeriodId: null, theme: "light" });
+export const store = createStore({ token: null, user: null, selectedPeriodId: null,
+  demo: false, demoFingerprint: null, theme: "light" });

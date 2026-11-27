@@ -32,6 +32,12 @@ Nếu PowerShell chặn kích hoạt, dùng `.\.venv\Scripts\python.exe scripts/
 
 Sau khi clone mới, chạy `python scripts/tasks.py setup` rồi `python scripts/tasks.py run`. Lệnh `run` tự chạy `alembic upgrade head` cho DB được cấu hình (mặc định `budget.db`) trước khi mở máy chủ tại `http://127.0.0.1:8000` (có thể đổi cổng bằng `BUDGET_PORT`). Nếu khởi động Uvicorn trực tiếp với DB chưa migrate, ứng dụng dừng và yêu cầu chạy `alembic upgrade head`. `e2e` vẫn là lệnh dành cho giai đoạn P6.
 
+## Chạy demo trong 3 bước
+
+1. Đặt `DEMO_MODE=true` trong PowerShell: `$env:DEMO_MODE = "true"` (có thể đặt `DEMO_TODAY=2026-11-01` để cố định tháng trình bày).
+2. Chạy `python scripts/tasks.py run`, rồi mở `http://127.0.0.1:8000/`.
+3. Bấm **Vào bằng tài khoản demo**. Dữ liệu được sinh từ seed cố định; nút **Làm lại dữ liệu demo** tạo lại dữ liệu mô phỏng ban đầu sau khi xác nhận.
+
 `check` lần lượt chạy Ruff lint và format, pytest loại `slow`/`e2e`, kiểm tra truy vết BR/UC và checksum `legacy/`. `exp-quick` chạy E1–E3, E1 nhiều seed quick (200–202) và lưới E4 quick (18 ô); `exp-all` chạy E1–E3, E1 nhiều seed đầy đủ (200–219), lưới E4 đầy đủ (240 ô) và chọn mô hình E5. Các lệnh ghi JSON vào `artifacts/results/` và hình vào `artifacts/figures/`.
 
 Trong Windows sandbox dùng `python scripts/tasks.py exp-quick` hoặc `make exp-quick` nếu có Make. Mỗi ô E4 được lưu ở `artifacts/results/e4_cells/`; mỗi seed E1 nhiều seed được lưu ở `artifacts/results/e1_seeds/`. Chạy lại tự bỏ qua ô/seed hoàn tất. Có thể chạy riêng `python experiments/e1_multiseed.py --seed 205` hoặc `python experiments/e1_multiseed.py --full` rồi tổng hợp bằng `--aggregate --full` ngoài sandbox. Để chạy lưới E4 đầy đủ ngoài sandbox bằng nhiều tiến trình PowerShell, dùng `powershell -File scripts/run_e4_parallel.ps1 -MaxWorkers 2` sau khi kích hoạt venv. Số tiến trình có thể đổi tùy RAM. Lệnh này chỉ tổng hợp đủ 240 ô; sau đó chạy `python experiments/select_active.py` để chọn E5 và áp dụng quy tắc chính sách cảnh báo đã khóa ở `docs/decisions/006-alert-policy-selection.md`. Chi tiết thời gian dự kiến ở `docs/decisions/004-p2-e4-runtime-and-checkpoints.md`.

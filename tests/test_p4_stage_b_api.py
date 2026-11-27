@@ -58,7 +58,7 @@ def create_period_and_limit(client: TestClient, headers: dict[str, str]) -> int:
 
 def test_br19_register_login_expiry_and_openapi(api):
     client, app = api
-    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/health").json() == {"status": "ok", "demo_mode": False}
     assert client.get("/docs").status_code == 200
     assert client.get("/api/me").status_code == 401
     user_id, headers = register(client, "owner@example.test")

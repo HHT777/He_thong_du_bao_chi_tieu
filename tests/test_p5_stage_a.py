@@ -22,7 +22,7 @@ def test_static_frontend_mount_follows_api_routes():
         assert module.status_code == 200
         assert module.headers["content-type"].startswith("text/javascript")
         assert client.get("/css/tokens.css").status_code == 200
-        assert client.get("/api/health").json() == {"status": "ok"}
+        assert client.get("/api/health").json() == {"status": "ok", "demo_mode": False}
         assert client.get("/docs").status_code == 200
         assert client.get("/openapi.json").status_code == 200
 

@@ -12,6 +12,7 @@ import { emptyState } from "../components/empty-state.js";
 import { dataTable } from "../components/table.js";
 import { openModal } from "../components/modal.js";
 import { cumulativeChart, visibleExpenses } from "../charts/cumulative.js";
+import { demoControls } from "./demo-controls.js";
 
 const featureLabels = {
   mark_day: "featureMarkDay",
@@ -114,8 +115,9 @@ function renderData(container, data) {
     period.status === "open" ? "ok" : "neutral");
   const header = h("header", { className: "page-header" },
     h("div", {}, h("h1", {}, t("dashboard")), h("p", {}, t("dashboardIntro")),
-      periods.some((item) => item.simulated_today)
-        ? h("div", { className: "demo-label" }, badge(t("demoData"), "warn")) : null),
+      store.getState().demo
+        ? h("div", { className: "demo-label" }, badge(t("demoData"), "warn"),
+          h("p", {}, t("demoDisclosure"))) : null),
     h("div", { className: "page-header__actions" }, status, periodSelect(periods, period), themeButton()));
   const kpis = h("div", { className: "kpi-grid" },
     kpiCard({ label: t("spent"), value: vnd(overview.spent_vnd), hint: t("spentHint") }),
@@ -131,7 +133,7 @@ function renderData(container, data) {
   const timeline = panel(t("forecastTimeline"), "",
     h("div", { className: "timeline" }, [10, 15, 20, 25].map((day) =>
       h("span", { className: `timeline__item ${day <= cutoff ? "is-done" : ""}` }, t("dayMark", { day })) )));
-  container.replaceChildren(header, kpis,
+  container.replaceChildren(header, demoControls(period, () => loadDashboard(container)), kpis,
     h("div", { className: "dashboard-grid" }, chart, categoriesPanel,
       alertCard(openAlert, activeForecast), forecastCard(latest), timeline));
 }

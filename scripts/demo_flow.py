@@ -41,7 +41,7 @@ def verify_lab(client: httpx.Client) -> None:
     """Expose only curated artifact metadata, never local paths or OS names."""
     results = checked(client.get("/api/lab/results"), 200, "lab/results")
     model = checked(client.get("/api/lab/model"), 200, "lab/model")
-    assert set(results) == {"results", "disclaimer"}
+    assert set(results) == {"results", "figures", "disclaimer"}
     allowed_files = {"reproduction.json", "e4_robustness.json", "external_berka.json"}
     for entry in results["results"]:
         assert set(entry) == {"file", "status", "data_source"}

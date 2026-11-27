@@ -6,6 +6,9 @@ const moneyFormatter = new Intl.NumberFormat("vi-VN", {
 const percentFormatter = new Intl.NumberFormat("vi-VN", {
   style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1,
 });
+const decimalFormatter = new Intl.NumberFormat("vi-VN", {
+  minimumFractionDigits: 3, maximumFractionDigits: 3,
+});
 const dayFormatter = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 
 export function vnd(amount) {
@@ -14,6 +17,11 @@ export function vnd(amount) {
 
 export function percent(fraction) {
   return Number.isFinite(Number(fraction)) && fraction != null ? percentFormatter.format(Number(fraction)) : t("emptyValue");
+}
+
+export function decimal(value) {
+  return Number.isFinite(Number(value)) && value != null
+    ? decimalFormatter.format(Number(value)) : t("emptyValue");
 }
 
 export function dateVN(iso) {

@@ -59,7 +59,7 @@ def test_br19_lab_responses_only_expose_curated_artifact_metadata():
         model = client.get("/api/lab/model")
     assert results.status_code == model.status_code == 200
     payload = results.json()
-    assert set(payload) == {"results", "disclaimer"}
+    assert set(payload) == {"results", "figures", "disclaimer"}
     allowed = {"reproduction.json", "e4_robustness.json", "external_berka.json"}
     for item in payload["results"]:
         assert set(item) == {"file", "status", "data_source"}

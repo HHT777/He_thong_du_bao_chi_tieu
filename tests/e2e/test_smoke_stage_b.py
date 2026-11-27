@@ -3,6 +3,7 @@
 import httpx
 import pytest
 import secrets
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect, sync_playwright
 
 from test_smoke_stage_a import SHOTS, demo_server as stage_a_demo_server, sign_in
@@ -233,10 +234,27 @@ def test_new_account_can_create_period_and_first_limit(demo_server):
             page.get_by_role("link", name="Tạo tài khoản").click()
             page.get_by_label("Email").fill(f"new-{secrets.token_hex(6)}@example.test")
             page.get_by_label("Mật khẩu").fill("safe-password-123")
-            with page.expect_response(
-                lambda response: response.url.endswith("/api/auth/register")
-            ) as registered:
-                page.get_by_role("button", name="Tạo tài khoản").click()
+            requests = []
+            page.on(
+                "request",
+                lambda request: requests.append(request.url)
+                if "/api/auth/register" in request.url
+                else None,
+            )
+            try:
+                with page.expect_response(
+                    lambda response: response.url.endswith("/api/auth/register")
+                ) as registered:
+                    page.get_by_role("button", name="Tạo tài khoản").click()
+            except PlaywrightTimeoutError as error:
+                state = page.locator("form").evaluate(
+                    "form => ({valid: form.checkValidity(), email: form.querySelector('#email').value, "
+                    "passwordLength: form.querySelector('#password').value.length})"
+                )
+                pytest.fail(
+                    f"register timeout: url={page.url} state={state} requests={requests} "
+                    f"error={page.locator('.auth-form__error').inner_text()} {error}"
+                )
             assert registered.value.status == 201, registered.value.text()
             try:
                 page.get_by_text("Chưa có kỳ ngân sách").wait_for(timeout=5000)

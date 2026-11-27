@@ -13,6 +13,7 @@ const destinations = [
   ["/review", "review", "reviewSymbol"],
   ["/close-period", "closePeriod", "closeSymbolNav"],
   ["/audit", "audit", "auditSymbol"],
+  ["/lab", "lab", "labSymbol"],
 ];
 
 export function themeButton() {
@@ -26,7 +27,8 @@ export function themeButton() {
 function logoutButton(compact = false) {
   return h("button", { type: "button", className: compact ? "icon-button" : "button button--quiet",
     "aria-label": t("logout"), onClick: () => {
-      store.setState({ token: null, user: null, selectedPeriodId: null });
+      store.setState({ token: null, user: null, selectedPeriodId: null, demo: false,
+        demoFingerprint: null });
       navigate("/login");
     } }, h("span", { "aria-hidden": "true" }, t("logoutSymbol")),
     compact ? null : h("span", { className: "button__text" }, t("logout")));

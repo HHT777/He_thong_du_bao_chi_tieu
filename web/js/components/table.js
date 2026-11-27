@@ -8,5 +8,7 @@ export function dataTable(headers, rows, caption = "") {
     h("tbody", {}, rows.length
       ? rows.map((row) => h("tr", {}, row.map((cell) => h("td", {}, cell))))
       : h("tr", {}, h("td", { colspan: headers.length }, t("tableEmpty")))));
-  return h("div", { className: "table-scroll" }, table);
+  return h("div", { className: "table-wrap" },
+    h("div", { className: "table-scroll", tabindex: "0" }, table),
+    h("p", { className: "table-scroll-hint" }, t("tableScrollHint")));
 }

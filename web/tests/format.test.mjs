@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { vnd, percent, dateVN } from "../js/util/format.js";
+import { vnd, percent, decimal, dateVN } from "../js/util/format.js";
 import { daysInMonth, dayInPeriod } from "../js/util/date.js";
 
 test("VND and percentages use vi-VN and integer money", () => {
   assert.match(vnd(1234567), /1\.234\.567\s*₫/u);
   assert.match(percent(0.125), /12,5\s*%/u);
+  assert.equal(decimal(0.195375), "0,195");
   assert.equal(vnd(null), "—");
   assert.equal(percent(null), "—");
 });

@@ -1,6 +1,8 @@
 """Deterministic demo seed and simulated-day progression."""
 
 import calendar
+import hashlib
+import json
 import secrets
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta, timezone
@@ -21,6 +23,56 @@ from ngansach.sim.generator import generate_with_daily
 
 CATEGORY_NAMES = ("Ăn uống", "Nhà ở", "Đi lại", "Y tế", "Giải trí", "Khác")
 CATEGORY_WEIGHTS = (0.38, 0.20, 0.14, 0.12, 0.06, 0.10)
+
+
+def demo_data_fingerprint(session: Session, user_id: int) -> str:
+    """Hash canonical demo rows without account IDs, tokens or password hashes."""
+    periods = session.scalars(
+        select(BudgetPeriod)
+        .where(BudgetPeriod.user_id == user_id)
+        .order_by(BudgetPeriod.year, BudgetPeriod.month)
+    ).all()
+    categories = session.scalars(select(Category).where(Category.user_id == user_id)).all()
+    names = {row.id: row.name for row in categories}
+    rows = []
+    for period in periods:
+        limits = session.scalars(
+            select(BudgetLimit)
+            .where(BudgetLimit.period_id == period.id)
+            .order_by(BudgetLimit.version)
+        ).all()
+        transactions = session.scalars(
+            select(TransactionRecord)
+            .where(TransactionRecord.period_id == period.id)
+            .order_by(TransactionRecord.id)
+        ).all()
+        rows.append(
+            {
+                "month": [period.year, period.month],
+                "status": period.status,
+                "simulated_today": period.simulated_today.isoformat()
+                if period.simulated_today
+                else None,
+                "limits": [
+                    [row.amount_vnd, row.effective_at.isoformat(), row.note] for row in limits
+                ],
+                "transactions": [
+                    [
+                        row.txn_date.isoformat(),
+                        row.entered_at.isoformat(),
+                        row.amount_vnd,
+                        names.get(row.category_id),
+                        row.kind,
+                        row.method,
+                    ]
+                    for row in transactions
+                ],
+            }
+        )
+    encoded = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(
+        "utf-8"
+    )
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def shifted_month(day: date, offset: int) -> tuple[int, int]:
@@ -159,6 +211,8 @@ def seed_demo(
                     review_status="none",
                 )
             )
+    session.flush()
+    fingerprint = demo_data_fingerprint(session, user.id)
     session.commit()
     return {
         "user_id": user.id,
@@ -166,10 +220,24 @@ def seed_demo(
         "simulated_today": current.simulated_today,
         "history_months": 6,
         "seed": seed,
+        "seed_fingerprint": fingerprint,
         "access_token": issue_token(user.id, secret),
         "token_type": "bearer",
         "disclaimer": "Dữ liệu mô phỏng chỉ áp dụng cho các kịch bản đã tạo.",
     }
+
+
+def reset_demo(session: Session, user_id: int, secret: str) -> dict[str, object]:
+    """BR19: create a fresh isolated copy of this owner's fixed demo data."""
+    period = session.scalar(
+        select(BudgetPeriod).where(
+            BudgetPeriod.user_id == user_id, BudgetPeriod.simulated_today.is_not(None)
+        )
+    )
+    if period is None:
+        raise ApiError(404, "not_found", "Không tìm thấy tài khoản demo.")
+    today = date(period.year, period.month, 1)
+    return seed_demo(session, secret, today)
 
 
 def advance_demo(
