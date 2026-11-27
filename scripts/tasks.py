@@ -92,13 +92,6 @@ def serve(python: Path) -> int:
     )
 
 
-def unavailable(command: str) -> int:
-    """Report a task reserved for a later project phase."""
-    phase = {"e2e": "P6"}[command]
-    print(f"{command}: chưa triển khai ở {phase}")
-    return 2
-
-
 def main() -> int:
     """Dispatch one command from the task interface."""
     if hasattr(sys.stdout, "reconfigure"):
@@ -116,7 +109,7 @@ def main() -> int:
     if command == "run":
         return serve(project_python())
     if command == "e2e":
-        return unavailable(command)
+        return run("-m", "pytest", "-m", "e2e", "-q", python=project_python())
     python = project_python()
     if command in {"exp-quick", "exp-all"}:
         for script in ("e1_ablation.py", "e2_scenarios.py", "e3_probabilistic.py"):
