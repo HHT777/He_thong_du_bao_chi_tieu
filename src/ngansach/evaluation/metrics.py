@@ -42,5 +42,6 @@ def bootstrap_diff_by_household(
         difference = (
             sums.method.values[draws].sum(1) - sums.baseline.values[draws].sum(1)
         ) / sums.total.values[draws].sum(1)
-        result[day] = tuple(float(value) for value in np.percentile(difference, [2.5, 97.5]))
+        bounds = np.percentile(difference, [2.5, 97.5])
+        result[day] = (float(bounds[0]), float(bounds[1]))
     return result

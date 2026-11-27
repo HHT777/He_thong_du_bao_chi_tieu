@@ -40,7 +40,7 @@ def generate_with_daily(cfg: SimConfig) -> tuple[pd.DataFrame, np.ndarray]:
     rows = []
     daily = np.empty((cfg.n_households, cfg.n_months, 30), dtype=np.int64)
     for household in range(cfg.n_households):
-        history = []
+        history: list[int] = []
         for month in range(cfg.n_months):
             month_of_year = month % 12
             season = (

@@ -7,7 +7,7 @@ from ngansach.config import SimConfig
 from ngansach.evaluation.alerts import evaluate_alerts, tune_theta
 from ngansach.features import FEATURES, build_mark_table
 from ngansach.models.baselines import linear_extrapolation, ratio_forecast, typical_ratio
-from ngansach.models.registry import make_models
+from ngansach.models.registry import Regressor, make_models
 from ngansach.sim.generator import generate
 from ngansach.splits import temporal_split
 
@@ -20,7 +20,7 @@ def train_and_predict(
     cfg: SimConfig,
     normalize_by: str = "limit",
     feature_columns: tuple[str, ...] = FEATURES,
-) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, object]]:
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict[str, Regressor]]:
     """BR06, BR09: fit on training months and forecast at fixed checkpoints."""
     table = build_mark_table(frame, cfg.marks, normalize_by=normalize_by)
     train, validation, test = temporal_split(table)
@@ -54,9 +54,9 @@ def evaluate_rq2(
     test: pd.DataFrame,
     k: int,
     marks: tuple[int, ...] = (10, 15, 20, 25),
-) -> dict[str, dict[str, float | int]]:
+) -> dict[str, dict[str, float | int | None]]:
     """BR11: tune each threshold on validation, score once on test."""
-    result = {}
+    result: dict[str, dict[str, float | int | None]] = {}
     for method in METHODS:
         val_forecasts, val_limits, val_cross = alert_arrays(validation, method)
         test_forecasts, test_limits, test_cross = alert_arrays(test, method)

@@ -1,6 +1,7 @@
 """Validation-only calibration for exceedance probabilities and LR intervals."""
 
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -57,7 +58,7 @@ def fit_probabilistic(
     }
     val_probs = {name: np.empty(len(validation), dtype=float) for name in ("conformal_lr", *raw)}
     test_probs = {name: np.empty(len(test), dtype=float) for name in ("conformal_lr", *raw)}
-    intervals = {"80": {}, "90": {}}
+    intervals: dict[str, dict[int, np.ndarray]] = {"80": {}, "90": {}}
     residuals_by_mark = {}
     for day in marks:
         val_mask = validation.mark_day.to_numpy() == day
@@ -129,7 +130,8 @@ def probability_metrics(labels: np.ndarray, probabilities: np.ndarray) -> dict[s
     clipped = np.clip(probabilities, 1e-6, 1 - 1e-6)
     bins = reliability(labels, probabilities)
     ece = sum(
-        (item["count"] / len(labels)) * abs(item["mean_predicted"] - item["observed_rate"])
+        (cast(int, item["count"]) / len(labels))
+        * abs(cast(float, item["mean_predicted"]) - cast(float, item["observed_rate"]))
         for item in bins
         if item["count"]
     )

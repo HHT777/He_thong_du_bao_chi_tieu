@@ -5,6 +5,7 @@ import re
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -84,7 +85,8 @@ def source_profile(transactions: pd.DataFrame) -> dict[str, object]:
 def calendar_year_split(transactions: pd.DataFrame) -> dict[str, object]:
     """Choose early full calendar years for train, penultimate for val, last for test."""
     profile = source_profile(transactions)
-    years = sorted(int(year) for year, months in profile["months_by_year"].items() if months == 12)
+    year_months = cast(dict[str, int], profile["months_by_year"])
+    years = sorted(int(year) for year, months in year_months.items() if months == 12)
     if len(years) < 3 or years != list(range(years[0], years[-1] + 1)):
         raise ValueError("Need at least three contiguous full calendar years")
     return {"train_years": years[:-2], "validation_year": years[-2], "test_year": years[-1]}
@@ -114,7 +116,7 @@ def monthly_outflow_table(transactions: pd.DataFrame, *, debit_types: set[str]) 
     rows = []
     for account, group in transactions.groupby("account_id", sort=True):
         periods = pd.period_range(group.date.min(), group.date.max(), freq="M")
-        history = []
+        history: list[float] = []
         for period in periods:
             days_in_month = calendar.monthrange(period.year, period.month)[1]
             actual = np.zeros(days_in_month, dtype=float)

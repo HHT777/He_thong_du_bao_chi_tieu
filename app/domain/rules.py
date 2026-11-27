@@ -130,7 +130,7 @@ def current_limit(versions: Iterable[LimitVersion], as_of: datetime) -> LimitVer
     available = [
         item for item in versions if item.category_id is None and item.effective_at <= as_of
     ]
-    return max(available, key=lambda item: (item.effective_at, item.version), default=None)
+    return max(available, key=lambda item: (item.effective_at, item.version)) if available else None
 
 
 def category_limit_warnings(total_vnd: int, category_limits_vnd: Iterable[int]) -> list[str]:

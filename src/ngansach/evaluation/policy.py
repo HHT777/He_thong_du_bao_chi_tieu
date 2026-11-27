@@ -1,5 +1,7 @@
 """Validation-only residual policy and paired household cost comparisons."""
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
 
@@ -44,7 +46,7 @@ def residual_policy(
             coverage[str(day)][str(int(nominal * 100))] = float(covered.mean())
         labels = (test_rows.total > test_rows["limit"]).astype(int).to_numpy()
         score = probability_metrics(labels, test_probability[test_mask])
-        metrics[str(day)] = {key: score[key] for key in ("brier", "ece10")}
+        metrics[str(day)] = {key: cast(float, score[key]) for key in ("brier", "ece10")}
     return {
         "validation_probability": val_probability,
         "test_probability": test_probability,
