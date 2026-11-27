@@ -165,6 +165,7 @@ def test_smoke_stage_a(demo_server):
                     f"{error}; console={console_errors}; pageerror={page_errors}; http={bad_http}"
                 ) from error
             assert page.locator(".kpi-card").count() == 4
+            assert page.get_by_text("Dữ liệu demo — mô phỏng", exact=True).is_visible()
             for label in ("Đã chi", "Đã dùng hạn mức", "Dự báo cuối kỳ", "Xác suất vượt"):
                 assert page.locator(".kpi-card__label").filter(has_text=label).count() == 1
             assert page.locator("svg.cumulative-chart").count() == 1
