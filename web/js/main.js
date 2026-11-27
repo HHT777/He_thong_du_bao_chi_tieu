@@ -1,0 +1,28 @@
+import { t } from "./i18n/vi.js";
+import { initTheme } from "./theme.js";
+import { registerRoute, startRouter } from "./router.js";
+import { loginView } from "./views/login.js";
+import { dashboardView } from "./views/dashboard.js";
+import { transactionsView } from "./views/transactions.js";
+import { limitsView } from "./views/limits.js";
+import { categoriesView } from "./views/categories.js";
+import { alertsView } from "./views/alerts.js";
+import { reviewView } from "./views/review.js";
+import { closePeriodView } from "./views/close-period.js";
+import { auditView } from "./views/audit.js";
+import { labView } from "./views/lab.js";
+
+document.title = t("appName");
+initTheme();
+registerRoute("/login", () => loginView("login"), { publicRoute: true });
+registerRoute("/register", () => loginView("register"), { publicRoute: true });
+registerRoute("/dashboard", dashboardView);
+registerRoute("/transactions", transactionsView);
+registerRoute("/limits", limitsView);
+registerRoute("/categories", categoriesView);
+registerRoute("/alerts", alertsView);
+registerRoute("/review", reviewView);
+registerRoute("/close-period", closePeriodView);
+registerRoute("/audit", auditView);
+registerRoute("/lab", labView);
+startRouter(document.getElementById("app"));

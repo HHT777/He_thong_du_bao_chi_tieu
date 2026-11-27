@@ -10,7 +10,6 @@ py -3.11 -m venv .venv
 python scripts/tasks.py setup
 $env:BUDGET_DATABASE_URL = 'sqlite:///budget.db'
 $env:JWT_SECRET = '<khoa-ngau-nhien-dai-cua-ban>'
-python -m alembic upgrade head
 python scripts/tasks.py run
 ```
 
@@ -37,9 +36,11 @@ Nếu không kích hoạt venv, dùng `.\.venv\Scripts\python.exe` thay `python`
 | POST | `/api/alerts/{alert_id}/decision` | Xác nhận, bác bỏ hoặc hoãn; có thể chỉnh hạn mức |
 | POST | `/api/periods/{period_id}/close` | Đóng kỳ sau ngày cuối tháng |
 | GET | `/api/periods/{period_id}/reconciliation`, `/api/periods/{period_id}/audit` | Đối chiếu, truy vết |
-| GET | `/api/lab/results`, `/api/lab/model` | Chỉ trả metadata nghiên cứu đã chọn từ `artifacts/` |
-| POST | `/api/demo/seed`, `/api/demo/advance` | Chỉ có khi `DEMO_MODE=true`; tạo dữ liệu thử, tiến đồng hồ |
-| GET | `/api/health` | Kiểm tra tiến trình API |
+| GET | `/api/lab/results`, `/api/lab/model` | Metadata và chỉ số chọn lọc đọc từ `artifacts/results/` |
+| POST | `/api/demo/seed`, `/api/demo/advance`, `/api/demo/reset` | Chỉ có khi `DEMO_MODE=true`; tạo dữ liệu thử, tiến đồng hồ, tạo lại bản demo cô lập |
+| GET | `/api/health` | Kiểm tra tiến trình API và cờ `demo_mode` |
+
+`scripts/tasks.py run` tự chạy `alembic upgrade head` cho DB đã cấu hình. `/api/lab/results` trả các chỉ số chọn lọc nguyên từ JSON nghiên cứu. `/api/demo/reset` cần token của tài khoản demo và trả token mới cùng `seed_fingerprint`; ID tài khoản đổi nhưng nội dung dữ liệu mô phỏng chuẩn hóa khớp byte với lần seed đầu (quyết định 019).
 
 `/api/auth/register`, `/api/auth/login`, `/api/lab/*`, `/api/health` và `/api/demo/seed` là công khai. Những route còn lại yêu cầu token. `demo/seed` mặc định tạo tài khoản ngẫu nhiên và trả token; có thể nhận `email`, `password` của người gọi để sau đó thử `/api/auth/login`. Mật khẩu chỉ được lưu dưới dạng băm Argon2id và không có trong response.
 

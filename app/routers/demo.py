@@ -44,3 +44,13 @@ def advance(
         request.app.state.business_config,
         predictor=request.app.state.predictor,
     )
+
+
+@router.post("/reset", status_code=201)
+def reset(
+    request: Request,
+    user_id: int = Depends(get_user_id),
+    session: Session = Depends(get_session),
+):
+    """BR19: restore a fresh demo data copy for an authenticated demo owner."""
+    return demo_service.reset_demo(session, user_id, request.app.state.jwt_secret)
