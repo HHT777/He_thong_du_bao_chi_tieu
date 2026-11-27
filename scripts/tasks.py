@@ -68,6 +68,30 @@ def check(python: Path) -> int:
     return 0
 
 
+def serve(python: Path) -> int:
+    """Migrate the configured database before starting Uvicorn."""
+    database_url = os.getenv("BUDGET_DATABASE_URL", "sqlite:///budget.db")
+    database_name = (
+        database_url.removeprefix("sqlite:///")
+        if database_url.startswith("sqlite:///")
+        else "DB từ BUDGET_DATABASE_URL"
+    )
+    print(f"Đang cập nhật cấu trúc DB: {database_name}", flush=True)
+    status = run("-m", "alembic", "upgrade", "head", python=python)
+    if status:
+        return status
+    return run(
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        os.getenv("BUDGET_PORT", "8000"),
+        python=python,
+    )
+
+
 def unavailable(command: str) -> int:
     """Report a task reserved for a later project phase."""
     phase = {"e2e": "P6"}[command]
@@ -90,16 +114,7 @@ def main() -> int:
     if command == "setup":
         return setup()
     if command == "run":
-        return run(
-            "-m",
-            "uvicorn",
-            "app.main:app",
-            "--host",
-            "127.0.0.1",
-            "--port",
-            "8000",
-            python=project_python(),
-        )
+        return serve(project_python())
     if command == "e2e":
         return unavailable(command)
     python = project_python()

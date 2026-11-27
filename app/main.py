@@ -9,15 +9,17 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from starlette.responses import Response
-from starlette.types import Scope
+from starlette.types import Receive, Scope, Send
 
 from app.config import BusinessConfig
 from app.db.session import make_engine, make_session_factory
+from app.db.schema import SCHEMA_MESSAGE, schema_is_current
 from app.errors import (
     ApiError,
     api_error_handler,
+    database_error_handler,
     integrity_error_handler,
     validation_error_handler,
     value_error_handler,
@@ -53,6 +55,18 @@ class FrontendStaticFiles(StaticFiles):
         return await super().get_response(path, scope)
 
 
+class SchemaCheckedApp(FastAPI):
+    """Fail ASGI startup cleanly when the real database lacks migrations."""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "lifespan" and self.state.require_migration:
+            if not schema_is_current(self.state.engine):
+                await receive()
+                await send({"type": "lifespan.startup.failed", "message": SCHEMA_MESSAGE})
+                return
+        await super().__call__(scope, receive, send)
+
+
 def create_app(
     *,
     engine: Engine | None = None,
@@ -63,8 +77,9 @@ def create_app(
     predictor=None,
 ) -> FastAPI:
     """Create one API with injected DB, clock, and predictor for isolated tests."""
-    api = FastAPI(title="Quản lý ngân sách và cảnh báo sớm", version="0.1.0")
+    api = SchemaCheckedApp(title="Quản lý ngân sách và cảnh báo sớm", version="0.1.0")
     api.state.engine = engine or make_engine()
+    api.state.require_migration = engine is None
     api.state.session_factory = make_session_factory(api.state.engine)
     api.state.business_config = business_config or BusinessConfig.from_environment()
     api.state.demo_mode = (
@@ -83,6 +98,7 @@ def create_app(
     api.add_exception_handler(ApiError, api_error_handler)
     api.add_exception_handler(RequestValidationError, validation_error_handler)
     api.add_exception_handler(IntegrityError, integrity_error_handler)
+    api.add_exception_handler(SQLAlchemyError, database_error_handler)
     api.add_exception_handler(ValueError, value_error_handler)
     for module in (
         auth,
