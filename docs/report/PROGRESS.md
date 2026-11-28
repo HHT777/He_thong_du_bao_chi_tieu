@@ -12,7 +12,7 @@ TIẾP THEO: S7
 | S6 | DONE | `693f0d8`; PPTX 12 slide, 12/12 speaker notes, mở lại xác minh thành công. |
 | S7 | DONE | `e60f676`; check_numbers: alias 14/14 hợp lệ, 8 placeholder TODO, số trôi ngoài allowlist = 0. |
 | S8 | DONE | `eed055a`; đủ 13/13 mục I-01–I-13 có trạng thái hiện tại và bằng chứng/việc còn lại. |
-| S9 | TODO | |
+| S9 | DONE | `3c959d6`; 28 câu hỏi có nguồn, kịch bản 7 phút và giới hạn/roadmap; 14 đường dẫn nguồn xác nhận tồn tại. |
 | S10 | TODO | |
 | S11 | TODO | |
 | S12 | TODO | |
