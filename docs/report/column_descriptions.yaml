@@ -58,7 +58,7 @@ budget_limit:
     source: app/db/models.py:BudgetLimit
   scope_key:
     description: Kh?a ph?m vi h?n m?c; 0 l? t?ng, gi? tr? d??ng kh?p category_id.
-    source: app/db/models.py:ck_limit_scope_category
+    source: app/db/models.py:BudgetLimit
   version:
     description: S? phi?n b?n h?n m?c trong c?ng ph?m vi k?.
     source: app/domain/rules.py:next_limit_version
@@ -99,7 +99,7 @@ transaction:
     source: app/services/tx_service.py:create_transaction
   review_status:
     description: Tr?ng th?i r? so?t; m? s? d?ng none, pending, reviewed.
-    source: app/services/tx_service.py:create_transaction; mark_reviewed
+    source: app/services/tx_service.py:create_transaction; app/services/tx_service.py:mark_reviewed
 transaction_revision:
   id:
     description: ??nh danh b?n ghi s?a ??i giao d?ch.
@@ -207,7 +207,7 @@ alert:
     source: app/services/alert_service.py:maybe_issue_alert
   details:
     description: Gi?i th?ch v? d? li?u chi ti?t c?a c?nh b?o d?ng JSON.
-    source: app/services/alert_service.py:alert_content
+    source: app/domain/alerts.py:alert_content
 decision:
   id:
     description: ??nh danh quy?t ??nh c?a ng??i d?ng.
