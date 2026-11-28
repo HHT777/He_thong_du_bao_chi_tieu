@@ -13,15 +13,13 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.db.base import Base
-from app.db import models  # noqa: F401 - registers mapped tables
+from app.db.base import Base  # noqa: E402
+from app.db import models  # noqa: E402, F401 - registers mapped tables
 
 TABLES = set(Base.metadata.tables)
 APPEND_ONLY = ("budget_limit", "transaction_revision", "decision")
 EXPECTED_TRIGGERS = {
-    f"forbid_{table}_{action}"
-    for table in APPEND_ONLY
-    for action in ("update", "delete")
+    f"forbid_{table}_{action}" for table in APPEND_ONLY for action in ("update", "delete")
 }
 
 
@@ -65,7 +63,8 @@ def main() -> int:
             )
         engine.dispose()
         assert actual_triggers == EXPECTED_TRIGGERS, (
-            sorted(actual_triggers), sorted(EXPECTED_TRIGGERS)
+            sorted(actual_triggers),
+            sorted(EXPECTED_TRIGGERS),
         )
     output = ROOT / "docs" / "report" / "generated"
     output.mkdir(parents=True, exist_ok=True)
@@ -73,15 +72,19 @@ def main() -> int:
     (output / "data_dictionary.md").write_text(dictionary, encoding="utf-8")
     (output / "erd.puml").write_text(erd, encoding="utf-8")
     columns_count = sum(len(columns) for columns in metadata_columns.values())
-    print(f"SCHEMA_MATCH tables=10 columns={columns_count} triggers=6 missing_descriptions={missing}")
+    print(
+        f"SCHEMA_MATCH tables=10 columns={columns_count} triggers=6 missing_descriptions={missing}"
+    )
     return 0
 
 
 def render_dictionary() -> tuple[str, str, int]:
     """Render dictionary and PlantUML ERD from mapped SQLAlchemy metadata."""
     lines = [
-        "# Từ điển dữ liệu (SQLAlchemy metadata)", "",
-        "Đối chiếu bằng SQLite tạm sau `alembic upgrade head`.", "",
+        "# Từ điển dữ liệu (SQLAlchemy metadata)",
+        "",
+        "Đối chiếu bằng SQLite tạm sau `alembic upgrade head`.",
+        "",
     ]
     puml = ["@startuml", "!pragma layout smetana", "hide circle", "skinparam linetype ortho"]
     missing = 0
@@ -96,16 +99,14 @@ def render_dictionary() -> tuple[str, str, int]:
     assert set(descriptions) == set(expected_descriptions)
     assert {table: set(columns) for table, columns in descriptions.items()} == expected_descriptions
     for table_name, table in tables.items():
-        mapped = next(
-            cls for cls in Base.registry._class_registry.values()
-            if isinstance(cls, type) and getattr(cls, "__table__", None) is table
+        lines.extend(
+            [
+                f"## `{table_name}`",
+                "",
+                "| Tên | Kiểu | Ràng buộc | Mặc định | NULL | Diễn giải |",
+                "|---|---|---|---|---|---|",
+            ]
         )
-        class_doc = (mapped.__doc__ or "").strip()
-        lines.extend([
-            f"## `{table_name}`", "",
-            "| Tên | Kiểu | Ràng buộc | Mặc định | NULL | Diễn giải |",
-            "|---|---|---|---|---|---|",
-        ])
         puml.append(f'entity "{table_name}" as {table_name} {{')
         for column in table.columns:
             constraints = []
@@ -119,10 +120,13 @@ def render_dictionary() -> tuple[str, str, int]:
             constraints.extend(
                 f"CHECK {check.name or check.sqltext}"
                 for check in table.constraints
-                if check.__class__.__name__ == "CheckConstraint" and column.name in str(check.sqltext)
+                if check.__class__.__name__ == "CheckConstraint"
+                and column.name in str(check.sqltext)
             )
-            default = column.default.arg if column.default is not None else (
-                column.server_default.arg if column.server_default is not None else "—"
+            default = (
+                column.default.arg
+                if column.default is not None
+                else (column.server_default.arg if column.server_default is not None else "—")
             )
             entry = descriptions[table_name][column.name]
             description = entry["description"]
@@ -135,7 +139,9 @@ def render_dictionary() -> tuple[str, str, int]:
             puml.append(f"  {'*' if column.primary_key else ''}{column.name} : {column.type}")
         lines.append("")
         puml.append("}")
-    lines.extend(["## Trigger chỉ-thêm-dòng", "", "| Tên | Bảng | Thao tác bị chặn |", "|---|---|---|"])
+    lines.extend(
+        ["## Trigger chỉ-thêm-dòng", "", "| Tên | Bảng | Thao tác bị chặn |", "|---|---|---|"]
+    )
     for trigger in sorted(EXPECTED_TRIGGERS):
         table, action = trigger.removeprefix("forbid_").rsplit("_", 1)
         lines.append(f"| `{trigger}` | `{table}` | {action.upper()} |")

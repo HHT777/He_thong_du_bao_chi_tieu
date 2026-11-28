@@ -12,14 +12,25 @@ import re
 def test_p7_business_schema_has_ten_tables_and_six_named_triggers():
     """Counts compare as sets so SQLite catalog ordering cannot affect the result."""
     expected_tables = {
-        "user", "budget_period", "category", "budget_limit", "transaction",
-        "transaction_revision", "forecast", "alert", "decision", "period_reconciliation",
+        "user",
+        "budget_period",
+        "category",
+        "budget_limit",
+        "transaction",
+        "transaction_revision",
+        "forecast",
+        "alert",
+        "decision",
+        "period_reconciliation",
     }
     assert set(Base.metadata.tables) == expected_tables
     assert EXPECTED_TRIGGERS == {
-        "forbid_budget_limit_update", "forbid_budget_limit_delete",
-        "forbid_transaction_revision_update", "forbid_transaction_revision_delete",
-        "forbid_decision_update", "forbid_decision_delete",
+        "forbid_budget_limit_update",
+        "forbid_budget_limit_delete",
+        "forbid_transaction_revision_update",
+        "forbid_transaction_revision_delete",
+        "forbid_decision_update",
+        "forbid_decision_delete",
     }
 
 
@@ -28,7 +39,10 @@ def test_p7_column_descriptions_cover_exactly_all_metadata_columns():
     source = yaml.safe_load(
         Path("docs/report/column_descriptions.yaml").read_text(encoding="utf-8")
     )
-    expected = {table: {column.name for column in model.columns} for table, model in Base.metadata.tables.items()}
+    expected = {
+        table: {column.name for column in model.columns}
+        for table, model in Base.metadata.tables.items()
+    }
     assert set(source) == set(expected)
     assert {table: set(columns) for table, columns in source.items()} == expected
     for columns in source.values():
@@ -40,7 +54,9 @@ def test_p7_column_descriptions_cover_exactly_all_metadata_columns():
 def test_p7_column_description_sources_resolve_to_real_code_or_rules():
     """Every cited code symbol and BR/UC identifier must exist in the repository."""
     root = Path(__file__).resolve().parents[1]
-    descriptions = yaml.safe_load((root / "docs/report/column_descriptions.yaml").read_text(encoding="utf-8"))
+    descriptions = yaml.safe_load(
+        (root / "docs/report/column_descriptions.yaml").read_text(encoding="utf-8")
+    )
     rules = {
         "BR": (root / "docs/rules/BR.md").read_text(encoding="utf-8"),
         "UC": (root / "docs/rules/UC.md").read_text(encoding="utf-8"),

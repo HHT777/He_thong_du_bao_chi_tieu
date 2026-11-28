@@ -34,11 +34,18 @@ def main() -> int:
             for node in ast.walk(tree):
                 if isinstance(node, ast.ClassDef):
                     totals["class"] += 1
-                    kind = "model" if any(
-                        isinstance(item, ast.Assign)
-                        and any(isinstance(target, ast.Name) and target.id == "__tablename__" for target in item.targets)
-                        for item in node.body
-                    ) else "class"
+                    kind = (
+                        "model"
+                        if any(
+                            isinstance(item, ast.Assign)
+                            and any(
+                                isinstance(target, ast.Name) and target.id == "__tablename__"
+                                for target in item.targets
+                            )
+                            for item in node.body
+                        )
+                        else "class"
+                    )
                     if any(
                         isinstance(item, ast.Call)
                         and isinstance(item.func, ast.Name)
@@ -48,30 +55,56 @@ def main() -> int:
                     ):
                         kind = "dataclass"
                     doc = ast.get_docstring(node) or "không có mô tả"
-                    groups[layer(path)].append({
-                        "kind": kind, "name": node.name, "file": rel,
-                        "description": doc.splitlines()[0],
-                        "br": ", ".join(sorted(set(__import__("re").findall(r"\bBR\d{2}\b", doc)))) or "—",
-                    })
+                    groups[layer(path)].append(
+                        {
+                            "kind": kind,
+                            "name": node.name,
+                            "file": rel,
+                            "description": doc.splitlines()[0],
+                            "br": ", ".join(
+                                sorted(set(__import__("re").findall(r"\bBR\d{2}\b", doc)))
+                            )
+                            or "—",
+                        }
+                    )
                 elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     totals["function"] += 1
                     doc = ast.get_docstring(node)
                     if not doc:
                         totals["undocumented_functions"] += 1
-                    groups[layer(path)].append({
-                        "kind": "function", "name": node.name, "file": rel,
-                        "description": (doc or "không có mô tả").splitlines()[0],
-                        "br": ", ".join(sorted(set(__import__("re").findall(r"\bBR\d{2}\b", doc or "")))) or "—",
-                    })
-    order = ["db/models", "domain", "services", "routers", "schemas", "ngansach — lõi khoa học", "app — tầng ứng dụng khác"]
+                    groups[layer(path)].append(
+                        {
+                            "kind": "function",
+                            "name": node.name,
+                            "file": rel,
+                            "description": (doc or "không có mô tả").splitlines()[0],
+                            "br": ", ".join(
+                                sorted(set(__import__("re").findall(r"\bBR\d{2}\b", doc or "")))
+                            )
+                            or "—",
+                        }
+                    )
+    order = [
+        "db/models",
+        "domain",
+        "services",
+        "routers",
+        "schemas",
+        "ngansach — lõi khoa học",
+        "app — tầng ứng dụng khác",
+    ]
     content = [
-        "# Kiểm kê mã nguồn cho mô hình lớp", "",
-        "Sinh tự động từ AST; mô tả và mã BR được lấy nguyên từ docstring. Mục thiếu docstring ghi rõ `không có mô tả`.", "",
-        f"Tổng: {totals['class']} lớp/model/dataclass; {totals['function']} hàm/phương thức; {totals['undocumented_functions']} hàm không có docstring.", "",
-        "| Loại | Tên | Tệp | Mô tả | BR trong docstring |", "|---|---|---|---|---|",
+        "# Kiểm kê mã nguồn cho mô hình lớp",
+        "",
+        "Sinh tự động từ AST; mô tả và mã BR được lấy nguyên từ docstring. Mục thiếu docstring ghi rõ `không có mô tả`.",
+        "",
+        f"Tổng: {totals['class']} lớp/model/dataclass; {totals['function']} hàm/phương thức; {totals['undocumented_functions']} hàm không có docstring.",
+        "",
+        "| Loại | Tên | Tệp | Mô tả | BR trong docstring |",
+        "|---|---|---|---|---|",
     ]
     for group in order:
-        content.extend([f"", f"## {group}", ""])
+        content.extend(["", f"## {group}", ""])
         for item in sorted(groups.get(group, []), key=lambda row: (row["file"], row["name"])):
             description = item["description"].replace("|", "\\|")
             content.append(
@@ -79,9 +112,13 @@ def main() -> int:
                 f"{description} | {item['br']} |"
             )
     (ROOT / "docs/report/code_inventory.md").write_text("\n".join(content) + "\n", encoding="utf-8")
-    print(f"INVENTORY classes={totals['class']} functions={totals['function']} undocumented_functions={totals['undocumented_functions']}")
+    print(
+        f"INVENTORY classes={totals['class']} functions={totals['function']} undocumented_functions={totals['undocumented_functions']}"
+    )
     for group in order:
-        print(f"{group}: classes={sum(i['kind'] != 'function' for i in groups.get(group, []))} functions={sum(i['kind'] == 'function' for i in groups.get(group, []))} undocumented={sum(i['kind'] == 'function' and i['description'] == 'không có mô tả' for i in groups.get(group, []))}")
+        print(
+            f"{group}: classes={sum(i['kind'] != 'function' for i in groups.get(group, []))} functions={sum(i['kind'] == 'function' for i in groups.get(group, []))} undocumented={sum(i['kind'] == 'function' and i['description'] == 'không có mô tả' for i in groups.get(group, []))}"
+        )
     return 0
 
 
