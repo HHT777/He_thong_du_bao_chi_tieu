@@ -2,145 +2,337 @@
 
 Các trường và thứ tự theo bảng đặc tả trong mẫu của giảng viên. UC01, UC02, UC07, UC09 theo đặc tả gốc tại `docs/rules/UC.md`; UC03–UC06, UC08, UC10 **suy ra từ hiện thực**, kèm nguồn mã/test. Tác nhân chính là chủ ngân sách đã đăng nhập, trừ thao tác công khai được ghi rõ.
 
-## UC01 — Đặt hoặc sửa hạn mức (thân bài)
+### USE CASE 01: Đặt hoặc sửa hạn mức
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Tạo hạn mức tổng hoặc theo nhóm cho kỳ. |
-| Mô tả | Lưu mỗi thay đổi thành phiên bản; không ghi đè lịch sử (BR01–BR04). |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Đã đăng nhập; kỳ đang mở. |
-| Điều kiện sau | Phiên bản mới có hiệu lực; phiên bản trước còn truy vết. |
-| Luồng chính | Nhập hạn mức → kiểm tra số dương/phạm vi → lưu phiên bản → hiển thị hạn mức hiện hành. |
-| Luồng phụ | Nếu tổng hạn mức nhóm lớn hơn tổng, hiện nhắc và cho tiếp tục hoặc sửa. |
-| Luồng ngoại lệ | Số tiền không hợp lệ hoặc kỳ không thuộc người dùng thì từ chối. |
-| Nguồn | `docs/rules/UC.md:UC01`; `app/services/period_service.py`; `tests/test_p4_stage_b_api.py::test_br01_br02_br03_period_limit_and_warning`. |
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Tạo hạn mức tổng hoặc theo nhóm cho kỳ.<br>**Mô tả**: Lưu mỗi thay đổi thành phiên bản; không ghi đè lịch sử (BR01–BR04). |
+| **Tiền điều kiện** | Đã đăng nhập; kỳ đang mở. |
+| **Hậu điều kiện** | Phiên bản mới có hiệu lực; phiên bản trước còn truy vết. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | `docs/rules/UC.md:UC01`; `app/services/period_service.py`; `tests/test_p4_stage_b_api.py::test_br01_br02_br03_period_limit_and_warning`. |
 
-## UC02 — Ghi giao dịch (thân bài)
+#### Basic Flow
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Ghi khoản thu/chi vào kỳ. |
-| Mô tả | Kiểm tra giao dịch, lưu thời điểm nhập riêng để áp dụng BR06. |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Kỳ đang mở. |
-| Điều kiện sau | Giao dịch được lưu; chi lũy kế và mốc dự báo kế tiếp dùng dữ liệu hợp lệ. |
-| Luồng chính | Nhập ngày, số tiền, loại, nhóm, phương thức → kiểm tra BR05 → lưu giao dịch cùng `entered_at`. |
-| Luồng phụ | Nghi trùng thì hỏi xác nhận (BR08); giao dịch đủ điều kiện được đưa vào rà soát (BR16). |
-| Luồng ngoại lệ | Ngày tương lai, tiền không dương hoặc dữ liệu sai thì từ chối. |
-| Nguồn | `docs/rules/UC.md:UC02`; `app/services/tx_service.py:create_transaction`; `tests/test_p4_stage_b_api.py::test_br05_br06_br08_transaction_duplicate_force_and_as_of`. |
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Nhập hạn mức |  |
+|  | **2.** kiểm tra số dương/phạm vi |
+|  | **3.** lưu phiên bản |
+|  | **4.** hiển thị hạn mức hiện hành. |
+|  | **5.** Hoàn tất: Phiên bản mới có hiệu lực; phiên bản trước còn truy vết. |
 
-## UC03 — Sửa hoặc xóa giao dịch (Phụ lục A)
+#### Alternative Flow
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Điều chỉnh giao dịch đã ghi mà vẫn giữ lịch sử. |
-| Mô tả | Sửa/xóa mềm bằng bản ghi revision (BR07). |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Giao dịch thuộc người dùng. |
-| Điều kiện sau | Bản hiện hành đổi; phiên bản gốc/cảnh báo đã phát không bị viết lại. |
-| Luồng chính | Chọn giao dịch → nhập thay đổi → kiểm tra → thêm revision. |
-| Luồng phụ | Xóa tạo revision có `is_deleted`. |
-| Luồng ngoại lệ | Sau đóng kỳ, thiếu lý do thì từ chối. |
-| Nguồn | Suy ra từ hiện thực: `app/services/tx_service.py:revise_transaction`; `tests/test_p4_stage_b_quality.py::test_br07_revision_delete_keeps_frozen_alert_and_closed_reason`. |
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Hiển thị cảnh báo khi tổng hạn mức nhóm vượt tổng. |
+| • Chọn tiếp tục hoặc sửa hạn mức. |  |
 
-## UC04 — Quản lý nhóm chi (Phụ lục A)
+#### Exception Flow
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Tạo, đổi tên hoặc lưu trữ nhóm chi. |
-| Mô tả | Nhóm thuộc một người dùng; nhóm lưu trữ không bị xóa vật lý. |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Đã đăng nhập. |
-| Điều kiện sau | Nhóm được tạo/cập nhật trong phạm vi chủ sở hữu. |
-| Luồng chính | Mở quản lý nhóm → nhập tên → lưu. |
-| Luồng phụ | Lưu trữ nhóm không còn dùng. |
-| Luồng ngoại lệ | Tên trùng trong cùng người dùng hoặc ID chéo chủ sở hữu bị từ chối. |
-| Nguồn | Suy ra từ hiện thực: `app/services/category_service.py`; `tests/test_p4_stage_b_api.py::test_br19_cross_user_period_category_forecast_alert_is_404`. |
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Số tiền không hợp lệ hoặc kỳ không thuộc người dùng thì từ chối. |
 
-## UC05 — Xem tổng quan ngân sách và chi lũy kế (Phụ lục A)
+### USE CASE 02: Ghi giao dịch
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Theo dõi hạn mức, giao dịch và cảnh báo của kỳ. |
-| Mô tả | Truy vấn dữ liệu của kỳ thuộc người dùng. |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Đã đăng nhập; có hoặc chưa có kỳ. |
-| Điều kiện sau | Hiển thị tổng quan; không thay đổi dữ liệu. |
-| Luồng chính | Chọn kỳ → tải overview → xem chi lũy kế/hạn mức. |
-| Luồng phụ | Kỳ rỗng hiển thị trạng thái rỗng. |
-| Luồng ngoại lệ | Kỳ không thuộc người dùng trả 404. |
-| Nguồn | Suy ra từ hiện thực: `app/routers/periods.py:overview`; `tests/e2e/test_smoke_stage_a.py::test_smoke_stage_a`. |
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Ghi khoản thu/chi vào kỳ.<br>**Mô tả**: Kiểm tra giao dịch, lưu thời điểm nhập riêng để áp dụng BR06. |
+| **Tiền điều kiện** | Kỳ đang mở. |
+| **Hậu điều kiện** | Giao dịch được lưu; chi lũy kế và mốc dự báo kế tiếp dùng dữ liệu hợp lệ. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | `docs/rules/UC.md:UC02`; `app/services/tx_service.py:create_transaction`; `tests/test_p4_stage_b_api.py::test_br05_br06_br08_transaction_duplicate_force_and_as_of`. |
 
-## UC06 — Xem dự báo cuối kỳ (Phụ lục A)
+#### Basic Flow
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Ước lượng tổng chi cuối kỳ tại ngày mốc. |
-| Mô tả | Dự báo chỉ dùng giao dịch phát sinh và nhập không muộn hơn ngày mốc (BR06, BR09, BR10). |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Kỳ thuộc người dùng; có thể không có lịch sử. |
-| Điều kiện sau | Lưu snapshot dự báo theo mốc và phiên bản hạn mức. |
-| Luồng chính | Chọn chạy mốc → tạo đặc trưng as-of → dự báo → lưu snapshot. |
-| Luồng phụ | Thiếu lịch sử thì dùng phương án dự phòng với độ tin cậy thấp. |
-| Luồng ngoại lệ | Mốc không hợp lệ hoặc truy cập chéo bị từ chối. |
-| Nguồn | Suy ra từ hiện thực: `app/services/forecast_service.py:run_forecast`; `tests/test_p4_stage_b_api.py::test_br10_fake_predictor_receives_as_of_features`. |
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Nhập ngày, số tiền, loại, nhóm, phương thức |  |
+|  | **2.** kiểm tra BR05 |
+|  | **3.** lưu giao dịch cùng `entered_at`. |
+|  | **4.** Hoàn tất: Giao dịch được lưu; chi lũy kế và mốc dự báo kế tiếp dùng dữ liệu hợp lệ. |
 
-## UC07 — Xử lý cảnh báo (thân bài)
+#### Alternative Flow
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Xem giải thích cảnh báo và ghi quyết định. |
-| Mô tả | Cảnh báo lưu snapshot dự báo/hạn mức; điều kiện phát lại tuân BR11–BR13. |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Có cảnh báo đang mở của kỳ. |
-| Điều kiện sau | Lưu quyết định; cảnh báo chuyển trạng thái tương ứng. |
-| Luồng chính | Xem dự báo/hạn mức/lý do → xác nhận → chọn hoãn chi, điều chỉnh hạn mức hoặc giữ nguyên. |
-| Luồng phụ | Hoãn xem để cảnh báo còn mở; điều chỉnh hạn mức chuyển sang UC01. |
-| Luồng ngoại lệ | Bác bỏ không có lý do bị từ chối (BR14). |
-| Nguồn | `docs/rules/UC.md:UC07`; `app/services/alert_service.py:decide_alert`; `tests/test_p4_stage_a_domain.py::test_br14_reject_reason_and_adjusted_limit_required`. |
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Yêu cầu xác nhận do giao dịch nghi trùng. |
+|  | • Đưa giao dịch đủ điều kiện vào danh sách rà soát. |
 
-## UC08 — Rà soát giao dịch vượt ngưỡng (Phụ lục A)
+#### Exception Flow
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Rà soát giao dịch được hệ thống gợi ý. |
-| Mô tả | Gợi ý mang tính tư vấn, không chặn giao dịch (BR16). |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Có giao dịch đang chờ rà soát. |
-| Điều kiện sau | Trạng thái được ghi là đã rà soát. |
-| Luồng chính | Mở danh sách → xem giao dịch và lý do → xác nhận đã rà soát. |
-| Luồng phụ | Thiếu mẫu tối thiểu thì không đưa ra gợi ý. |
-| Luồng ngoại lệ | Giao dịch khác chủ sở hữu không hiển thị. |
-| Nguồn | Suy ra từ hiện thực: `app/services/tx_service.py:mark_reviewed`; `tests/test_p4_stage_a_domain.py::test_br16_review_is_advisory_and_needs_three_category_samples`. |
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Ngày tương lai, tiền không dương hoặc dữ liệu sai thì từ chối. |
 
-## UC09 — Đóng kỳ và đối chiếu (thân bài)
+### USE CASE 03: Sửa hoặc xóa giao dịch
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Khóa kỳ và so kết quả thực tế với dự báo/cảnh báo. |
-| Mô tả | Tính tổng thực tế, cả hai định nghĩa vượt và phân loại kết quả (BR17–BR18). |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Kỳ đã đến ngày cuối. |
-| Điều kiện sau | Kỳ đóng; kết quả đối chiếu bất biến được lưu. |
-| Luồng chính | Đóng kỳ → tính tổng → so hạn mức tại lúc đóng và lúc cảnh báo → đối chiếu dự báo, cảnh báo, quyết định. |
-| Luồng phụ | Giao dịch nhập muộn được bổ sung trước đóng. |
-| Luồng ngoại lệ | Đóng quá sớm hoặc kỳ không thuộc người dùng bị từ chối. |
-| Nguồn | `docs/rules/UC.md:UC09`; `app/services/close_service.py:close_period`; `tests/test_p4_stage_a_domain.py::test_br18_both_exceed_definitions_and_timely_alert`. |
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Điều chỉnh giao dịch đã ghi mà vẫn giữ lịch sử.<br>**Mô tả**: Sửa/xóa mềm bằng bản ghi revision (BR07). |
+| **Tiền điều kiện** | Giao dịch thuộc người dùng. |
+| **Hậu điều kiện** | Bản hiện hành đổi; phiên bản gốc/cảnh báo đã phát không bị viết lại. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | Suy ra từ hiện thực: `app/services/tx_service.py:revise_transaction`; `tests/test_p4_stage_b_quality.py::test_br07_revision_delete_keeps_frozen_alert_and_closed_reason`. |
 
-## UC10 — Xem lịch sử phiên bản và quyết định (Phụ lục A)
+#### Basic Flow
 
-| Trường | Đặc tả |
-|---|---|
-| Mục đích | Truy vết revision, hạn mức và quyết định theo kỳ. |
-| Mô tả | Trả các sự kiện đã lưu theo thời gian. |
-| Tác nhân | Chủ ngân sách. |
-| Điều kiện trước | Đã đăng nhập và chọn kỳ thuộc mình. |
-| Điều kiện sau | Hiển thị danh sách; không thay đổi dữ liệu. |
-| Luồng chính | Mở lịch sử → tải audit → xem loại sự kiện, thời điểm và tham chiếu. |
-| Luồng phụ | Kỳ chưa có sự kiện hiển thị danh sách rỗng. |
-| Luồng ngoại lệ | ID kỳ của người khác trả 404. |
-| Nguồn | Suy ra từ hiện thực: `app/services/audit_service.py:period_audit`; `tests/e2e/test_smoke_stage_b.py::test_stage_b_transaction_decision_close_and_audit_flow`. |
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Chọn giao dịch |  |
+| **2.** nhập thay đổi |  |
+|  | **3.** kiểm tra |
+|  | **4.** thêm revision. |
+|  | **5.** Hoàn tất: Bản hiện hành đổi; phiên bản gốc/cảnh báo đã phát không bị viết lại. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Xóa tạo revision có `is_deleted`. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Sau đóng kỳ, thiếu lý do thì từ chối. |
+
+### USE CASE 04: Quản lý nhóm chi
+
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Tạo, đổi tên hoặc lưu trữ nhóm chi.<br>**Mô tả**: Nhóm thuộc một người dùng; nhóm lưu trữ không bị xóa vật lý. |
+| **Tiền điều kiện** | Đã đăng nhập. |
+| **Hậu điều kiện** | Nhóm được tạo/cập nhật trong phạm vi chủ sở hữu. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | Suy ra từ hiện thực: `app/services/category_service.py`; `tests/test_p4_stage_b_api.py::test_br19_cross_user_period_category_forecast_alert_is_404`. |
+
+#### Basic Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Mở quản lý nhóm |  |
+| **2.** nhập tên |  |
+|  | **3.** lưu. |
+|  | **4.** Hoàn tất: Nhóm được tạo/cập nhật trong phạm vi chủ sở hữu. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| • Yêu cầu lưu trữ nhóm. |  |
+|  | • Đánh dấu nhóm đã lưu trữ. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Tên trùng trong cùng người dùng hoặc ID chéo chủ sở hữu bị từ chối. |
+
+### USE CASE 05: Xem tổng quan ngân sách và chi lũy kế
+
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Theo dõi hạn mức, giao dịch và cảnh báo của kỳ.<br>**Mô tả**: Truy vấn dữ liệu của kỳ thuộc người dùng. |
+| **Tiền điều kiện** | Đã đăng nhập; có hoặc chưa có kỳ. |
+| **Hậu điều kiện** | Hiển thị tổng quan; không thay đổi dữ liệu. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | Suy ra từ hiện thực: `app/routers/periods.py:overview`; `tests/e2e/test_smoke_stage_a.py::test_smoke_stage_a`. |
+
+#### Basic Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Chọn kỳ |  |
+|  | **2.** tải overview |
+| **3.** xem chi lũy kế/hạn mức. |  |
+|  | **4.** Hoàn tất: Hiển thị tổng quan; không thay đổi dữ liệu. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Hiển thị trạng thái danh sách rỗng. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Kỳ không thuộc người dùng trả 404. |
+
+### USE CASE 06: Xem dự báo cuối kỳ
+
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Ước lượng tổng chi cuối kỳ tại ngày mốc.<br>**Mô tả**: Dự báo chỉ dùng giao dịch phát sinh và nhập không muộn hơn ngày mốc (BR06, BR09, BR10). |
+| **Tiền điều kiện** | Kỳ thuộc người dùng; có thể không có lịch sử. |
+| **Hậu điều kiện** | Lưu snapshot dự báo theo mốc và phiên bản hạn mức. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | Suy ra từ hiện thực: `app/services/forecast_service.py:run_forecast`; `tests/test_p4_stage_b_api.py::test_br10_fake_predictor_receives_as_of_features`. |
+
+#### Basic Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Chọn chạy mốc |  |
+|  | **2.** tạo đặc trưng as-of |
+|  | **3.** dự báo |
+|  | **4.** lưu snapshot. |
+|  | **5.** Hoàn tất: Lưu snapshot dự báo theo mốc và phiên bản hạn mức. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Dùng phương án dự phòng với độ tin cậy thấp. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Mốc không hợp lệ hoặc truy cập chéo bị từ chối. |
+
+### USE CASE 07: Xử lý cảnh báo
+
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Xem giải thích cảnh báo và ghi quyết định.<br>**Mô tả**: Cảnh báo lưu snapshot dự báo/hạn mức; điều kiện phát lại tuân BR11–BR13. |
+| **Tiền điều kiện** | Có cảnh báo đang mở của kỳ. |
+| **Hậu điều kiện** | Lưu quyết định; cảnh báo chuyển trạng thái tương ứng. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | `docs/rules/UC.md:UC07`; `app/services/alert_service.py:decide_alert`; `tests/test_p4_stage_a_domain.py::test_br14_reject_reason_and_adjusted_limit_required`. |
+
+#### Basic Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Xem dự báo/hạn mức/lý do |  |
+| **2.** xác nhận |  |
+| **3.** chọn hoãn chi, điều chỉnh hạn mức hoặc giữ nguyên. |  |
+|  | **4.** Hoàn tất: Lưu quyết định; cảnh báo chuyển trạng thái tương ứng. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| • Chọn hoãn xử lý. |  |
+|  | • Giữ cảnh báo ở trạng thái mở. |
+| • Chọn điều chỉnh hạn mức. |  |
+|  | • Chuyển sang luồng UC01. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Bác bỏ không có lý do bị từ chối (BR14). |
+
+### USE CASE 08: Rà soát giao dịch vượt ngưỡng
+
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Rà soát giao dịch được hệ thống gợi ý.<br>**Mô tả**: Gợi ý mang tính tư vấn, không chặn giao dịch (BR16). |
+| **Tiền điều kiện** | Có giao dịch đang chờ rà soát. |
+| **Hậu điều kiện** | Trạng thái được ghi là đã rà soát. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | Suy ra từ hiện thực: `app/services/tx_service.py:mark_reviewed`; `tests/test_p4_stage_a_domain.py::test_br16_review_is_advisory_and_needs_three_category_samples`. |
+
+#### Basic Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Mở danh sách |  |
+| **2.** xem giao dịch và lý do |  |
+| **3.** xác nhận đã rà soát. |  |
+|  | **4.** Hoàn tất: Trạng thái được ghi là đã rà soát. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Không đưa ra gợi ý rà soát. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Giao dịch khác chủ sở hữu không hiển thị. |
+
+### USE CASE 09: Đóng kỳ và đối chiếu
+
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Khóa kỳ và so kết quả thực tế với dự báo/cảnh báo.<br>**Mô tả**: Tính tổng thực tế, cả hai định nghĩa vượt và phân loại kết quả (BR17–BR18). |
+| **Tiền điều kiện** | Kỳ đã đến ngày cuối. |
+| **Hậu điều kiện** | Kỳ đóng; kết quả đối chiếu bất biến được lưu. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | `docs/rules/UC.md:UC09`; `app/services/close_service.py:close_period`; `tests/test_p4_stage_a_domain.py::test_br18_both_exceed_definitions_and_timely_alert`. |
+
+#### Basic Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Đóng kỳ |  |
+|  | **2.** tính tổng |
+|  | **3.** so hạn mức tại lúc đóng và lúc cảnh báo |
+|  | **4.** đối chiếu dự báo, cảnh báo, quyết định. |
+|  | **5.** Hoàn tất: Kỳ đóng; kết quả đối chiếu bất biến được lưu. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| • Bổ sung giao dịch nhập muộn trước khi đóng kỳ. |  |
+|  | • Tính giao dịch trong đối chiếu cuối kỳ. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Đóng quá sớm hoặc kỳ không thuộc người dùng bị từ chối. |
+
+### USE CASE 10: Xem lịch sử phiên bản và quyết định
+
+| Thành phần | Nội dung |
+| --- | --- |
+| **Mô tả** | **Mục tiêu**: Truy vết revision, hạn mức và quyết định theo kỳ.<br>**Mô tả**: Trả các sự kiện đã lưu theo thời gian. |
+| **Tiền điều kiện** | Đã đăng nhập và chọn kỳ thuộc mình. |
+| **Hậu điều kiện** | Hiển thị danh sách; không thay đổi dữ liệu. |
+| **Actor chính** | Chủ ngân sách. |
+| **Actor phụ** | Không |
+| **Nguồn** | Suy ra từ hiện thực: `app/services/audit_service.py:period_audit`; `tests/e2e/test_smoke_stage_b.py::test_stage_b_transaction_decision_close_and_audit_flow`. |
+
+#### Basic Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+| **1.** Mở lịch sử |  |
+|  | **2.** tải audit |
+| **3.** xem loại sự kiện, thời điểm và tham chiếu. |  |
+|  | **4.** Hoàn tất: Hiển thị danh sách; không thay đổi dữ liệu. |
+
+#### Alternative Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • Hiển thị trạng thái danh sách rỗng. |
+
+#### Exception Flow
+
+| Chủ ngân sách | Hệ thống |
+| --- | --- |
+|  | • ID kỳ của người khác trả 404. |
+
 
 ## Đặc tả lớp trọng yếu (thân bài)
 

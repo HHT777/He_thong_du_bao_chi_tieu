@@ -66,9 +66,12 @@ def add_caption(document: Document, label: str, title: str) -> None:
 
 def add_inline(paragraph, text: str) -> None:
     """Add inline code and placeholders, highlighting unresolved values."""
-    pattern = re.compile(r"(TODO|\{\{.*?\}\}|`[^`]+`)")
+    pattern = re.compile(r"(<br>|TODO|\{\{.*?\}\}|`[^`]+`)")
     for part in pattern.split(text):
         if not part:
+            continue
+        if part == "<br>":
+            paragraph.add_run().add_break()
             continue
         run = paragraph.add_run(part.strip("`") if part.startswith("`") else part)
         if part.startswith("{{") or "TODO" in part:
@@ -94,7 +97,7 @@ def add_markdown(document: Document, path: Path) -> tuple[int, int]:
         if (
             line.startswith("|")
             and index + 1 < len(lines)
-            and lines[index + 1].strip().startswith("|---")
+            and re.match(r"^\|\s*:?-{3,}", lines[index + 1].strip())
         ):
             values = [
                 [cell.strip() for cell in row.strip().strip("|").split("|")] for row in [line]
@@ -116,12 +119,15 @@ def add_markdown(document: Document, path: Path) -> tuple[int, int]:
                         if row_i == 0:
                             run.bold = True
             table_count += 1
-            add_caption(document, "Bảng", values[0][0] if values and values[0] else "Dữ liệu")
+            if path.name != "uc_specs.md":
+                add_caption(document, "Bảng", values[0][0] if values and values[0] else "Dữ liệu")
             continue
         if line.startswith("# "):
             document.add_heading(line[2:], level=1)
         elif line.startswith("## "):
             document.add_heading(line[3:], level=2)
+        elif line.startswith("#### "):
+            document.add_heading(line[5:], level=4)
         elif line.startswith("### "):
             document.add_heading(line[4:], level=3)
         elif line.startswith("- "):
@@ -215,10 +221,9 @@ def main() -> int:
     document.add_heading("Danh mục bảng", level=1)
     set_field(document.add_paragraph(), 'TOC \\h \\z \\c "Bảng"')
     document.add_page_break()
-    table_count = figure_count = 0
+    figure_count = 0
     for filename in BODY_FILES:
-        t, f = add_markdown(document, SECTIONS / filename)
-        table_count += t
+        _, f = add_markdown(document, SECTIONS / filename)
         figure_count += f
         if filename == "chuong_2.md":
             for name, caption in FIGURES[:4]:
@@ -265,7 +270,7 @@ def main() -> int:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document.save(OUTPUT)
     print(
-        f"DOCX_CREATED {OUTPUT.relative_to(ROOT)} bytes={OUTPUT.stat().st_size} tables={table_count} figures={figure_count} placeholders={len(placeholders)}"
+        f"DOCX_CREATED {OUTPUT.relative_to(ROOT)} bytes={OUTPUT.stat().st_size} tables={len(document.tables)} figures={figure_count} placeholders={len(placeholders)}"
     )
     return 0
 
