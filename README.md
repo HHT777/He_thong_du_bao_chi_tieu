@@ -1,4 +1,4 @@
-﻿# Quản lý ngân sách chi tiêu có cảnh báo sớm
+# Quản lý ngân sách chi tiêu có cảnh báo sớm
 
 Đồ án Hệ thống thông tin gồm sản phẩm FastAPI + SQLite + JavaScript thuần và nghiên cứu dự báo tổng chi cuối tháng, cảnh báo nguy cơ vượt hạn mức. P0 dựng cấu trúc, bảo toàn tài liệu gốc và kiểm toán mâu thuẫn; các phần triển khai nằm ở P1–P7.
 
@@ -53,6 +53,8 @@ Nếu PowerShell chặn kích hoạt, dùng `.\.venv\Scripts\python.exe scripts/
 ## Lệnh dự án
 
 `scripts/tasks.py` là nguồn định nghĩa lệnh. Trên máy có GNU Make, `make check` tương đương `python scripts/tasks.py check`; tương tự cho `setup`, `lint`, `test`, `run`, `exp-quick`, `exp-all`, `e2e`, `all`, `demo`, `clean-check`.
+
+Tạo lại báo cáo và slide từ số liệu, sơ đồ, test và nội dung hiện có bằng `python scripts/tasks.py report`. Lệnh bỏ qua render sơ đồ nếu thiếu Java hoặc `tools/plantuml.jar`; Chromium không sẵn sàng thì báo cáo test ghi rõ e2e chưa chạy. Đầu ra Word là bản nháp; cần điền thông tin nhóm trong `docs/report/project_meta.yaml` rồi chạy `.\.venv\Scripts\python.exe scripts/build_report_docx.py --final` khi chuẩn bị nộp.
 
 Sau khi clone mới, chạy `python scripts/tasks.py setup` rồi `python scripts/tasks.py run`. Lệnh `run` tự chạy `alembic upgrade head` cho DB được cấu hình (mặc định `budget.db`) trước khi mở máy chủ tại `http://127.0.0.1:8000` (có thể đổi cổng bằng `BUDGET_PORT`; `BUDGET_HOST` mặc định là `127.0.0.1`). Nếu khởi động Uvicorn trực tiếp với DB chưa migrate, ứng dụng dừng và yêu cầu chạy `alembic upgrade head`. `e2e` chạy nhóm pytest Playwright và cần Chromium đã cài.
 

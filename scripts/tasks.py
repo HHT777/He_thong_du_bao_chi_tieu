@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -68,6 +69,30 @@ def check(python: Path) -> int:
     return 0
 
 
+def report(python: Path) -> int:
+    """Rebuild report inputs, diagrams, tests, Word, slides, and number checks."""
+    status = run("scripts/build_report_inputs.py", python=python)
+    if status:
+        return status
+    if shutil.which("java") and (ROOT / "tools" / "plantuml.jar").is_file():
+        status = run("scripts/render_diagrams.py", python=python)
+        if status:
+            return status
+    else:
+        print("Bỏ qua render PlantUML: thiếu Java hoặc tools/plantuml.jar.", flush=True)
+
+    test_status = run("scripts/build_test_report.py", python=python)
+    for script_args in (
+        ("scripts/build_report_docx.py", "--draft"),
+        ("scripts/build_slides.py",),
+        ("scripts/check_numbers.py",),
+    ):
+        status = run(*script_args, python=python)
+        if status:
+            return status
+    return test_status
+
+
 def serve(python: Path) -> int:
     """Migrate the configured database before starting Uvicorn."""
     database_url = os.getenv("BUDGET_DATABASE_URL", "sqlite:///budget.db")
@@ -127,6 +152,8 @@ def dispatch(command: str) -> int:
     if command == "demo":
         os.environ["DEMO_MODE"] = "true"
         return serve(project_python())
+    if command == "report":
+        return report(project_python())
     if command == "clean-check":
         return run("scripts/check_clean_clone.py", python=project_python())
     if command == "e2e":
@@ -167,6 +194,7 @@ def main() -> int:
             "all",
             "demo",
             "clean-check",
+            "report",
         ),
     )
     return dispatch(parser.parse_args().command)
