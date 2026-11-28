@@ -1,11 +1,11 @@
 # Tiến độ P7
 
-TIẾP THEO: S2
+TIẾP THEO: S3
 
 | Bước | Trạng thái | Commit và kết quả kiểm tra |
 |---|---|---|
 | S1 | DONE | `cfe0d9c`, `a04fea3`; 2 test trace đạt, 9 PNG đạt --check (>=1200 px). |
-| S2 | TODO | |
+| S2 | DONE | `4f92a93`; 11 nguồn sơ đồ lượt 2 render được, tổng 20 sơ đồ + ERD đạt --check; trace 216 phần tử, 2 test đạt. |
 | S3 | TODO | |
 | S4 | TODO | |
 | S5 | TODO | |
