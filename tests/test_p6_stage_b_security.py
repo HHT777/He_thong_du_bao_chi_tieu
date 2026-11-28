@@ -1,7 +1,5 @@
 """P6 Stage B: transport, authentication, input and log security."""
 
-import logging
-
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -11,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 from app import security
 from app.db.base import Base
 from app.errors import ApiError
+from app.errors import logger as error_logger
 from app.main import create_app
 from app.security import LoginRateLimiter, issue_token
 from app.services import auth_service
@@ -210,7 +209,7 @@ def test_br19_oversized_unusual_unicode_and_sql_text(secured_api):
     )
 
 
-def test_br19_database_logs_omit_statement_parameters(secured_api, monkeypatch, caplog):
+def test_br19_database_logs_omit_statement_parameters(secured_api, monkeypatch):
     """Even an exception message containing submitted data is not logged verbatim."""
     client, _app, _engine = secured_api
     marker = "secret-token-and-password"
@@ -218,14 +217,20 @@ def test_br19_database_logs_omit_statement_parameters(secured_api, monkeypatch, 
     def fail_register(*_args):
         raise SQLAlchemyError(marker)
 
+    logged = []
+
+    def capture_log(message, *args, **kwargs):
+        logged.append((message, args, kwargs))
+
     monkeypatch.setattr(auth_service, "register", fail_register)
-    with caplog.at_level(logging.ERROR):
-        response = client.post(
-            "/api/auth/register",
-            json={"email": "error@example.test", "password": "safe-password-123"},
-        )
+    monkeypatch.setattr(error_logger, "error", capture_log)
+    response = client.post(
+        "/api/auth/register",
+        json={"email": "error@example.test", "password": "safe-password-123"},
+    )
     assert response.status_code == 500
     assert response.json()["code"] == "database_error"
     assert response.headers["content-security-policy"]
-    assert marker not in caplog.text and marker not in response.text
-    assert "SQLAlchemyError" in caplog.text
+    assert logged
+    assert marker not in repr(logged) and marker not in response.text
+    assert "SQLAlchemyError" in repr(logged)
