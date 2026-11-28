@@ -1,6 +1,6 @@
 # Tiến độ P7
 
-TIẾP THEO: S7
+TIẾP THEO: S11
 
 | Bước | Trạng thái | Commit và kết quả kiểm tra |
 |---|---|---|
@@ -13,6 +13,6 @@ TIẾP THEO: S7
 | S7 | DONE | `e60f676`; check_numbers: alias 14/14 hợp lệ, 8 placeholder TODO, số trôi ngoài allowlist = 0. |
 | S8 | DONE | `eed055a`; đủ 13/13 mục I-01–I-13 có trạng thái hiện tại và bằng chứng/việc còn lại. |
 | S9 | DONE | `3c959d6`; 28 câu hỏi có nguồn, kịch bản 7 phút và giới hạn/roadmap; 14 đường dẫn nguồn xác nhận tồn tại. |
-| S10 | TODO | |
+| S10 | DONE | `e1bd2ec`; `tasks.py report` chạy đủ: input, render 20 PNG, pytest 133 pass, DOCX 26 bảng/8 hình, PPTX 12 slide, số liệu 0 trôi. |
 | S11 | TODO | |
 | S12 | TODO | |
