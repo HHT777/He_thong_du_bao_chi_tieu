@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: docs/report/code_inventory.md:10 ORM model trong app/db/models.py; 6 domain dataclass/class trong app/domain; schemas app/schemas/api.py; modules app/services và app/routers
+package "db/models — ORM (10)" {
+class User
+class BudgetPeriod
+class Category
+class BudgetLimit
+class TransactionRecord
+class TransactionRevision
+class Forecast
+class Alert
+class Decision
+class PeriodReconciliation
+}
+package "domain — 6 lớp thật" {
+class AlertState
+class ForecastResult
+class ForecastSnapshot
+class AlertSnapshot
+class LedgerVersion
+class LimitVersion
+}
+package "schemas — app/schemas/api.py" {
+class PeriodInput
+class LimitInput
+class TransactionInput
+class TransactionPatch
+class DecisionInput
+}
+package "services" <<service>> {
+class "tx_service.py\n<<module>>" as TxModule
+class "forecast_service.py\n<<module>>" as ForecastModule
+class "alert_service.py\n<<module>>" as AlertModule
+class "close_service.py\n<<module>>" as CloseModule
+}
+package "routers" <<router>> {
+class "transactions.py\n<<module>>" as TxRouter
+class "forecasts.py\n<<module>>" as ForecastRouter
+class "alerts.py\n<<module>>" as AlertRouter
+class "close.py\n<<module>>" as CloseRouter
+}
+note bottom
+Các module service/router là gói mã có hàm, không phải lớp nghiệp vụ.
+end note
+@enduml

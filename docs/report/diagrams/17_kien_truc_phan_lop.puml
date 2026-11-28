@@ -1,0 +1,19 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: docs/report/code_inventory.md:app/routers, app/services, app/domain, app/db/models.py; src/ngansach
+rectangle "Giao diện\nweb/ HTML + ES modules" as Web
+rectangle "API\nFastAPI routers" as Api
+rectangle "Ứng dụng\nservices" as Services
+rectangle "Nghiệp vụ thuần\napp/domain" as Domain
+database "SQLite + SQLAlchemy models" as Db
+rectangle "Lõi khoa học\nsrc/ngansach; NumPy/pandas/sklearn" as Science
+Web --> Api
+Api --> Services
+Services --> Domain
+Services --> Db
+Services --> Science : gọi mô hình qua forecast_service
+@enduml

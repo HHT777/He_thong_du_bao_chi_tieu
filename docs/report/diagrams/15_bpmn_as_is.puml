@@ -1,0 +1,24 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: legacy/Bao_cao_do_an.docx:mục 4.1 (đọc trực tiếp bằng python-docx); docs/report/PROGRESS.md
+|Người quản lý ngân sách|
+start
+:Tự dự tính thu nhập;
+:Chia hạn mức bằng sổ tay, bảng tính hoặc ứng dụng ngân hàng/ví;
+:Trong kỳ ghi khoản chi khi nhớ hoặc khi có thông báo;
+:Định kỳ cộng tổng để so với hạn mức;
+if (Tự kiểm tra phát hiện nguy cơ vượt?) then (có)
+:Tự phát hiện theo lần kiểm tra;
+else (không)
+:Chưa phát hiện; khả năng phụ thuộc tần suất tự kiểm tra;
+endif
+note right
+AS-IS giả thuyết chép theo legacy/Bao_cao_do_an.docx, mục 4.1;
+chưa được kiểm chứng bằng khảo sát/phỏng vấn.
+end note
+stop
+@enduml

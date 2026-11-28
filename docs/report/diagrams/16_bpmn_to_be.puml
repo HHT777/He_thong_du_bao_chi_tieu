@@ -1,0 +1,21 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: docs/report/code_inventory.md:app/services/period_service.py, tx_service.py, forecast_service.py, alert_service.py, close_service.py, audit_service.py; docs/rules/UC.md:UC01–UC10
+|Chủ ngân sách|
+start
+:Mở kỳ và đặt hạn mức;
+:Nhập giao dịch;
+|Hệ thống|
+:Dự báo tại mốc;
+:Phát cảnh báo nếu điều kiện đạt;
+|Chủ ngân sách|
+:Xem cảnh báo và quyết định;
+|Hệ thống|
+:Đóng kỳ và đối chiếu;
+:Lưu truy vết;
+stop
+@enduml

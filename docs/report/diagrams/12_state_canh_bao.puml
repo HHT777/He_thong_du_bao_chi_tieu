@@ -1,0 +1,13 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: docs/report/code_inventory.md:app/db/models.py:Alert, app/services/alert_service.py:maybe_issue_alert/decide_alert, app/domain/alerts.py:can_issue_alert; docs/rules/BR.md:BR11–BR15
+[*] --> Mở : maybe_issue_alert
+Mở --> Hoãn : choice=defer
+Hoãn --> Hoãn : không phát lại khi còn mở (BR13)
+Mở --> ĐãGiảiQuyết : confirm / reject có lý do
+ĐãGiảiQuyết --> [*]
+@enduml

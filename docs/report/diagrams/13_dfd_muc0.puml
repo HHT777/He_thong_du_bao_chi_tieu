@@ -1,0 +1,14 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: docs/report/code_inventory.md:app/main.py:create_app, app/routers, app/services; docs/rules/UC.md:UC01–UC10
+rectangle "Chủ ngân sách" as User
+rectangle "0. Hệ thống quản lý ngân sách" as System
+database "CSDL SQLite" as DB
+User --> System : hạn mức, giao dịch, quyết định
+System --> User : tổng quan, dự báo, cảnh báo, đối chiếu, truy vết
+System <--> DB : dữ liệu nghiệp vụ
+@enduml
