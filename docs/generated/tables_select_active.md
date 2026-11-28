@@ -1,0 +1,96 @@
+# Bảng đầu vào: select_active
+
+Nguồn: `artifacts/results/select_active.json` (JSON Pointer).
+
+| Chỉ số | Giá trị | JSON Pointer |
+|---|---:|---|
+| `schema_version` | 1 | `/schema_version` |
+| `status` | SELECTED | `/status` |
+| `selection` | lowest mean k=3 cost across full S0–S3 grid; simpler within paired one standard error | `/config/selection` |
+| `seed` | 20261116 | `/config/simulation/seed` |
+| `n_households` | 200 | `/config/simulation/n_households` |
+| `n_months` | 24 | `/config/simulation/n_months` |
+| `sigma` | 0.12 | `/config/simulation/sigma` |
+| `0` | 10 | `/config/simulation/marks/0` |
+| `1` | 15 | `/config/simulation/marks/1` |
+| `2` | 20 | `/config/simulation/marks/2` |
+| `3` | 25 | `/config/simulation/marks/3` |
+| `round_day` | 50000 | `/config/simulation/round_day` |
+| `round_limit` | 100000 | `/config/simulation/round_limit` |
+| `base_monthly` | 9000000 | `/config/simulation/base_monthly` |
+| `base_sigma` | 0.4 | `/config/simulation/base_sigma` |
+| `seasonal_jan_feb` | 1.2 | `/config/simulation/seasonal_jan_feb` |
+| `seasonal_dec` | 1.08 | `/config/simulation/seasonal_dec` |
+| `trend_per_month` | 0.005 | `/config/simulation/trend_per_month` |
+| `daily_sigma` | 0.45 | `/config/simulation/daily_sigma` |
+| `limit_margin_max` | 0.14 | `/config/simulation/limit_margin_max` |
+| `spike_probability` | 0.06 | `/config/simulation/spike_probability` |
+| `streak_probability` | 0.06 | `/config/simulation/streak_probability` |
+| `seed` | 20261116 | `/seed` |
+| `numpy` | 2.2.3 | `/library_versions/numpy` |
+| `pandas` | 2.2.3 | `/library_versions/pandas` |
+| `scikit-learn` | 1.6.1 | `/library_versions/scikit-learn` |
+| `xgboost` | 2.1.4 | `/library_versions/xgboost` |
+| `git_sha` | df09d3a07f79faad2489d6fb016f5cf54bb4bfd3 | `/git_sha` |
+| `disclaimer` | Chỉ áp dụng cho các kịch bản đã tạo. | `/disclaimer` |
+| `selected` | lr | `/choice/selected` |
+| `minimum_mean` | lr | `/choice/minimum_mean` |
+| `lr` | 0.22671874999999997 | `/choice/mean_cost3/lr` |
+| `rf` | 0.22704166666666664 | `/choice/mean_cost3/rf` |
+| `xgb` | 0.22969270833333333 | `/choice/mean_cost3/xgb` |
+| `gap_vs_best` | 0.0 | `/choice/comparison/lr/gap_vs_best` |
+| `paired_standard_error` | 0.0 | `/choice/comparison/lr/paired_standard_error` |
+| `0` | 0.0 | `/choice/comparison/lr/ci95_approx/0` |
+| `1` | 0.0 | `/choice/comparison/lr/ci95_approx/1` |
+| `gap_vs_best` | 0.00032291666666667274 | `/choice/comparison/rf/gap_vs_best` |
+| `paired_standard_error` | 0.001843248588337688 | `/choice/comparison/rf/paired_standard_error` |
+| `0` | -0.0032898505664751957 | `/choice/comparison/rf/ci95_approx/0` |
+| `1` | 0.003935683899808541 | `/choice/comparison/rf/ci95_approx/1` |
+| `gap_vs_best` | 0.0029739583333333597 | `/choice/comparison/xgb/gap_vs_best` |
+| `paired_standard_error` | 0.0018382060486596323 | `/choice/comparison/xgb/paired_standard_error` |
+| `0` | -0.0006289255220395195 | `/choice/comparison/xgb/ci95_approx/0` |
+| `1` | 0.006576842188706239 | `/choice/comparison/xgb/ci95_approx/1` |
+| `0` | lr | `/choice/simpler_first/0` |
+| `1` | rf | `/choice/simpler_first/1` |
+| `2` | xgb | `/choice/simpler_first/2` |
+| `recommended` | theta | `/alert_policy/recommended` |
+| `reason` | DECISION_006_DEFAULT | `/alert_policy/reason` |
+| `mean_difference` | -0.006875000000000001 | `/alert_policy/evidence/S0/0.08/mean_difference` |
+| `0` | -0.0121890625 | `/alert_policy/evidence/S0/0.08/ci95/0` |
+| `1` | -0.0013750000000000001 | `/alert_policy/evidence/S0/0.08/ci95/1` |
+| `mean_difference` | -0.005124999999999999 | `/alert_policy/evidence/S0/0.12/mean_difference` |
+| `0` | -0.010628125 | `/alert_policy/evidence/S0/0.12/ci95/0` |
+| `1` | 0.00043749999999999963 | `/alert_policy/evidence/S0/0.12/ci95/1` |
+| `mean_difference` | -0.009250000000000001 | `/alert_policy/evidence/S0/0.18/mean_difference` |
+| `0` | -0.013812499999999997 | `/alert_policy/evidence/S0/0.18/ci95/0` |
+| `1` | -0.0038734375000000006 | `/alert_policy/evidence/S0/0.18/ci95/1` |
+| `mean_difference` | -0.021000000000000005 | `/alert_policy/evidence/S1/0.08/mean_difference` |
+| `0` | -0.028189062500000004 | `/alert_policy/evidence/S1/0.08/ci95/0` |
+| `1` | -0.013935937499999999 | `/alert_policy/evidence/S1/0.08/ci95/1` |
+| `mean_difference` | -0.02025 | `/alert_policy/evidence/S1/0.12/mean_difference` |
+| `0` | -0.026565625 | `/alert_policy/evidence/S1/0.12/ci95/0` |
+| `1` | -0.013498437499999997 | `/alert_policy/evidence/S1/0.12/ci95/1` |
+| `mean_difference` | -0.018249999999999995 | `/alert_policy/evidence/S1/0.18/mean_difference` |
+| `0` | -0.025251562499999994 | `/alert_policy/evidence/S1/0.18/ci95/0` |
+| `1` | -0.012 | `/alert_policy/evidence/S1/0.18/ci95/1` |
+| `mean_difference` | -0.009312499999999998 | `/alert_policy/evidence/S2/0.08/mean_difference` |
+| `0` | -0.0148140625 | `/alert_policy/evidence/S2/0.08/ci95/0` |
+| `1` | -0.0034375000000000005 | `/alert_policy/evidence/S2/0.08/ci95/1` |
+| `mean_difference` | -0.009625000000000002 | `/alert_policy/evidence/S2/0.12/mean_difference` |
+| `0` | -0.01475 | `/alert_policy/evidence/S2/0.12/ci95/0` |
+| `1` | -0.0048109375 | `/alert_policy/evidence/S2/0.12/ci95/1` |
+| `mean_difference` | -0.0064375000000000005 | `/alert_policy/evidence/S2/0.18/mean_difference` |
+| `0` | -0.0112515625 | `/alert_policy/evidence/S2/0.18/ci95/0` |
+| `1` | -0.0013734375000000014 | `/alert_policy/evidence/S2/0.18/ci95/1` |
+| `mean_difference` | -0.010750000000000001 | `/alert_policy/evidence/S3/0.08/mean_difference` |
+| `0` | -0.017374999999999995 | `/alert_policy/evidence/S3/0.08/ci95/0` |
+| `1` | -0.0045000000000000005 | `/alert_policy/evidence/S3/0.08/ci95/1` |
+| `mean_difference` | -0.009499999999999998 | `/alert_policy/evidence/S3/0.12/mean_difference` |
+| `0` | -0.015815625 | `/alert_policy/evidence/S3/0.12/ci95/0` |
+| `1` | -0.0031234375 | `/alert_policy/evidence/S3/0.12/ci95/1` |
+| `mean_difference` | -0.0025624999999999997 | `/alert_policy/evidence/S3/0.18/mean_difference` |
+| `0` | -0.0075 | `/alert_policy/evidence/S3/0.18/ci95/0` |
+| `1` | 0.0021249999999999997 | `/alert_policy/evidence/S3/0.18/ci95/1` |
+| `active_model` | artifacts/models/active.joblib | `/active_model` |
+| `active_metadata` | artifacts/models/active.json | `/active_metadata` |
+| `interval_method` | normalized | `/interval_method` |
