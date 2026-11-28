@@ -1,15 +1,39 @@
-# Quản lý ngân sách chi tiêu có cảnh báo sớm
+﻿# Quản lý ngân sách chi tiêu có cảnh báo sớm
 
 Đồ án Hệ thống thông tin gồm sản phẩm FastAPI + SQLite + JavaScript thuần và nghiên cứu dự báo tổng chi cuối tháng, cảnh báo nguy cơ vượt hạn mức. P0 dựng cấu trúc, bảo toàn tài liệu gốc và kiểm toán mâu thuẫn; các phần triển khai nằm ở P1–P7.
+
+## Mô tả và cách chạy
+
+Ứng dụng ghi nhận giao dịch theo kỳ ngân sách, tạo dự báo ở các mốc trong tháng, cảnh báo nguy cơ vượt hạn mức và lưu quyết định để đối chiếu. Kết quả nghiên cứu được giới hạn theo các kịch bản đã tạo; dữ liệu Berka là dòng tiền ra tài khoản ngân hàng, không phải chi tiêu hộ gia đình có phân loại.
+
+Trên Windows PowerShell, dùng Python 3.11 trong môi trường ảo:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python scripts/tasks.py setup
+python scripts/tasks.py check
+python scripts/tasks.py run
+```
+
+Nếu không kích hoạt được môi trường, thay `python` bằng `.\.venv\Scripts\python.exe`. Có thể bật demo bằng `$env:DEMO_MODE='true'` trước khi chạy.
 
 ## Cấu trúc
 
 - `legacy/`: file gốc chỉ đọc, có SHA-256 để kiểm tra.
 - `docs/rules/`: 19 quy tắc BR, 10 use case và ERD 10 thực thể.
 - `docs/audit/INCONSISTENCIES.md`: kiểm toán khác biệt giữa các nguồn.
+- `docs/report/`: outline, đầu vào, ERD, từ điển, kiểm kê mã và báo cáo kiểm thử tiểu luận.
+- `docs/report/template/Mau_bao_cao.docx`: mẫu báo cáo của giảng viên.
+- `docs/generated/NUMBERS.json`: số liệu đầu vào có đường dẫn về JSON kết quả.
+- `docs/decisions/README.md`: chỉ mục quyết định; `CHANGELOG.md`: các mốc thay đổi.
 - `src/ngansach/`, `experiments/`: lõi và script nghiên cứu (P1 trở đi).
 - `app/`, `web/`: backend và frontend (P4–P5).
 - `artifacts/results/`: JSON kết quả thực nghiệm sẽ được sinh từ P1.
+
+## Ánh xạ mô hình dữ liệu
+
+ERD nguồn và từ điển được sinh từ SQLAlchemy metadata ở `docs/report/generated/erd.puml` và `data_dictionary.md`; dữ liệu đối chiếu migration được kiểm tra trên SQLite tạm. Các thực thể tương ứng bảng thật được liệt kê trong `app/db/models.py`; chi tiết cột và khóa ngoại nằm trong từ điển. Báo cáo tiểu luận đang xây dựng tại `docs/report/`.
 
 ## Thiết lập trên Windows PowerShell
 
@@ -61,3 +85,4 @@ Trong Windows sandbox dùng `python scripts/tasks.py exp-quick` hoặc `make exp
 Kiểm thử parity và hồi quy đầy đủ chạy riêng bằng `.\.venv\Scripts\python.exe -m pytest -m slow`. Chẩn đoán trôi kết quả chạy bằng `.\.venv\Scripts\python.exe scripts/diagnose_p1_drift.py --n-jobs 1`, ghi `artifacts/results/p1_drift_diagnosis.json`. Trạng thái `PASS_WITH_ENV_DRIFT` chỉ được dùng khi bản port khớp notebook chạy cùng venv; hồi quy S0 dùng `env_baseline` trong `reproduction.json` (WAPE ±1e-6, số đếm đúng tuyệt đối). `legacy_reference` chỉ để đối chiếu lịch sử. Kết luận mô phỏng chỉ áp dụng cho các kịch bản đã tạo.
 
 Nguồn hiện tại là dữ liệu mô phỏng và kết luận chỉ áp dụng cho các kịch bản đã tạo. Không dùng tài liệu cũ làm bằng chứng trên hộ gia đình thực tế.
+
