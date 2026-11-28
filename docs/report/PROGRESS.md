@@ -1,6 +1,6 @@
 # Tiến độ P7
 
-TIẾP THEO: S6
+TIẾP THEO: S7
 
 | Bước | Trạng thái | Commit và kết quả kiểm tra |
 |---|---|---|
@@ -9,8 +9,8 @@ TIẾP THEO: S6
 | S3 | DONE | `9c76f2b`; xác nhận 10 UC, 10 bảng theo mẫu, 10 test_ref. |
 | S4 | DONE | `bd1b128`; alias 14/14 tồn tại, 9 section + references YAML kiểm tra; weekly plan sinh từ 110 commit trong 2 tuần ISO. |
 | S5 | DONE | `03daa27`; draft mở lại được: 65 heading, 26 bảng, 8 hình; `--final` từ chối 8 placeholder còn thiếu. |
-| S6 | TODO | |
-| S7 | TODO | |
+| S6 | DONE | `693f0d8`; PPTX 12 slide, 12/12 speaker notes, mở lại xác minh thành công. |
+| S7 | DONE | `e60f676`; check_numbers: alias 14/14 hợp lệ, 8 placeholder TODO, số trôi ngoài allowlist = 0. |
 | S8 | TODO | |
 | S9 | TODO | |
 | S10 | TODO | |
