@@ -1,4 +1,9 @@
 @startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
 ' NGUỒN: docs/report/code_inventory.md:app/routers/close.py:close, app/services/close_service.py:close_period, app/domain/reconciliation.py:reconcile_period/first_cross_day; docs/rules/UC.md:UC09, BR17, BR18
 actor "Chủ ngân sách" as Owner
 participant "Giao diện\nweb/js" as UI

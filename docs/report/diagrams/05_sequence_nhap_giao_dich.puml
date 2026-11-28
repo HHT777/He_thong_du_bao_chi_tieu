@@ -1,4 +1,9 @@
 @startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
 ' NGUỒN: docs/report/code_inventory.md:app/routers/transactions.py:create, app/services/tx_service.py:create_transaction, app/domain/rules.py:validate_transaction; docs/rules/UC.md:UC02
 actor "Chủ ngân sách" as Owner
 participant "Giao diện\nweb/js" as UI

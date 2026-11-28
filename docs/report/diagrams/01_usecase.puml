@@ -1,4 +1,9 @@
 @startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
 ' NGUỒN: docs/rules/UC.md: UC01–UC10; docs/report/code_inventory.md: app/routers/periods.py, transactions.py, forecasts.py, alerts.py, categories.py, audit.py, close.py
 !pragma layout smetana
 left to right direction

@@ -1,4 +1,9 @@
 @startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
 ' NGUỒN: docs/rules/UC.md:UC09; docs/report/code_inventory.md:app/services/close_service.py:close_period, app/domain/reconciliation.py:reconcile_period, first_cross_day
 start
 :Đóng kỳ sau ngày cuối;

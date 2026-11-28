@@ -1,4 +1,9 @@
 @startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
 ' NGUỒN: docs/rules/UC.md:UC06, UC07; docs/report/code_inventory.md:app/services/forecast_service.py:run_forecast, app/domain/forecasting.py:forecast_at, app/domain/alerts.py:threshold_reached, can_issue_alert, validate_decision, app/services/alert_service.py:maybe_issue_alert, decide_alert
 |Hệ thống|
 start

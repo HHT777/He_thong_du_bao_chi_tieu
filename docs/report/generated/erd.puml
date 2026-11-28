@@ -1,4 +1,9 @@
 @startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
 !pragma layout smetana
 hide circle
 skinparam linetype ortho

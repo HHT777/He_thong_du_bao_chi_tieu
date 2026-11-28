@@ -1,4 +1,9 @@
 @startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
 ' NGUỒN: docs/report/code_inventory.md:app/routers/forecasts.py:run, app/services/forecast_service.py:run_forecast, app/domain/forecasting.py:forecast_at, app/services/alert_service.py:maybe_issue_alert, app/domain/alerts.py:threshold_reached/can_issue_alert; docs/rules/UC.md:UC06, UC07
 actor "Chủ ngân sách" as Owner
 participant "Giao diện\nweb/js" as UI
