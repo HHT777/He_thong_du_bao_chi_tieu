@@ -1,0 +1,25 @@
+@startuml
+' NGUỒN: docs/report/code_inventory.md:app/routers/transactions.py:create, app/services/tx_service.py:create_transaction, app/domain/rules.py:validate_transaction; docs/rules/UC.md:UC02
+actor "Chủ ngân sách" as Owner
+participant "Giao diện\nweb/js" as UI
+participant "transactions router\ncreate" as Router
+participant "tx_service\ncreate_transaction" as Service
+participant "rules\nvalidate_transaction / duplicate_ids / review_reasons" as Domain
+database "SQLite" as DB
+Owner -> UI: Nhập giao dịch
+UI -> Router: POST /periods/{period_id}/transactions
+Router -> Service: create_transaction(...)
+Service -> Domain: validate_transaction(...)
+Domain --> Service: hợp lệ / lỗi
+Service -> Domain: duplicate_ids(...)
+Domain --> Service: danh sách nghi trùng
+opt Nghi trùng được xác nhận ở giao diện
+Service -> Domain: review_reasons(...)
+Domain --> Service: trạng thái rà soát
+end
+Service -> DB: INSERT transaction (kèm entered_at)
+DB --> Service: bản ghi đã lưu
+Service --> Router: giao dịch + review_reasons
+Router --> UI: JSON phản hồi
+UI --> Owner: Hiển thị giao dịch/kết quả rà soát
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+' NGUỒN: docs/report/code_inventory.md:app/routers/forecasts.py:run, app/services/forecast_service.py:run_forecast, app/domain/forecasting.py:forecast_at, app/services/alert_service.py:maybe_issue_alert, app/domain/alerts.py:threshold_reached/can_issue_alert; docs/rules/UC.md:UC06, UC07
+actor "Chủ ngân sách" as Owner
+participant "Giao diện\nweb/js" as UI
+participant "forecasts router\nrun" as Router
+participant "forecast_service\nrun_forecast" as Forecast
+participant "forecasting\nforecast_at" as Domain
+participant "alert_service\nmaybe_issue_alert" as Alerts
+participant "alerts\nthreshold_reached / can_issue_alert" as AlertDomain
+database "SQLite" as DB
+Owner -> UI: Chạy dự báo tại mốc
+UI -> Router: POST /{period_id}/forecasts/run
+Router -> Forecast: run_forecast(...)
+Forecast -> DB: Đọc kỳ, hạn mức, giao dịch và lịch sử
+DB --> Forecast: dữ liệu theo user_id
+Forecast -> Domain: forecast_at(dữ liệu đến ngày mốc)
+Domain --> Forecast: dự báo
+Forecast -> DB: INSERT forecast
+Forecast -> Alerts: maybe_issue_alert(...)
+Alerts -> AlertDomain: threshold_reached(...)
+AlertDomain --> Alerts: ngưỡng đạt/không đạt
+Alerts -> AlertDomain: can_issue_alert(...)
+AlertDomain --> Alerts: cho phép / không phát lại
+opt Điều kiện phát cảnh báo đạt
+Alerts -> DB: INSERT alert kèm snapshot/giải thích
+end
+Forecast --> Router: forecast và cảnh báo nếu có
+Router --> UI: JSON
+UI --> Owner: Hiển thị kết quả
+@enduml
