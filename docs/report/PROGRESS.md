@@ -1,6 +1,6 @@
 # Tiến độ P7
 
-TIẾP THEO: S12
+TIẾP THEO: HOÀN THÀNH P7 — không merge
 
 | Bước | Trạng thái | Commit và kết quả kiểm tra |
 |---|---|---|
@@ -14,5 +14,5 @@ TIẾP THEO: S12
 | S8 | DONE | `eed055a`; đủ 13/13 mục I-01–I-13 có trạng thái hiện tại và bằng chứng/việc còn lại. |
 | S9 | DONE | `3c959d6`; 28 câu hỏi có nguồn, kịch bản 7 phút và giới hạn/roadmap; 14 đường dẫn nguồn xác nhận tồn tại. |
 | S10 | DONE | `e1bd2ec`; `tasks.py report` chạy đủ: input, render 20 PNG, pytest 133 pass, DOCX 26 bảng/8 hình, PPTX 12 slide, số liệu 0 trôi. |
-| S11 | DONE | `d22ab1f`; tasks check: 133 pass/29 deselected, trace BR/UC và 12 legacy OK; render 20 PNG đạt; số trôi 0; draft DOCX 26 bảng/8 hình, 12 slide; nội dung chính 7.136 từ (~20–26 trang ước lượng, cần xem lại dàn trang Word). |
-| S12 | TODO | |
+| S11 | DONE (ngoại lệ workspace) | `d22ab1f`; check cuối: 133 passed/29 deselected, trace BR/UC và 12 checksum legacy OK; render 20 PNG đạt; số trôi 0; DOCX 26 bảng/8 hình, PPTX 12 slide; thân bài 7.136 từ (~20–26 trang ước lượng, chưa phân trang Word). 7 ảnh chụp có sẵn bị sửa và prompt người dùng còn untracked; giữ nguyên, không tuyên bố cây sạch. |
+| S12 | DONE | Báo cáo bàn giao: artifacts, số liệu kiểm tra, placeholder, tham khảo chưa xác minh và việc cần chạy tay được liệt kê trong phản hồi cuối. |
