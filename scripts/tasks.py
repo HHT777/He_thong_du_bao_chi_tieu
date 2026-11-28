@@ -85,7 +85,7 @@ def serve(python: Path) -> int:
         "uvicorn",
         "app.main:app",
         "--host",
-        "127.0.0.1",
+        os.getenv("BUDGET_HOST", "127.0.0.1"),
         "--port",
         os.getenv("BUDGET_PORT", "8000"),
         "--no-proxy-headers",
@@ -93,48 +93,83 @@ def serve(python: Path) -> int:
     )
 
 
-def main() -> int:
-    """Dispatch one command from the task interface."""
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
-    if hasattr(sys.stderr, "reconfigure"):
-        sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="Lệnh dự án quản lý ngân sách")
-    parser.add_argument(
-        "command",
-        choices=("setup", "lint", "test", "check", "run", "exp-quick", "exp-all", "e2e"),
+def experiments(command: str, python: Path) -> int:
+    """Run the locked E1–E4 sequence, selecting the requested grid size."""
+    for script in ("e1_ablation.py", "e2_scenarios.py", "e3_probabilistic.py"):
+        status = run(str(ROOT / "experiments" / script), python=python)
+        if status:
+            return status
+    status = run(
+        str(ROOT / "experiments" / "e1_multiseed.py"),
+        "--quick" if command == "exp-quick" else "--full",
+        python=python,
     )
-    command = parser.parse_args().command
+    if status:
+        return status
+    status = run(
+        str(ROOT / "experiments" / "e4_robustness.py"),
+        "--quick" if command == "exp-quick" else "--full",
+        python=python,
+    )
+    if status:
+        return status
+    if command == "exp-all":
+        return run(str(ROOT / "experiments" / "select_active.py"), python=python)
+    return 0
+
+
+def dispatch(command: str) -> int:
+    """Run one task, preserving failures in the all sequence."""
     if command == "setup":
         return setup()
     if command == "run":
         return serve(project_python())
+    if command == "demo":
+        os.environ["DEMO_MODE"] = "true"
+        return serve(project_python())
+    if command == "clean-check":
+        return run("scripts/check_clean_clone.py", python=project_python())
     if command == "e2e":
         return run("-m", "pytest", "-m", "e2e", "-q", python=project_python())
-    python = project_python()
-    if command in {"exp-quick", "exp-all"}:
-        for script in ("e1_ablation.py", "e2_scenarios.py", "e3_probabilistic.py"):
-            status = run(str(ROOT / "experiments" / script), python=python)
+    if command == "all":
+        for step in ("setup", "check", "exp-quick", "e2e"):
+            print(f"Đang chạy: {step}", flush=True)
+            status = dispatch(step)
             if status:
                 return status
-        status = run(
-            str(ROOT / "experiments" / "e1_multiseed.py"),
-            "--quick" if command == "exp-quick" else "--full",
-            python=python,
-        )
-        if status:
-            return status
-        status = run(
-            str(ROOT / "experiments" / "e4_robustness.py"),
-            "--quick" if command == "exp-quick" else "--full",
-            python=python,
-        )
-        if status:
-            return status
-        if command == "exp-all":
-            return run(str(ROOT / "experiments" / "select_active.py"), python=python)
         return 0
+    python = project_python()
+    if command in {"exp-quick", "exp-all"}:
+        return experiments(command, python)
     return {"lint": lint, "test": test, "check": check}[command](python)
+
+
+def main() -> int:
+    """Parse the command and dispatch one project task."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(
+        description="Lệnh dự án: all = setup → check → exp-quick → e2e; demo bật dữ liệu mô phỏng"
+    )
+    parser.add_argument(
+        "command",
+        choices=(
+            "setup",
+            "lint",
+            "test",
+            "check",
+            "run",
+            "exp-quick",
+            "exp-all",
+            "e2e",
+            "all",
+            "demo",
+            "clean-check",
+        ),
+    )
+    return dispatch(parser.parse_args().command)
 
 
 if __name__ == "__main__":

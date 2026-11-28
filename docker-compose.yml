@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    # tasks.py run gọi alembic upgrade head trước khi mở Uvicorn.
+    command: ["python", "scripts/tasks.py", "run"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_ENV: production
+      BUDGET_HOST: 0.0.0.0
+      BUDGET_DATABASE_URL: sqlite:////data/budget.db
+      DEMO_MODE: ${DEMO_MODE:-false}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the host environment or .env}
+    volumes:
+      - budget-data:/data
+
+volumes:
+  budget-data:

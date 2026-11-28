@@ -28,15 +28,31 @@ Nếu PowerShell chặn kích hoạt, dùng `.\.venv\Scripts\python.exe scripts/
 
 ## Lệnh dự án
 
-`scripts/tasks.py` là nguồn định nghĩa lệnh. Trên máy có GNU Make, `make check` tương đương `python scripts/tasks.py check`; tương tự cho `setup`, `lint`, `test`, `run`, `exp-quick`, `exp-all`, `e2e`.
+`scripts/tasks.py` là nguồn định nghĩa lệnh. Trên máy có GNU Make, `make check` tương đương `python scripts/tasks.py check`; tương tự cho `setup`, `lint`, `test`, `run`, `exp-quick`, `exp-all`, `e2e`, `all`, `demo`, `clean-check`.
 
-Sau khi clone mới, chạy `python scripts/tasks.py setup` rồi `python scripts/tasks.py run`. Lệnh `run` tự chạy `alembic upgrade head` cho DB được cấu hình (mặc định `budget.db`) trước khi mở máy chủ tại `http://127.0.0.1:8000` (có thể đổi cổng bằng `BUDGET_PORT`). Nếu khởi động Uvicorn trực tiếp với DB chưa migrate, ứng dụng dừng và yêu cầu chạy `alembic upgrade head`. `e2e` vẫn là lệnh dành cho giai đoạn P6.
+Sau khi clone mới, chạy `python scripts/tasks.py setup` rồi `python scripts/tasks.py run`. Lệnh `run` tự chạy `alembic upgrade head` cho DB được cấu hình (mặc định `budget.db`) trước khi mở máy chủ tại `http://127.0.0.1:8000` (có thể đổi cổng bằng `BUDGET_PORT`; `BUDGET_HOST` mặc định là `127.0.0.1`). Nếu khởi động Uvicorn trực tiếp với DB chưa migrate, ứng dụng dừng và yêu cầu chạy `alembic upgrade head`. `e2e` chạy nhóm pytest Playwright và cần Chromium đã cài.
+
+`python scripts/tasks.py all` chạy đúng thứ tự `setup → check → exp-quick → e2e`, dừng ở lỗi đầu. `python scripts/tasks.py clean-check` tạo checkout tạm từ commit hiện tại, chạy `setup`, `run`, đăng ký thử rồi xóa thư mục. Hai lệnh này cần nguồn gói pip hoặc cache đầy đủ; trong sandbox không có mạng và thiếu wheel, chúng không thể chạy trọn vẹn.
 
 ## Chạy demo trong 3 bước
 
 1. Đặt `DEMO_MODE=true` trong PowerShell: `$env:DEMO_MODE = "true"` (có thể đặt `DEMO_TODAY=2026-11-01` để cố định tháng trình bày).
 2. Chạy `python scripts/tasks.py run`, rồi mở `http://127.0.0.1:8000/`.
 3. Bấm **Vào bằng tài khoản demo**. Dữ liệu được sinh từ seed cố định; nút **Làm lại dữ liệu demo** tạo lại dữ liệu mô phỏng ban đầu sau khi xác nhận.
+
+Có thể dùng `python scripts/tasks.py demo` thay bước đặt `DEMO_MODE` và `run`; nút vào tài khoản demo vẫn tạo dữ liệu khi bấm. Nếu máy có Make, `make demo` gọi cùng lệnh.
+
+## Chạy bằng Docker
+
+Trên máy có Docker daemon và có thể tải image/gói, đặt khóa JWT riêng rồi chạy:
+
+```powershell
+$env:JWT_SECRET = '<khoa-ngau-nhien-rieng>'
+$env:DEMO_MODE = 'true'  # hoặc false
+docker compose up --build
+```
+
+Mở `http://127.0.0.1:8000/`. Compose dùng volume `budget-data` cho SQLite; tiến trình khởi động chạy Alembic trước Uvicorn. Image chạy bằng user không root, chỉ chứa mô hình và JSON kết quả cần cho UI; `.env`, DB và dữ liệu Berka thô không được sao chép. Xem kiểm tra và giới hạn bảo mật trong `docs/security.md`.
 
 `check` lần lượt chạy Ruff lint và format, pytest loại `slow`/`e2e`, kiểm tra truy vết BR/UC và checksum `legacy/`. `exp-quick` chạy E1–E3, E1 nhiều seed quick (200–202) và lưới E4 quick (18 ô); `exp-all` chạy E1–E3, E1 nhiều seed đầy đủ (200–219), lưới E4 đầy đủ (240 ô) và chọn mô hình E5. Các lệnh ghi JSON vào `artifacts/results/` và hình vào `artifacts/figures/`.
 
