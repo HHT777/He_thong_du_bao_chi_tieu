@@ -1,0 +1,23 @@
+title: "Báo cáo tiểu luận"
+main_pages: [15, 25]
+appendices_count_toward_limit: false
+format:
+  font: "Times New Roman"
+  body_pt: 13
+  line_spacing: 1.3
+  alignment: justified
+  margins_cm: {left: 3, right: 2, top: 2, bottom: 2}
+  table_font_pt: 11 # giả định định dạng, có thể đổi 12 khi dàn trang
+sections:
+  - {title: "Trang bìa", pages: 0}
+  - {title: "Kế hoạch chi tiết theo tuần", pages: 0}
+  - {title: "Mục lục và danh mục", pages: 0}
+  - {title: "Mở đầu", pages: 1.5, contents: [bối cảnh, lý do, mục tiêu_LO1_LO3, phạm_vi, phương_pháp, bố_cục]}
+  - {title: "Chương 1. Phân tích yêu cầu", pages: "4–5", contents: [cơ_sở_lý_thuyết, công_việc_liên_quan, as_is, to_be, yêu_cầu_chức_năng, phi_chức_năng, quy_tắc_nghiệp_vụ, chức_năng_phức_tạp]}
+  - {title: "Chương 2. Mô hình hóa", pages: "6–7", contents: [use_case, đặc_tả_use_case, activity, domain, sequence, class]}
+  - {title: "Chương 3. Thiết kế và giải pháp", pages: "3–4", contents: [kiến_trúc, dự_báo_cảnh_báo, giao_diện, cơ_sở_dữ_liệu, vận_hành_chuyển_giao_tích_hợp]}
+  - {title: "Chương 4. Hiện thực", pages: 1.5, contents: [công_cụ, cài_đặt]}
+  - {title: "Chương 5. Đánh giá", pages: "3–4", contents: [test_case, phi_chức_năng, đánh_giá_mô_hình, nguồn_lực_Gantt]}
+  - {title: "Kết luận và hướng phát triển", pages: 1}
+  - {title: "Tài liệu tham khảo", pages: 0}
+  - {title: "Phụ lục", pages: 0, contents: [A_đặc_tả_UC, B_đặc_tả_class, C_từ_điển_dữ_liệu, D_test_case, E_API]}
