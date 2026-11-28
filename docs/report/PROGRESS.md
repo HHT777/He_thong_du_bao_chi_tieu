@@ -11,7 +11,7 @@ TIẾP THEO: S7
 | S5 | DONE | `03daa27`; draft mở lại được: 65 heading, 26 bảng, 8 hình; `--final` từ chối 8 placeholder còn thiếu. |
 | S6 | DONE | `693f0d8`; PPTX 12 slide, 12/12 speaker notes, mở lại xác minh thành công. |
 | S7 | DONE | `e60f676`; check_numbers: alias 14/14 hợp lệ, 8 placeholder TODO, số trôi ngoài allowlist = 0. |
-| S8 | TODO | |
+| S8 | DONE | `eed055a`; đủ 13/13 mục I-01–I-13 có trạng thái hiện tại và bằng chứng/việc còn lại. |
 | S9 | TODO | |
 | S10 | TODO | |
 | S11 | TODO | |
