@@ -88,6 +88,7 @@ def serve(python: Path) -> int:
         "127.0.0.1",
         "--port",
         os.getenv("BUDGET_PORT", "8000"),
+        "--no-proxy-headers",
         python=python,
     )
 

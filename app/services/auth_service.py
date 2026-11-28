@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import User
 from app.errors import ApiError
-from app.security import hash_password, issue_token, verify_password
+from app.security import LoginRateLimiter, hash_password, issue_token, verify_password
 
 
 def register(session: Session, email: str, password: str, secret: str) -> dict[str, object]:
@@ -32,6 +32,21 @@ def login(session: Session, email: str, password: str, secret: str) -> dict[str,
         "access_token": issue_token(row.id, secret),
         "token_type": "bearer",
     }
+
+
+def login_limited(
+    session: Session,
+    email: str,
+    password: str,
+    secret: str,
+    limiter: LoginRateLimiter,
+    client_ip: str,
+) -> dict[str, object]:
+    """BR19: reserve a login attempt and clear its IP window after success."""
+    limiter.attempt(client_ip)
+    result = login(session, email, password, secret)
+    limiter.success(client_ip)
+    return result
 
 
 def me(session: Session, user_id: int) -> dict[str, object]:

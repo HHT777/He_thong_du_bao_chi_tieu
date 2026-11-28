@@ -46,8 +46,8 @@ def integrity_error_handler(_request: Request, _error: IntegrityError) -> JSONRe
 
 
 def database_error_handler(_request: Request, error: SQLAlchemyError) -> JSONResponse:
-    """Log unexpected database failures while keeping API details private."""
-    logger.error("Lỗi cơ sở dữ liệu", exc_info=(type(error), error, error.__traceback__))
+    """Log only the error class so SQL parameters and submitted values stay private."""
+    logger.error("Lỗi cơ sở dữ liệu: %s", type(error).__name__)
     return JSONResponse(
         status_code=500,
         content={"code": "database_error", "message": "Lỗi cơ sở dữ liệu. Vui lòng thử lại sau."},

@@ -1,6 +1,7 @@
 """Strict API request payloads; VND amounts reject floating-point JSON numbers."""
 
 from datetime import date
+from unicodedata import category
 
 from pydantic import BaseModel, Field, StrictInt, field_validator
 
@@ -17,6 +18,7 @@ class EmailInput(BaseModel):
             normalized.count("@") != 1
             or " " in normalized
             or "." not in normalized.rsplit("@", 1)[1]
+            or any(category(character) in {"Cc", "Cf", "Cs"} for character in normalized)
         ):
             raise ValueError("Địa chỉ email không hợp lệ.")
         return normalized
@@ -31,7 +33,7 @@ class DemoSeedInput(RegisterInput):
 
 
 class LoginInput(EmailInput):
-    password: str
+    password: str = Field(min_length=1, max_length=128)
 
 
 class PeriodInput(BaseModel):

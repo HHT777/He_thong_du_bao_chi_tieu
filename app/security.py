@@ -1,6 +1,13 @@
-"""Argon2id passwords and expiring JWT access tokens."""
+"""Argon2id passwords, expiring tokens, and transport security policy."""
 
+import os
+import time
+from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from threading import Lock
+from typing import Callable
+from urllib.parse import urlsplit
 
 import jwt
 from argon2 import PasswordHasher
@@ -13,6 +20,96 @@ from app.errors import ApiError
 HASHER = PasswordHasher()
 ISSUER = "ngansach"
 MAX_REQUEST_BODY_BYTES = 1_048_576
+DOTENV_PATH = Path(__file__).resolve().parents[1] / ".env"
+SECURITY_HEADERS = (
+    (
+        b"content-security-policy",
+        b"default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; "
+        b"script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+        b"font-src 'self'; form-action 'self'; worker-src 'none'",
+    ),
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"no-referrer"),
+)
+
+
+def jwt_secret_from_dotenv(path: Path | None = None) -> str | None:
+    """Read only JWT_SECRET from a local .env without exposing other values."""
+    source = path or DOTENV_PATH
+    if not source.is_file():
+        return None
+    for line in source.read_text(encoding="utf-8").splitlines():
+        text = line.strip()
+        if not text or text.startswith("#"):
+            continue
+        key, separator, value = text.partition("=")
+        if separator and key.strip() == "JWT_SECRET":
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+                value = value[1:-1]
+            return value or None
+    return None
+
+
+def cors_origins(raw: str | None = None) -> list[str]:
+    """Accept only explicit HTTP(S) origins for CORS."""
+    value = os.getenv("CORS_ALLOWED_ORIGINS", "") if raw is None else raw
+    origins = []
+    for item in value.split(","):
+        origin = item.strip()
+        if not origin:
+            continue
+        parsed = urlsplit(origin)
+        if (
+            "*" in origin
+            or parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or origin != f"{parsed.scheme}://{parsed.netloc}"
+        ):
+            raise ValueError("CORS_ALLOWED_ORIGINS phải gồm các origin HTTP(S) tường minh.")
+        try:
+            _ = parsed.port
+        except ValueError as error:
+            raise ValueError("CORS_ALLOWED_ORIGINS có cổng không hợp lệ.") from error
+        if origin not in origins:
+            origins.append(origin)
+    return origins
+
+
+class LoginRateLimiter:
+    """Reserve failed-login slots per connection IP in one process."""
+
+    def __init__(
+        self,
+        max_attempts: int = 5,
+        window_seconds: int = 60,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.max_attempts = max_attempts
+        self.window_seconds = window_seconds
+        self.clock = clock
+        self._attempts: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = Lock()
+
+    def attempt(self, ip: str) -> None:
+        """BR19: block the sixth unfinished login attempt in one window."""
+        now = self.clock()
+        with self._lock:
+            attempts = self._attempts[ip]
+            while attempts and now - attempts[0] >= self.window_seconds:
+                attempts.popleft()
+            if len(attempts) >= self.max_attempts:
+                raise ApiError(
+                    429, "login_rate_limited", "Đăng nhập quá nhiều lần. Vui lòng thử lại sau."
+                )
+            attempts.append(now)
+
+    def success(self, ip: str) -> None:
+        """BR19: clear reservations after a valid login."""
+        with self._lock:
+            self._attempts.pop(ip, None)
 
 
 class BodySizeLimitMiddleware:

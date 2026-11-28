@@ -22,8 +22,13 @@ def register(payload: RegisterInput, request: Request, session: Session = Depend
 @router.post("/auth/login")
 def login(payload: LoginInput, request: Request, session: Session = Depends(get_session)):
     """BR19: authenticate without disclosing which credential was wrong."""
-    return auth_service.login(
-        session, payload.email, payload.password, request.app.state.jwt_secret
+    return auth_service.login_limited(
+        session,
+        payload.email,
+        payload.password,
+        request.app.state.jwt_secret,
+        request.app.state.login_limiter,
+        request.client.host if request.client else "unknown",
     )
 
 

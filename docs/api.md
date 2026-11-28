@@ -1,6 +1,6 @@
 # API quản lý ngân sách
 
-API dùng tiền **số nguyên đồng (₫)** và ngày ISO `YYYY-MM-DD`. Swagger UI ở `/docs`, OpenAPI JSON ở `/openapi.json`. Route riêng tư cần `Authorization: Bearer <access_token>`; truy cập tài nguyên của người khác trả `404`.
+API dùng tiền **số nguyên đồng (₫)** và ngày ISO `YYYY-MM-DD`. Ở chế độ phát triển, `/docs` là mục lục endpoint tĩnh, `/redoc` chuyển tới đó và `/openapi.json` chứa đặc tả máy đọc được; chế độ production tắt cả ba đường dẫn. Route riêng tư cần `Authorization: Bearer <access_token>`; truy cập tài nguyên của người khác trả `404`.
 
 ## Khởi động trên PowerShell
 
@@ -13,7 +13,7 @@ $env:JWT_SECRET = '<khoa-ngau-nhien-dai-cua-ban>'
 python scripts/tasks.py run
 ```
 
-Nếu không kích hoạt venv, dùng `.\.venv\Scripts\python.exe` thay `python`. `make run` gọi cùng lệnh trên máy có GNU Make. `.env.example` là mẫu tên biến; ứng dụng **không tự nạp** `.env`. `APP_ENV=production` yêu cầu `JWT_SECRET` được đặt trong môi trường, nếu thiếu ứng dụng từ chối khởi động. `BUDGET_DATABASE_URL` mặc định là `sqlite:///budget.db`; cần chạy migration trước khi dùng DB mới. Body HTTP quá 1 MiB trả `413`.
+Nếu không kích hoạt venv, dùng `.\.venv\Scripts\python.exe` thay `python`. `make run` gọi cùng lệnh trên máy có GNU Make. Ứng dụng đọc `JWT_SECRET` từ biến môi trường, hoặc từ `.env` ở gốc repo nếu biến môi trường chưa có; không commit `.env`. Các biến khác như `APP_ENV`, `BUDGET_DATABASE_URL`, `CORS_ALLOWED_ORIGINS` vẫn đặt trong môi trường. `APP_ENV=production` yêu cầu khóa JWT và tắt `/docs`, `/redoc`, `/openapi.json`. CORS mặc định chỉ dùng cùng origin; nếu cần frontend ở origin khác, đặt danh sách HTTP(S) tường minh trong `CORS_ALLOWED_ORIGINS`, phân tách bằng dấu phẩy. `BUDGET_DATABASE_URL` mặc định là `sqlite:///budget.db`; cần chạy migration trước khi dùng DB mới. Body HTTP quá 1 MiB trả `413`; đăng nhập sai liên tiếp có thể trả `429`.
 
 ## Endpoint
 
@@ -120,5 +120,6 @@ Ví dụ trích đoạn response `200`:
 | 409 | `needs_confirmation`, `conflict`, `period_closed`, `limit_required` | Cần xác nhận nghi trùng hoặc trạng thái dữ liệu xung đột |
 | 413 | `body_too_large` | Body vượt 1 MiB |
 | 422 | `invalid_input`, `invalid_mark`, `future_mark` | Dữ liệu hoặc mốc không hợp lệ |
+| 429 | `login_rate_limited` | Đăng nhập sai quá nhiều lần trong một phút; thử lại sau |
 
 Lỗi trả JSON có `code` và `message` tiếng Việt; lỗi nội bộ không trả stack trace. Dữ liệu mô phỏng **chỉ áp dụng cho các kịch bản đã tạo**. API lab chỉ công bố metadata đã chọn; dữ liệu ngân hàng Berka là dòng tiền ra tài khoản, không phải chi tiêu hộ gia đình có phân loại.
