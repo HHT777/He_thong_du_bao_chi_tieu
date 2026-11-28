@@ -1,0 +1,21 @@
+@startuml
+' NGUỒN: docs/rules/UC.md:UC09; docs/report/code_inventory.md:app/services/close_service.py:close_period, app/domain/reconciliation.py:reconcile_period, first_cross_day
+start
+:Đóng kỳ sau ngày cuối;
+:Tính tổng chi thực tế;
+:So tổng chi với hạn mức lúc đóng kỳ (BR18);
+:So tổng chi với hạn mức tại thời điểm cảnh báo (BR18);
+:So từng dự báo với tổng thực tế, tính sai số;
+:Đối chiếu cảnh báo và quyết định;
+if (Có cảnh báo đúng lúc?) then (có)
+:Ghi nhận đúng sớm và số ngày báo trước;
+else (không)
+if (Có cảnh báo sai?) then (có)
+:Phân loại báo sai;
+else (không)
+:Phân loại bỏ sót nếu thực tế vượt;
+endif
+endif
+:Lưu kết quả đối chiếu;
+stop
+@enduml
