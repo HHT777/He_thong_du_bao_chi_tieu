@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "Pass": 18,
+    "Fail": 0,
+    "Chưa tự động hóa": 0,
+    "Chưa chạy": 7
+  },
+  "e2e_ran": false,
+  "source_xml": [
+    "docs\\generated\\pytest_quick.xml"
+  ]
+}
