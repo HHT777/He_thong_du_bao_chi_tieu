@@ -1,0 +1,15 @@
+﻿rq1.s0.lr.wape10: reproduction.wape.lr.0
+rq1.s0.lr.wape20: reproduction.wape.lr.2
+rq1.s0.rf.wape20: reproduction.wape.rf.2
+rq1.s0.xgb.wape20: reproduction.wape.xgb.2
+rq2.s0.lr.cost3: reproduction.alerts.3.lr.cost
+rq2.s0.rf.cost3: reproduction.alerts.3.rf.cost
+rq2.s0.xgb.cost3: reproduction.alerts.3.xgb.cost
+rq2.s0.never.cost3: reproduction.alerts.3.never.cost
+rq2.s0.always.cost3: reproduction.alerts.3.always.cost
+berka.floor: external_berka.config.training_floor
+berka.t2.lr.wape20_ratio: external_berka.margins.0.05.transfer_by_model.lr.wape20_ratio_vs_t1_lr
+berka.t2.lr.cost3_difference: external_berka.margins.0.05.transfer_by_model.lr.cost3_difference_vs_t1_lr
+e3.lr.brier.day10: e3_probabilistic.metrics_by_mark.10.logistic.brier
+e3.lr.ece10.day10: e3_probabilistic.metrics_by_mark.10.logistic.ece10
+

@@ -1,0 +1,57 @@
+references:
+  - id: ref01
+    citation: "Fowler, M. (2003). UML Distilled (3rd ed.). Addison-Wesley."
+    verified: false
+    note: "Chưa kiểm tra lại thông tin ấn bản/trang từ nguồn thư viện."
+  - id: ref02
+    citation: "Larman, C. (2004). Applying UML and Patterns (3rd ed.). Prentice Hall."
+    verified: false
+    note: "Chưa kiểm tra lại thông tin ấn bản/trang từ nguồn thư viện."
+  - id: ref03
+    citation: "Cockburn, A. (2001). Writing Effective Use Cases. Addison-Wesley."
+    verified: false
+    note: "Chưa kiểm tra lại thông tin ấn bản/trang từ nguồn thư viện."
+  - id: ref04
+    citation: "Object Management Group. (2017). Unified Modeling Language, Version 2.5.1."
+    verified: false
+    note: "Chưa kiểm tra trang/URL bản chuẩn trong lần chạy này."
+  - id: ref05
+    citation: "Object Management Group. (2011). Business Process Model and Notation, Version 2.0."
+    verified: false
+    note: "Chưa kiểm tra trang/URL bản chuẩn trong lần chạy này."
+  - id: ref06
+    citation: "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting."
+    verified: false
+    note: "Chưa xác minh số trang/DOI."
+  - id: ref07
+    citation: "Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. Monthly Weather Review."
+    verified: false
+    note: "Chưa xác minh số trang/DOI."
+  - id: ref08
+    citation: "Breiman, L. (2001). Random Forests. Machine Learning."
+    verified: false
+    note: "Chưa xác minh số trang/DOI."
+  - id: ref09
+    citation: "Chen, T., & Guestrin, C. (2016). XGBoost: A Scalable Tree Boosting System. KDD."
+    verified: false
+    note: "Chưa xác minh số trang/DOI."
+  - id: ref10
+    citation: "Guo, C. et al. (2017). On Calibration of Modern Neural Networks. ICML."
+    verified: false
+    note: "Chưa xác minh số trang/DOI."
+  - id: ref11
+    citation: "Vovk, V., Gammerman, A., & Shafer, G. (2005). Algorithmic Learning in a Random World. Springer."
+    verified: false
+    note: "Chưa kiểm tra chi tiết ấn bản/trang."
+  - id: ref12
+    citation: "Angelopoulos, A. N., & Bates, S. (2021). A Gentle Introduction to Conformal Prediction. arXiv:2107.07511."
+    verified: false
+    note: "Chưa xác minh phiên bản/bản ghi arXiv trong lần chạy này."
+  - id: ref13
+    citation: "Berka, P., & Šochorová, H. (1999). PKDD Discovery Challenge dataset documentation."
+    verified: false
+    note: "Cần đối chiếu chính xác tên tài liệu và điều khoản nguồn dữ liệu."
+  - id: ref14
+    citation: "FastAPI, SQLAlchemy, SQLite, Alembic — tài liệu chính thức; phiên bản phần mềm ghi trong pyproject.toml."
+    verified: false
+    note: "Cần điền đường dẫn và ngày truy cập sau khi xác minh."
