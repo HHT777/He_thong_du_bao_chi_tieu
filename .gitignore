@@ -22,3 +22,7 @@ artifacts/models/*
 artifacts/figures/*
 !artifacts/figures/.gitkeep
 
+
+tools/
+
+codex_pack/
