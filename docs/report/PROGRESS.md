@@ -1,6 +1,6 @@
 # Tiến độ P7
 
-TIẾP THEO: S5
+TIẾP THEO: S6
 
 | Bước | Trạng thái | Commit và kết quả kiểm tra |
 |---|---|---|
@@ -8,7 +8,7 @@ TIẾP THEO: S5
 | S2 | DONE | `4f92a93`; 11 nguồn sơ đồ lượt 2 render được, tổng 20 sơ đồ + ERD đạt --check; trace 216 phần tử, 2 test đạt. |
 | S3 | DONE | `9c76f2b`; xác nhận 10 UC, 10 bảng theo mẫu, 10 test_ref. |
 | S4 | DONE | `bd1b128`; alias 14/14 tồn tại, 9 section + references YAML kiểm tra; weekly plan sinh từ 110 commit trong 2 tuần ISO. |
-| S5 | TODO | |
+| S5 | DONE | `03daa27`; draft mở lại được: 65 heading, 26 bảng, 8 hình; `--final` từ chối 8 placeholder còn thiếu. |
 | S6 | TODO | |
 | S7 | TODO | |
 | S8 | TODO | |
