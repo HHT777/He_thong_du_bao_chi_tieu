@@ -1,0 +1,269 @@
+user:
+  id:
+    description: ??nh danh n?i b? ng??i d?ng.
+    source: app/db/models.py:User
+  email:
+    description: ??a ch? email d?ng ?? ??ng nh?p; ph?i duy nh?t.
+    source: app/services/auth_service.py:register
+  password_hash:
+    description: B?n b?m m?t kh?u, kh?ng l?u m?t kh?u th?.
+    source: app/services/auth_service.py:register
+  created_at:
+    description: Th?i ?i?m t?o ng??i d?ng theo UTC.
+    source: app/db/models.py:utc_now
+budget_period:
+  id:
+    description: ??nh danh k? ng?n s?ch.
+    source: app/db/models.py:BudgetPeriod
+  user_id:
+    description: Ng??i s? h?u k? ng?n s?ch.
+    source: app/services/period_service.py
+  year:
+    description: N?m l?ch c?a k? ng?n s?ch.
+    source: app/domain/rules.py:month_bounds
+  month:
+    description: Th?ng l?ch c?a k? ng?n s?ch, t? 1 ??n 12.
+    source: app/domain/rules.py:month_bounds
+  status:
+    description: Tr?ng th?i k?; m? t?o k? ? tr?ng th?i open v? ??ng k? th?nh closed.
+    source: app/services/period_service.py; app/services/close_service.py
+  simulated_today:
+    description: Ng?y hi?n t?i m? ph?ng c?a k? n?u ???c thi?t l?p.
+    source: app/db/models.py:BudgetPeriod
+  created_at:
+    description: Th?i ?i?m t?o k? theo UTC.
+    source: app/db/models.py:utc_now
+category:
+  id:
+    description: ??nh danh nh?m chi.
+    source: app/db/models.py:Category
+  user_id:
+    description: Ng??i s? h?u nh?m chi.
+    source: app/services/category_service.py:create_category
+  name:
+    description: T?n nh?m chi do ng??i d?ng cung c?p.
+    source: app/services/category_service.py:create_category
+  archived:
+    description: ??nh d?u nh?m chi ?? l?u tr?.
+    source: app/services/category_service.py:archive_category
+budget_limit:
+  id:
+    description: ??nh danh phi?n b?n h?n m?c.
+    source: app/db/models.py:BudgetLimit
+  period_id:
+    description: K? ?p d?ng h?n m?c.
+    source: app/domain/rules.py:LimitVersion
+  category_id:
+    description: Nh?m chi ?p d?ng; NULL bi?u th? h?n m?c t?ng.
+    source: app/db/models.py:BudgetLimit
+  scope_key:
+    description: Kh?a ph?m vi h?n m?c; 0 l? t?ng, gi? tr? d??ng kh?p category_id.
+    source: app/db/models.py:ck_limit_scope_category
+  version:
+    description: S? phi?n b?n h?n m?c trong c?ng ph?m vi k?.
+    source: app/domain/rules.py:next_limit_version
+  amount_vnd:
+    description: Gi? tr? h?n m?c d??ng, t?nh b?ng ??ng VND.
+    source: app/domain/rules.py:LimitVersion
+  effective_at:
+    description: Th?i ?i?m phi?n b?n h?n m?c b?t ??u c? hi?u l?c.
+    source: app/domain/rules.py:LimitVersion
+  note:
+    description: Ghi ch? t?y ch?n c?a phi?n b?n h?n m?c.
+    source: app/db/models.py:BudgetLimit
+transaction:
+  id:
+    description: ??nh danh giao d?ch g?c.
+    source: app/db/models.py:TransactionRecord
+  period_id:
+    description: K? ng?n s?ch ghi nh?n giao d?ch.
+    source: app/services/tx_service.py:create_transaction
+  category_id:
+    description: Nh?m chi c?a giao d?ch n?u c?.
+    source: app/services/tx_service.py:create_transaction
+  txn_date:
+    description: Ng?y ph?t sinh giao d?ch.
+    source: app/domain/rules.py:LedgerVersion
+  entered_at:
+    description: Th?i ?i?m giao d?ch ???c nh?p; d?ng gi?i h?n d? li?u theo ng?y d?
+      b?o.
+    source: app/domain/rules.py:as_of_entries
+  amount_vnd:
+    description: S? ti?n giao d?ch d??ng, t?nh b?ng VND.
+    source: app/domain/rules.py:positive_vnd
+  kind:
+    description: 'Lo?i giao d?ch ???c ph?p: expense ho?c income.'
+    source: app/domain/rules.py:validate_transaction
+  method:
+    description: Ph??ng th?c giao d?ch do ng??i d?ng ghi nh?n.
+    source: app/services/tx_service.py:create_transaction
+  review_status:
+    description: Tr?ng th?i r? so?t; m? s? d?ng none, pending, reviewed.
+    source: app/services/tx_service.py:create_transaction; mark_reviewed
+transaction_revision:
+  id:
+    description: ??nh danh b?n ghi s?a ??i giao d?ch.
+    source: app/db/models.py:TransactionRevision
+  transaction_id:
+    description: Giao d?ch g?c ???c s?a ??i.
+    source: app/domain/rules.py:next_transaction_revision
+  version:
+    description: S? phi?n b?n s?a ??i, b?t ??u sau phi?n b?n g?c.
+    source: app/domain/rules.py:next_transaction_revision
+  txn_date:
+    description: Ng?y ph?t sinh ???c l?u trong b?n s?a ??i.
+    source: app/domain/rules.py:LedgerVersion
+  entered_at:
+    description: Th?i ?i?m b?n s?a ??i ???c nh?p.
+    source: app/domain/rules.py:LedgerVersion
+  amount_vnd:
+    description: S? ti?n d??ng c?a phi?n b?n giao d?ch, t?nh b?ng VND.
+    source: app/domain/rules.py:positive_vnd
+  kind:
+    description: 'Lo?i giao d?ch ???c ph?p: expense ho?c income.'
+    source: app/domain/rules.py:validate_transaction
+  category_id:
+    description: Nh?m chi c?a phi?n b?n giao d?ch n?u c?.
+    source: app/db/models.py:TransactionRevision
+  is_deleted:
+    description: ??nh d?u s? ki?n x?a m?m giao d?ch.
+    source: app/services/tx_service.py:revise_transaction
+  reason:
+    description: L? do ng??i d?ng cung c?p khi s?a/x?a giao d?ch.
+    source: app/domain/rules.py:validate_revision
+forecast:
+  id:
+    description: ??nh danh k?t qu? d? b?o.
+    source: app/db/models.py:Forecast
+  period_id:
+    description: K? ???c d? b?o.
+    source: app/services/forecast_service.py
+  budget_limit_id:
+    description: Phi?n b?n h?n m?c g?n v?i k?t qu? d? b?o.
+    source: app/db/models.py:Forecast
+  mark_day:
+    description: Ng?y m?c c?a d? b?o trong k?.
+    source: app/config.py
+  data_as_of:
+    description: Ng?y gi?i h?n d? li?u ???c d?ng ?? d? b?o.
+    source: app/domain/forecasting.py:forecast_at
+  point_vnd:
+    description: D? b?o ?i?m t?ng chi cu?i k?, t?nh b?ng VND.
+    source: app/domain/forecasting.py:ForecastResult
+  lo80_vnd:
+    description: C?n d??i kho?ng d? b?o danh ngh?a 80%, VND.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  hi80_vnd:
+    description: C?n tr?n kho?ng d? b?o danh ngh?a 80%, VND.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  lo90_vnd:
+    description: C?n d??i kho?ng d? b?o danh ngh?a 90%, VND khi c?.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  hi90_vnd:
+    description: C?n tr?n kho?ng d? b?o danh ngh?a 90%, VND khi c?.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  p_exceed:
+    description: X?c su?t d? b?o v??t h?n m?c n?u m? h?nh cung c?p.
+    source: app/services/forecast_service.py
+  method:
+    description: T?n ph??ng ph?p t?o d? b?o.
+    source: app/services/forecast_service.py
+  confidence:
+    description: Nh?n m?c tin c?y do ph??ng ph?p l?u l?i.
+    source: app/db/models.py:Forecast
+  details:
+    description: D? li?u gi?i th?ch/chi ti?t d? b?o d?ng JSON.
+    source: app/services/forecast_service.py
+  created_at:
+    description: Th?i ?i?m t?o d? b?o theo UTC.
+    source: app/db/models.py:utc_now
+alert:
+  id:
+    description: ??nh danh c?nh b?o.
+    source: app/db/models.py:Alert
+  period_id:
+    description: K? ng?n s?ch c?a c?nh b?o.
+    source: app/services/alert_service.py:maybe_issue_alert
+  forecast_id:
+    description: D? b?o l?m c?n c? c?nh b?o.
+    source: app/services/alert_service.py:maybe_issue_alert
+  budget_limit_id:
+    description: Phi?n b?n h?n m?c ???c c?nh b?o tham chi?u.
+    source: app/services/alert_service.py:maybe_issue_alert
+  status:
+    description: Tr?ng th?i c?nh b?o; open, deferred ho?c resolved.
+    source: app/services/alert_service.py
+  issued_on:
+    description: Ng?y ph?t h?nh c?nh b?o.
+    source: app/services/alert_service.py:maybe_issue_alert
+  forecast_vnd:
+    description: D? b?o ?i?m ???c ??ng b?ng trong c?nh b?o, VND.
+    source: app/services/alert_service.py:maybe_issue_alert
+  limit_vnd:
+    description: H?n m?c ???c ??ng b?ng trong c?nh b?o, VND.
+    source: app/services/alert_service.py:maybe_issue_alert
+  p_exceed:
+    description: X?c su?t v??t ???c l?u c?ng c?nh b?o n?u c?.
+    source: app/services/alert_service.py:maybe_issue_alert
+  details:
+    description: Gi?i th?ch v? d? li?u chi ti?t c?a c?nh b?o d?ng JSON.
+    source: app/services/alert_service.py:alert_content
+decision:
+  id:
+    description: ??nh danh quy?t ??nh c?a ng??i d?ng.
+    source: app/db/models.py:Decision
+  alert_id:
+    description: C?nh b?o ???c ng??i d?ng x? l?.
+    source: app/services/alert_service.py:decide_alert
+  choice:
+    description: 'L?a ch?n ???c ph?p: confirm, reject ho?c defer.'
+    source: app/domain/alerts.py:validate_decision
+  action:
+    description: 'H?nh ??ng ???c ph?p: postpone_spending, adjust_limit ho?c keep.'
+    source: app/domain/alerts.py:validate_decision
+  reason:
+    description: L? do quy?t ??nh; b?t bu?c khi reject.
+    source: app/domain/alerts.py:validate_decision
+  new_limit_id:
+    description: Phi?n b?n h?n m?c m?i n?u quy?t ??nh ?i?u ch?nh h?n m?c.
+    source: app/services/alert_service.py:decide_alert
+  created_at:
+    description: Th?i ?i?m ghi quy?t ??nh theo UTC.
+    source: app/db/models.py:utc_now
+period_reconciliation:
+  id:
+    description: ??nh danh k?t qu? ??i chi?u k?.
+    source: app/db/models.py:PeriodReconciliation
+  period_id:
+    description: K? ?? ??ng ???c ??i chi?u.
+    source: app/services/close_service.py:close_period
+  total_vnd:
+    description: T?ng giao d?ch th?c t? c?a k?, t?nh b?ng VND.
+    source: app/services/close_service.py:close_period
+  limit_close_vnd:
+    description: H?n m?c t?i th?i ?i?m ??ng k?, VND.
+    source: app/services/close_service.py:close_period
+  limit_alert_vnd:
+    description: H?n m?c t?i th?i ?i?m c?nh b?o n?u c?, VND.
+    source: app/services/close_service.py:close_period
+  exceed_close:
+    description: K?t qu? v??t theo h?n m?c l?c ??ng k?.
+    source: app/domain/reconciliation.py:reconcile_period
+  exceed_alert:
+    description: K?t qu? v??t theo h?n m?c l?c c?nh b?o n?u x?c ??nh ???c.
+    source: app/domain/reconciliation.py:reconcile_period
+  first_cross_day:
+    description: Ng?y ??u ti?n t?ng l?y k? v??t ng??ng theo ??i chi?u.
+    source: app/domain/reconciliation.py:first_cross_day
+  missed:
+    description: ??nh d?u tr??ng h?p b? s?t c?nh b?o theo quy t?c ??i chi?u.
+    source: app/domain/reconciliation.py:reconcile_period
+  lead_days:
+    description: S? ng?y b?o tr??c theo k?t qu? ??i chi?u.
+    source: app/domain/reconciliation.py:reconcile_period
+  details:
+    description: Chi ti?t ??i chi?u d?ng JSON.
+    source: app/services/close_service.py:close_period
+  created_at:
+    description: Th?i ?i?m t?o ??i chi?u theo UTC.
+    source: app/db/models.py:utc_now

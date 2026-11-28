@@ -110,18 +110,18 @@ entity "decision" as decision {
 }
 budget_period }o--|| user
 category }o--|| user
-budget_limit }o--|| budget_period
 budget_limit }o--|| category
+budget_limit }o--|| budget_period
 period_reconciliation }o--|| budget_period
-transaction }o--|| budget_period
 transaction }o--|| category
-forecast }o--|| budget_period
+transaction }o--|| budget_period
 forecast }o--|| budget_limit
-transaction_revision }o--|| transaction
+forecast }o--|| budget_period
 transaction_revision }o--|| category
-alert }o--|| budget_period
-alert }o--|| budget_limit
+transaction_revision }o--|| transaction
 alert }o--|| forecast
+alert }o--|| budget_limit
+alert }o--|| budget_period
 decision }o--|| alert
 decision }o--|| budget_limit
 @enduml

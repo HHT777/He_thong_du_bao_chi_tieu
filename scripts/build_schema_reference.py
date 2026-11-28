@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from sqlalchemy import create_engine, inspect, text
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -85,6 +86,15 @@ def render_dictionary() -> tuple[str, str, int]:
     puml = ["@startuml", "!pragma layout smetana", "hide circle", "skinparam linetype ortho"]
     missing = 0
     tables = {table.name: table for table in Base.metadata.sorted_tables}
+    descriptions = yaml.safe_load(
+        (ROOT / "docs" / "report" / "column_descriptions.yaml").read_text(encoding="utf-8")
+    )
+    expected_descriptions = {
+        table_name: {column.name for column in table.columns}
+        for table_name, table in tables.items()
+    }
+    assert set(descriptions) == set(expected_descriptions)
+    assert {table: set(columns) for table, columns in descriptions.items()} == expected_descriptions
     for table_name, table in tables.items():
         mapped = next(
             cls for cls in Base.registry._class_registry.values()
@@ -114,12 +124,13 @@ def render_dictionary() -> tuple[str, str, int]:
             default = column.default.arg if column.default is not None else (
                 column.server_default.arg if column.server_default is not None else "—"
             )
-            description = class_doc if column.name == "id" and class_doc else "chưa có diễn giải"
-            if description == "chưa có diễn giải":
+            entry = descriptions[table_name][column.name]
+            description = entry["description"]
+            if description == "cần xác nhận":
                 missing += 1
             lines.append(
                 f"| `{column.name}` | `{column.type}` | {', '.join(constraints) or '—'} "
-                f"| `{default}` | {'Có' if column.nullable else 'Không'} | {description} |"
+                f"| `{default}` | {'Có' if column.nullable else 'Không'} | {description} <br>Nguồn: `{entry['source']}` |"
             )
             puml.append(f"  {'*' if column.primary_key else ''}{column.name} : {column.type}")
         lines.append("")
