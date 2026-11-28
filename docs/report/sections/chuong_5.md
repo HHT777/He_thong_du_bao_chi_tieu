@@ -17,3 +17,29 @@ Kịch bản mô phỏng không đại diện mọi hành vi. Dữ liệu Berka 
 ## 5.4 Nguồn lực và kế hoạch
 
 Kế hoạch theo tuần được sinh từ Git log; thông tin thành viên, mức độ hoàn thành cá nhân và nhận xét GVHD để placeholder tới khi nhóm cung cấp dữ liệu đã xác nhận.
+
+## 5.5 Thiết kế và phạm vi kiểm thử
+
+Test nhanh kiểm tra quy tắc domain, lược đồ, API, xác thực, cô lập người dùng, frontend helper và truy vết. Test e2e phụ thuộc Chromium; nếu thăm dò thật không mở được trình duyệt, kết quả được ghi “chưa chạy” cùng lý do. Test chưa chạy không được tính Pass. Danh mục UC và test_ref ở phụ lục được đối chiếu với node id pytest/e2e.
+
+Kiểm thử cơ sở dữ liệu xác nhận trigger chặn UPDATE/DELETE ở ba nhóm bảng chỉ-thêm-dòng qua SQL trực tiếp, đồng thời đảm bảo INSERT hợp lệ. Test migration tạo DB SQLite tạm, nâng cấp, xem `sqlite_master` và schema, rồi kiểm tra downgrade/upgrade. Test nghiệp vụ dùng ngày giao dịch và ngày nhập để chứng minh không rò rỉ tương lai. Test API bao phủ quyền sở hữu, lỗi xác thực, idempotency và lịch sử revision/decision.
+
+Kiểm thử giao diện đánh giá bàn phím, thông báo lỗi, trạng thái demo, màn hình chính và responsive. Đây là kiểm tra chức năng trong trình duyệt cục bộ; chưa tương đương đánh giá khả năng tiếp cận có người dùng, ma trận thiết bị hay đo mạng thật. Hiệu năng dùng TestClient và được mô tả là thời gian trong tiến trình, không gọi là benchmark production.
+
+## 5.6 Kết quả nghiên cứu và cách diễn giải
+
+Trong E1, A1 không cải thiện LR so với A0 qua seed; XGB A2 có WAPE trung bình thấp hơn nhưng kiểm định dấu qua seed không ủng hộ kết luận vững. Vì vậy không diễn giải một seed hoặc một CI có điều kiện như bằng chứng phổ quát. A2 vẫn dùng trung bình chi gần đây làm mẫu số, nên không loại bỏ hoàn toàn thông tin hạn mức.
+
+E4 hoàn tất lưới theo cấu hình và cho thấy hành vi phụ thuộc kịch bản: S1 có bằng chứng cây cải thiện WAPE; các kịch bản còn lại không cho ưu thế ổn định chung. Quyết định chọn mô hình dựa trên chi phí cảnh báo tại mức k đã định trước trên toàn lưới và ưu tiên mô hình đơn giản trong biên sai số chuẩn; chính sách theta được giữ vì xác suất không thỏa đầy đủ điều kiện CI đã khóa. Số lần thắng trên ô lưới là mô tả, không thay CI hộ hoặc kiểm định seed.
+
+Ở E3, độ phủ nhìn chung gần mức danh nghĩa nhưng có thiếu phủ ở nhóm dự báo cao tại mốc cuối. Phân tích thập phân vị gợi ý sai số dị phương cùng bất định do cỡ nhóm; đây là chẩn đoán, không chứng minh một nguyên nhân duy nhất. Biến thể conformal chuẩn hóa vượt tiêu chí E6 đã định trước và được ghi trong cấu hình active, nhưng không bảo đảm độ phủ hình thức sau fit thang sai số/hiệu chuẩn và refit. E7 tiếp tục đo ngoài S0, không thay mô hình hay chính sách.
+
+Trên Berka, đánh giá theo năm lịch là phép chuyển giao sang dòng tiền ra tài khoản ngân hàng, không phải kiểm định chi tiêu hộ. Kết quả cây tốt hơn LR trên một số phép đo là giới hạn đã biết và không làm thay đổi model active. Tiêu chí T2 so với T1 LR cần được đọc cùng chất lượng baseline T1; một so sánh tương đối với baseline yếu có thể lỏng. Số liệu theo margin, CI tài khoản và mô tả phân phối nằm ở `docs/generated/external_validation.md` cùng JSON nguồn.
+
+## 5.7 Giá trị sử dụng, rủi ro và hiệu lực
+
+Giá trị hiện có là nguyên mẫu có khả năng lưu lịch sử, đưa dự báo theo mốc vào luồng theo dõi và cho phép truy vết. Chưa có nghiên cứu người dùng chứng minh người dùng hiểu cảnh báo, phản hồi nhanh hơn hay giảm chi vượt. Chưa có thử nghiệm thực địa, đánh giá kinh tế, phân tích sai lệch nhân khẩu hoặc cam kết dịch vụ. Những tuyên bố này cần thiết kế đánh giá riêng.
+
+Mối đe dọa đến tính hợp lệ gồm quy tắc bộ sinh mô phỏng, số seed hữu hạn, phiên bản thư viện, lựa chọn kịch bản, dịch chuyển giữa năm Berka, giao dịch thưa, quyết định về sàn và đặc trưng. Tái lập mã không loại bỏ giới hạn tính đại diện. Lưới seed giảm lệ thuộc một lần chạy nhưng không biến các kịch bản thành mẫu ngẫu nhiên của toàn bộ đời sống.
+
+Về vận hành, các giới hạn chưa xác nhận gồm Docker daemon, pip-audit, job CI ngoài runner và nhiều worker. Bộ đếm đăng nhập theo tiến trình chưa dùng kho chia sẻ. Tài liệu tham khảo còn cờ chưa xác minh và metadata nhóm còn TODO. Đây là việc tồn đọng minh bạch, không được che bằng kết quả mô hình.

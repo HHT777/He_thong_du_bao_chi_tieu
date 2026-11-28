@@ -19,3 +19,17 @@ Sản phẩm là ứng dụng web FastAPI, SQLite và JavaScript thuần; nghiê
 ## Bố cục
 
 Chương 1 nêu bài toán và yêu cầu; Chương 2 mô hình hóa; Chương 3 trình bày giải pháp và vận hành; Chương 4 mô tả hiện thực; Chương 5 đánh giá và giới hạn. Phụ lục chứa đặc tả chi tiết, từ điển dữ liệu, test case và API; theo xác nhận của giảng viên, phụ lục không tính vào giới hạn 15–25 trang nội dung chính.
+
+## Phương pháp thực hiện
+
+Đồ án kết hợp phân tích nghiệp vụ, thiết kế phần mềm và thực nghiệm dự báo. Phần nghiệp vụ bắt đầu từ bộ quy tắc BR và use case, sau đó lần theo chúng tới router, service, domain, lược đồ dữ liệu và kiểm thử. Phần này trả lời câu hỏi hệ thống cần bảo vệ dữ liệu và ghi nhận quyết định như thế nào; không dùng kết quả mô hình để suy ngược yêu cầu.
+
+Phần nghiên cứu dùng bộ sinh có seed và cấu hình tường minh. Dữ liệu được chia theo thời gian thành train, validation và test; validation dành cho hiệu chuẩn/chọn ngưỡng, còn test chỉ dùng để chấm phương án đã khóa. Các kịch bản mô phỏng chạy theo lưới đã định, có checkpoint để tiếp tục. So sánh cặp giữ cùng seed, hộ, mốc và tập test để tránh nhầm khác biệt tập dữ liệu với khác biệt thuật toán. Kết quả báo riêng trung bình, độ phân tán, CI bootstrap theo hộ và, khi có, phân tích bootstrap theo seed.
+
+Berka được xử lý như phép kiểm tra ngoại suy có giới hạn. Chia tập theo năm lịch và đặt sàn chi từ giai đoạn huấn luyện trước khi xem kết quả. Kết quả chỉ mô tả những tài khoản, năm và phép đo đã chạy; không dùng nó để khẳng định hiệu quả cho hộ gia đình hay thay quyết định mô hình đã khóa. Các quyết định trước khi xem kết quả được lưu trong `docs/decisions/`; sai khác lịch sử giữ ở `docs/audit/INCONSISTENCIES.md`.
+
+## Phạm vi và sản phẩm bàn giao
+
+Phạm vi phần mềm gồm tài khoản, kỳ ngân sách, hạn mức có phiên bản, giao dịch, dự báo theo mốc, cảnh báo, quyết định, đóng kỳ, đối chiếu và truy vết. Phạm vi nghiên cứu gồm dự báo tổng chi cuối tháng và đánh giá cảnh báo trong mô phỏng cùng phép thử Berka. Nhập CSV hoặc kết nối trực tiếp ngân hàng/ví chưa hiện thực; không đưa các chức năng đó vào tuyên bố bàn giao.
+
+Sản phẩm bàn giao là mã nguồn, migration, test, JSON kết quả, sơ đồ có truy vết, bản Word nháp và slide. Bản Word còn placeholder cá nhân và tham khảo chưa xác minh nên chưa phải bản nộp cuối. Tệp được sinh không thay thế bước rà soát của nhóm: cần xác nhận dữ liệu hành chính, nguồn trích dẫn, mục lục và sự phù hợp với yêu cầu lớp học.
