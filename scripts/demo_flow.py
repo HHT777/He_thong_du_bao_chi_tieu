@@ -113,9 +113,13 @@ def run_flow(client: httpx.Client, database: Path) -> None:
         raise RuntimeError(f"frontend module: HTTP {module.status_code}")
     print("OK frontend: HTML và ES module qua Uvicorn", flush=True)
     docs = client.get("/docs")
-    if docs.status_code != 200 or "swagger-ui" not in docs.text.lower():
-        raise RuntimeError(f"docs: HTTP {docs.status_code}")
-    print("OK docs: HTTP 200, Swagger UI", flush=True)
+    if (
+        docs.status_code != 200
+        or "Tài liệu API" not in docs.text
+        or "/openapi.json" not in docs.text
+    ):
+        raise RuntimeError(f"docs: HTTP {docs.status_code} hoặc thiếu chỉ mục API")
+    print("OK docs: HTTP 200, chỉ mục API", flush=True)
     email = f"demo-flow-{secrets.token_hex(6)}@example.test"
     password = secrets.token_urlsafe(24)
     seeded = checked(
