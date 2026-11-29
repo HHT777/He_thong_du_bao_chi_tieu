@@ -1,0 +1,17 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+top to bottom direction
+title Mô hình ORM — kỳ và giao dịch
+' NGUỒN: docs/report/code_inventory.md; app/db/models.py
+package "app/db/models.py — ORM" {
+class User
+class BudgetPeriod
+class Category
+class BudgetLimit
+class TransactionRecord
+class TransactionRevision
+}
+@enduml

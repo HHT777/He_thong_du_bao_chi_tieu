@@ -1,0 +1,29 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+title TO-BE — ghi nhận, dự báo và xử lý nguy cơ
+|Chủ ngân sách|
+start
+:Nhập giao dịch và ngày giao dịch;
+|Hệ thống|
+:Kiểm tra hợp lệ, quyền sở hữu, nghi trùng;
+if (Nghi trùng?) then (Có)
+  |Chủ ngân sách|
+  :Xác nhận hoặc hủy ghi;
+  |Hệ thống|
+endif
+:Lưu giao dịch và thời điểm nhập;
+:Tổng hợp chi đã biết;
+:Tại mốc, chỉ lấy dữ liệu đã có đến mốc;
+:Dự báo tổng chi cuối kỳ;
+if (Dự báo đạt ngưỡng cảnh báo?) then (Có)
+  :Phát cảnh báo có giải thích;
+  |Chủ ngân sách|
+  :Xác nhận, hoãn hoặc bác bỏ có lý do;
+  |Hệ thống|
+  :Lưu quyết định và phiên bản liên quan;
+endif
+:Đóng kỳ, đối chiếu và truy vết;
+stop
+@enduml

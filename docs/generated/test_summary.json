@@ -1,16 +1,17 @@
 {
   "counts": {
-    "Pass": 18,
+    "Pass": 25,
     "Fail": 0,
     "Chưa tự động hóa": 0,
-    "Chưa chạy": 7
+    "Chưa chạy": 0
   },
-  "e2e_ran": false,
+  "e2e_ran": true,
   "e2e_probe": {
-    "ready": false,
-    "reason": "playwright._impl._errors.Error: Cannot launch Node.js executable at D:\\Nam4\\HK1\\Quan_Tri_Tac_Nghiep_TMDT\\Bao\\New\\.venv\\Lib\\site-packages\\playwright\\driver\\node.exe: [WinError 5] Access is denied"
+    "ready": true,
+    "reason": "Chromium headless probe passed"
   },
   "source_xml": [
-    "docs\\generated\\pytest_quick.xml"
+    "docs\\generated\\pytest_quick.xml",
+    "docs\\generated\\pytest_e2e.xml"
   ]
 }

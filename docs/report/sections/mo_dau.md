@@ -2,34 +2,29 @@
 
 ## Bối cảnh và lý do chọn đề tài
 
-Quản lý ngân sách cá nhân thường cần kết hợp xác định hạn mức, ghi nhận giao dịch, theo dõi khoản đã chi và quyết định khi có nguy cơ vượt mức. Khi dữ liệu phân tán giữa ghi chép thủ công và ứng dụng, việc nhận ra xu hướng chi vượt có thể phụ thuộc vào tần suất người dùng tự kiểm tra. Mô tả quy trình hiện tại trong tài liệu gốc được ghi là giả thuyết, chưa được khảo sát thực địa.
+Theo dõi ngân sách cần liên kết hạn mức, giao dịch, thời điểm ghi nhận và quyết định xử lý khi chi tiêu có nguy cơ vượt mức. Nếu tổng hợp chỉ thực hiện ở cuối kỳ, người dùng có thể thiếu thông tin để xem xét sớm. Đây là động cơ thiết kế của đề tài, không phải kết luận từ khảo sát người dùng: quy trình AS-IS trong tài liệu hiện có vẫn là giả định chưa được xác nhận bằng phỏng vấn hay dữ liệu thực địa.
 
-Đề tài được chọn để vận dụng phân tích quy trình và xây dựng một nguyên mẫu hệ thống thông tin hỗ trợ vận hành, đồng thời đánh giá dự báo tổng chi trên dữ liệu mô phỏng. Kết quả mô phỏng **chỉ áp dụng cho các kịch bản đã tạo**.
+Đồ án xây dựng nguyên mẫu quản lý ngân sách có dự báo và cảnh báo sớm, đồng thời đánh giá phương pháp dự báo theo giao thức có seed và cấu hình tường minh. Kết quả mô phỏng **chỉ áp dụng cho các kịch bản đã tạo**. Phần Berka là dòng tiền ra tài khoản ngân hàng, không phải dữ liệu chi tiêu hộ gia đình có phân loại.
 
-## Mục tiêu theo chuẩn đầu ra
+## Mục tiêu và liên hệ chuẩn đầu ra
 
-- **LO1:** mô tả quy trình vận hành, chuyển giao và tích hợp hệ thống thông tin.
-- **LO2:** vận dụng dashboard, dữ liệu và dự báo để hỗ trợ quyết định.
-- **LO3:** đề xuất cách phát triển và quản lý vận hành; lợi ích chuyển đổi số mới là kỳ vọng cần đo, chưa được đo trong nghiên cứu này.
+| Mục tiêu | Kết quả hướng tới | Chuẩn đầu ra | Minh chứng |
+|---|---|---|---|
+| Mô hình hóa quy trình và yêu cầu | Truy vết từ BR/UC tới sơ đồ, hiện thực và kiểm thử. | LO1 | Ma trận truy vết, đặc tả UC và test. |
+| Xây dựng nguyên mẫu hỗ trợ quyết định | Hiển thị chi lũy kế, dự báo, giải thích cảnh báo, quyết định và đối chiếu. | LO2 | Mã ứng dụng, ảnh giao diện, API và test. |
+| Đánh giá khả năng dự báo/cảnh báo | So sánh theo giao thức đã khóa và báo cả kết quả bất lợi. | LO2 | JSON trong artifacts/results và báo cáo kết quả. |
+| Đề xuất vận hành/chuyển giao | Nêu trách nhiệm, rủi ro và KPI cần đo trước triển khai. | LO3 | Chương thiết kế và phần giới hạn. |
 
-## Phạm vi và phương pháp
+LO3 được thể hiện ở phần đề xuất; lợi ích chuyển đổi số, thay đổi hành vi và hiệu quả kinh tế chưa được đo.
 
-Sản phẩm là ứng dụng web FastAPI, SQLite và JavaScript thuần; nghiên cứu gồm dự báo/cảnh báo trên các kịch bản mô phỏng và kiểm chứng ngoại suy bằng dữ liệu dòng tiền ra tài khoản ngân hàng Berka. Berka không phải dữ liệu chi tiêu hộ gia đình có phân loại. Phương pháp gồm phân tích tài liệu, mô hình hóa nghiệp vụ, phát triển nguyên mẫu, kiểm thử tự động và so sánh mô hình theo giao thức đã khóa.
+## Đối tượng, phạm vi và sản phẩm
 
-## Bố cục
+Đối tượng phần mềm là quy trình quản lý kỳ ngân sách, hạn mức có phiên bản, giao dịch, dự báo theo mốc, cảnh báo, quyết định, đóng kỳ, đối chiếu và truy vết. Nghiên cứu gồm dữ liệu mô phỏng cùng phép kiểm tra ngoại suy trên Berka. Nhập CSV, kết nối trực tiếp ngân hàng/ví, thông báo ngoài ứng dụng và đánh giá người dùng chưa nằm trong năng lực đã xác nhận.
 
-Chương 1 nêu bài toán và yêu cầu; Chương 2 mô hình hóa; Chương 3 trình bày giải pháp và vận hành; Chương 4 mô tả hiện thực; Chương 5 đánh giá và giới hạn. Phụ lục chứa đặc tả chi tiết, từ điển dữ liệu, test case và API; theo xác nhận của giảng viên, phụ lục không tính vào giới hạn 15–25 trang nội dung chính.
+Sản phẩm gồm mã ứng dụng, migration, kiểm thử, artifact JSON, sơ đồ có truy vết, tài liệu và bản báo cáo Word/Markdown. Thông tin hành chính còn TODO cho tới khi nhóm cung cấp dữ liệu đã xác nhận. Phụ lục không tính vào giới hạn 15–25 trang nội dung chính theo xác nhận của giảng viên.
 
-## Phương pháp thực hiện
+## Phương pháp và bố cục
 
-Đồ án kết hợp phân tích nghiệp vụ, thiết kế phần mềm và thực nghiệm dự báo. Phần nghiệp vụ bắt đầu từ bộ quy tắc BR và use case, sau đó lần theo chúng tới router, service, domain, lược đồ dữ liệu và kiểm thử. Phần này trả lời câu hỏi hệ thống cần bảo vệ dữ liệu và ghi nhận quyết định như thế nào; không dùng kết quả mô hình để suy ngược yêu cầu.
+Nghiệp vụ được phân tích từ tài liệu và bộ quy tắc, mô hình bằng use case/luồng, sau đó truy vết tới hiện thực và kiểm thử. Nghiên cứu dùng bộ sinh có seed; dữ liệu được chia theo thời gian; validation dùng cho hiệu chuẩn/chọn ngưỡng và test chỉ chấm phương án đã khóa. So sánh cặp dùng cùng đơn vị, mốc và tập kiểm tra; khoảng tin cậy bootstrap và phân tích theo seed được báo riêng khi có.
 
-Phần nghiên cứu dùng bộ sinh có seed và cấu hình tường minh. Dữ liệu được chia theo thời gian thành train, validation và test; validation dành cho hiệu chuẩn/chọn ngưỡng, còn test chỉ dùng để chấm phương án đã khóa. Các kịch bản mô phỏng chạy theo lưới đã định, có checkpoint để tiếp tục. So sánh cặp giữ cùng seed, hộ, mốc và tập test để tránh nhầm khác biệt tập dữ liệu với khác biệt thuật toán. Kết quả báo riêng trung bình, độ phân tán, CI bootstrap theo hộ và, khi có, phân tích bootstrap theo seed.
-
-Berka được xử lý như phép kiểm tra ngoại suy có giới hạn. Chia tập theo năm lịch và đặt sàn chi từ giai đoạn huấn luyện trước khi xem kết quả. Kết quả chỉ mô tả những tài khoản, năm và phép đo đã chạy; không dùng nó để khẳng định hiệu quả cho hộ gia đình hay thay quyết định mô hình đã khóa. Các quyết định trước khi xem kết quả được lưu trong `docs/decisions/`; sai khác lịch sử giữ ở `docs/audit/INCONSISTENCIES.md`.
-
-## Phạm vi và sản phẩm bàn giao
-
-Phạm vi phần mềm gồm tài khoản, kỳ ngân sách, hạn mức có phiên bản, giao dịch, dự báo theo mốc, cảnh báo, quyết định, đóng kỳ, đối chiếu và truy vết. Phạm vi nghiên cứu gồm dự báo tổng chi cuối tháng và đánh giá cảnh báo trong mô phỏng cùng phép thử Berka. Nhập CSV hoặc kết nối trực tiếp ngân hàng/ví chưa hiện thực; không đưa các chức năng đó vào tuyên bố bàn giao.
-
-Sản phẩm bàn giao là mã nguồn, migration, test, JSON kết quả, sơ đồ có truy vết, bản Word nháp và slide. Bản Word còn placeholder cá nhân và tham khảo chưa xác minh nên chưa phải bản nộp cuối. Tệp được sinh không thay thế bước rà soát của nhóm: cần xác nhận dữ liệu hành chính, nguồn trích dẫn, mục lục và sự phù hợp với yêu cầu lớp học.
+Berka được xem là kiểm tra ngoại suy có giới hạn, chia theo năm lịch với sàn chi được xác định từ giai đoạn huấn luyện. Không dùng kết quả này để kết luận về hộ gia đình hoặc tự thay đổi quyết định mô hình đã khóa. Chương 1 phân tích bài toán/yêu cầu; Chương 2 mô hình hóa; Chương 3 trình bày thiết kế; Chương 4 mô tả hiện thực; Chương 5 đánh giá và giới hạn; cuối báo cáo tổng kết đóng góp và việc cần xác minh.

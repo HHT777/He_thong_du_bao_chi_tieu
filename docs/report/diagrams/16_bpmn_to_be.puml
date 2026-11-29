@@ -3,19 +3,50 @@ skinparam dpi 200
 skinparam defaultFontName Arial
 skinparam shadowing false
 skinparam maxMessageSize 220
-scale 1.5
-' NGUỒN: docs/report/code_inventory.md:app/services/period_service.py, tx_service.py, forecast_service.py, alert_service.py, close_service.py, audit_service.py; docs/rules/UC.md:UC01–UC10
+' NGUỒN: docs/report/code_inventory.md:app/services/period_service.py, app/services/tx_service.py:create_transaction, app/services/forecast_service.py:run_forecast, app/services/alert_service.py:maybe_issue_alert, app/services/close_service.py:close_period; docs/rules/BR.md:BR05, BR06, BR08, BR11–BR18; docs/rules/UC.md:UC01, UC02, UC07, UC09
 |Chủ ngân sách|
 start
 :Mở kỳ và đặt hạn mức;
 :Nhập giao dịch;
-|Hệ thống|
-:Dự báo tại mốc;
-:Phát cảnh báo nếu điều kiện đạt;
+|Giao diện|
+:Hiển thị thông tin nghi trùng để người dùng xem xét (BR08);
 |Chủ ngân sách|
-:Xem cảnh báo và quyết định;
+if (Có nghi trùng?) then (Có)
+  :Xác nhận ghi hoặc hủy;
+else (Không)
+endif
 |Hệ thống|
-:Đóng kỳ và đối chiếu;
-:Lưu truy vết;
+:Kiểm tra dữ liệu và lưu thời điểm nhập;
+note right
+BR06: giao dịch chỉ thuộc dữ liệu as-of nếu ngày giao dịch và ngày nhập không sau mốc.
+end note
+:Chạy dự báo tại mốc cấu hình;
+if (Đạt ngưỡng cảnh báo?) then (Có)
+  :Lưu cảnh báo kèm giải thích;
+  |Chủ ngân sách|
+  :Xem cảnh báo và quyết định;
+  if (Bác bỏ?) then (Có)
+    |Giao diện|
+    :Yêu cầu lý do;
+    |Hệ thống|
+    :Từ chối khi lý do rỗng (BR14);
+  else (Không)
+    :Lưu xác nhận hoặc hoãn;
+  endif
+else (Không)
+  :Không tạo cảnh báo;
+endif
+|Chủ ngân sách|
+:Yêu cầu đóng kỳ;
+|Hệ thống|
+if (Còn dữ liệu cần bổ sung?) then (Có)
+  |Chủ ngân sách|
+  :Bổ sung giao dịch trước khi đóng;
+  |Hệ thống|
+  :Chờ yêu cầu đóng lại;
+else (Không)
+  :Đối chiếu hai định nghĩa vượt và sai số dự báo;
+  :Lưu kết quả và lịch sử truy vết;
+endif
 stop
 @enduml

@@ -1,11 +1,10 @@
 @startuml
+!pragma layout smetana
+hide circle
 skinparam dpi 200
 skinparam defaultFontName Arial
 skinparam shadowing false
 skinparam maxMessageSize 220
-scale 1.5
-!pragma layout smetana
-hide circle
 skinparam linetype ortho
 entity "user" as user {
   *id : INTEGER
@@ -115,18 +114,18 @@ entity "decision" as decision {
 }
 budget_period }o--|| user
 category }o--|| user
-budget_limit }o--|| category
 budget_limit }o--|| budget_period
+budget_limit }o--|| category
 period_reconciliation }o--|| budget_period
 transaction }o--|| category
 transaction }o--|| budget_period
-forecast }o--|| budget_limit
 forecast }o--|| budget_period
-transaction_revision }o--|| category
+forecast }o--|| budget_limit
 transaction_revision }o--|| transaction
-alert }o--|| forecast
+transaction_revision }o--|| category
 alert }o--|| budget_limit
 alert }o--|| budget_period
+alert }o--|| forecast
 decision }o--|| alert
 decision }o--|| budget_limit
 @enduml

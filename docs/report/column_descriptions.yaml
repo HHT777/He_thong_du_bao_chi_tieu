@@ -1,269 +1,271 @@
 user:
   id:
-    description: ??nh danh n?i b? ng??i d?ng.
+    description: Định danh nội bộ của người dùng.
     source: app/db/models.py:User
   email:
-    description: ??a ch? email d?ng ?? ??ng nh?p; ph?i duy nh?t.
+    description: Địa chỉ email dùng để đăng nhập và phải duy nhất.
     source: app/services/auth_service.py:register
   password_hash:
-    description: B?n b?m m?t kh?u, kh?ng l?u m?t kh?u th?.
+    description: Bản băm mật khẩu; hệ thống không lưu mật khẩu thô.
     source: app/services/auth_service.py:register
   created_at:
-    description: Th?i ?i?m t?o ng??i d?ng theo UTC.
+    description: Thời điểm tạo người dùng theo UTC.
     source: app/db/models.py:utc_now
 budget_period:
   id:
-    description: ??nh danh k? ng?n s?ch.
+    description: Định danh kỳ ngân sách.
     source: app/db/models.py:BudgetPeriod
   user_id:
-    description: Ng??i s? h?u k? ng?n s?ch.
+    description: Định danh người sở hữu kỳ ngân sách.
     source: app/services/period_service.py
   year:
-    description: N?m l?ch c?a k? ng?n s?ch.
+    description: Năm lịch của kỳ ngân sách.
     source: app/domain/rules.py:month_bounds
   month:
-    description: Th?ng l?ch c?a k? ng?n s?ch, t? 1 ??n 12.
+    description: Tháng lịch của kỳ, từ 1 đến 12.
     source: app/domain/rules.py:month_bounds
   status:
-    description: Tr?ng th?i k?; m? t?o k? ? tr?ng th?i open v? ??ng k? th?nh closed.
+    description: Trạng thái kỳ; mã tạo và đóng kỳ sử dụng open hoặc closed.
     source: app/services/period_service.py; app/services/close_service.py
   simulated_today:
-    description: Ng?y hi?n t?i m? ph?ng c?a k? n?u ???c thi?t l?p.
+    description: Ngày mô phỏng hiện tại của kỳ nếu được thiết lập.
     source: app/db/models.py:BudgetPeriod
   created_at:
-    description: Th?i ?i?m t?o k? theo UTC.
+    description: Thời điểm tạo kỳ theo UTC.
     source: app/db/models.py:utc_now
 category:
   id:
-    description: ??nh danh nh?m chi.
+    description: Định danh nhóm chi.
     source: app/db/models.py:Category
   user_id:
-    description: Ng??i s? h?u nh?m chi.
+    description: Định danh người sở hữu nhóm chi.
     source: app/services/category_service.py:create_category
   name:
-    description: T?n nh?m chi do ng??i d?ng cung c?p.
+    description: Tên nhóm chi do người dùng cung cấp.
     source: app/services/category_service.py:create_category
   archived:
-    description: ??nh d?u nh?m chi ?? l?u tr?.
+    description: Cờ cho biết nhóm chi đã được lưu trữ.
     source: app/services/category_service.py:archive_category
 budget_limit:
   id:
-    description: ??nh danh phi?n b?n h?n m?c.
+    description: Định danh phiên bản hạn mức.
     source: app/db/models.py:BudgetLimit
   period_id:
-    description: K? ?p d?ng h?n m?c.
+    description: Kỳ ngân sách áp dụng hạn mức.
     source: app/domain/rules.py:LimitVersion
   category_id:
-    description: Nh?m chi ?p d?ng; NULL bi?u th? h?n m?c t?ng.
+    description: Nhóm chi áp dụng; giá trị rỗng biểu thị hạn mức tổng.
     source: app/db/models.py:BudgetLimit
   scope_key:
-    description: Kh?a ph?m vi h?n m?c; 0 l? t?ng, gi? tr? d??ng kh?p category_id.
+    description: Khóa phạm vi; 0 biểu thị tổng và số dương đối chiếu category_id.
     source: app/db/models.py:BudgetLimit
   version:
-    description: S? phi?n b?n h?n m?c trong c?ng ph?m vi k?.
+    description: Số phiên bản hạn mức trong cùng phạm vi kỳ.
     source: app/domain/rules.py:next_limit_version
   amount_vnd:
-    description: Gi? tr? h?n m?c d??ng, t?nh b?ng ??ng VND.
+    description: Giá trị hạn mức dương, tính bằng đồng Việt Nam.
     source: app/domain/rules.py:LimitVersion
   effective_at:
-    description: Th?i ?i?m phi?n b?n h?n m?c b?t ??u c? hi?u l?c.
+    description: Thời điểm phiên bản hạn mức bắt đầu có hiệu lực.
     source: app/domain/rules.py:LimitVersion
   note:
-    description: Ghi ch? t?y ch?n c?a phi?n b?n h?n m?c.
+    description: Ghi chú tùy chọn gắn với phiên bản hạn mức.
     source: app/db/models.py:BudgetLimit
 transaction:
   id:
-    description: ??nh danh giao d?ch g?c.
+    description: Định danh giao dịch gốc.
     source: app/db/models.py:TransactionRecord
   period_id:
-    description: K? ng?n s?ch ghi nh?n giao d?ch.
+    description: Kỳ ngân sách ghi nhận giao dịch.
     source: app/services/tx_service.py:create_transaction
   category_id:
-    description: Nh?m chi c?a giao d?ch n?u c?.
+    description: Nhóm chi của giao dịch nếu có.
     source: app/services/tx_service.py:create_transaction
   txn_date:
-    description: Ng?y ph?t sinh giao d?ch.
+    description: Ngày phát sinh giao dịch.
     source: app/domain/rules.py:LedgerVersion
   entered_at:
-    description: Th?i ?i?m giao d?ch ???c nh?p; d?ng gi?i h?n d? li?u theo ng?y d?
-      b?o.
+    description: Thời điểm nhập giao dịch, dùng làm giới hạn dữ liệu theo mốc dự báo.
     source: app/domain/rules.py:as_of_entries
   amount_vnd:
-    description: S? ti?n giao d?ch d??ng, t?nh b?ng VND.
+    description: Số tiền giao dịch dương, tính bằng đồng Việt Nam.
     source: app/domain/rules.py:positive_vnd
   kind:
-    description: 'Lo?i giao d?ch ???c ph?p: expense ho?c income.'
+    description: Loại giao dịch; mã được chấp nhận là expense hoặc income.
     source: app/domain/rules.py:validate_transaction
   method:
-    description: Ph??ng th?c giao d?ch do ng??i d?ng ghi nh?n.
+    description: Phương thức giao dịch do người dùng ghi nhận.
     source: app/services/tx_service.py:create_transaction
   review_status:
-    description: Tr?ng th?i r? so?t; m? s? d?ng none, pending, reviewed.
+    description: Trạng thái rà soát; mã sử dụng là none, pending hoặc reviewed.
     source: app/services/tx_service.py:create_transaction; app/services/tx_service.py:mark_reviewed
 transaction_revision:
   id:
-    description: ??nh danh b?n ghi s?a ??i giao d?ch.
+    description: Định danh bản ghi sửa đổi giao dịch.
     source: app/db/models.py:TransactionRevision
   transaction_id:
-    description: Giao d?ch g?c ???c s?a ??i.
+    description: Giao dịch gốc được bản ghi này sửa đổi.
     source: app/domain/rules.py:next_transaction_revision
   version:
-    description: S? phi?n b?n s?a ??i, b?t ??u sau phi?n b?n g?c.
+    description: Số thứ tự bản sửa đổi sau phiên bản giao dịch gốc.
     source: app/domain/rules.py:next_transaction_revision
   txn_date:
-    description: Ng?y ph?t sinh ???c l?u trong b?n s?a ??i.
+    description: Ngày giao dịch được lưu tại phiên bản sửa đổi.
     source: app/domain/rules.py:LedgerVersion
   entered_at:
-    description: Th?i ?i?m b?n s?a ??i ???c nh?p.
+    description: Thời điểm nhập phiên bản sửa đổi.
     source: app/domain/rules.py:LedgerVersion
   amount_vnd:
-    description: S? ti?n d??ng c?a phi?n b?n giao d?ch, t?nh b?ng VND.
+    description: Số tiền dương của phiên bản giao dịch, tính bằng đồng Việt Nam.
     source: app/domain/rules.py:positive_vnd
   kind:
-    description: 'Lo?i giao d?ch ???c ph?p: expense ho?c income.'
+    description: Loại giao dịch; mã được chấp nhận là expense hoặc income.
     source: app/domain/rules.py:validate_transaction
   category_id:
-    description: Nh?m chi c?a phi?n b?n giao d?ch n?u c?.
+    description: Nhóm chi của phiên bản giao dịch nếu có.
     source: app/db/models.py:TransactionRevision
   is_deleted:
-    description: ??nh d?u s? ki?n x?a m?m giao d?ch.
+    description: Cờ đánh dấu sự kiện xóa mềm giao dịch.
     source: app/services/tx_service.py:revise_transaction
   reason:
-    description: L? do ng??i d?ng cung c?p khi s?a/x?a giao d?ch.
+    description: Lý do người dùng cung cấp khi sửa hoặc xóa giao dịch.
     source: app/domain/rules.py:validate_revision
 forecast:
   id:
-    description: ??nh danh k?t qu? d? b?o.
+    description: Định danh kết quả dự báo.
     source: app/db/models.py:Forecast
   period_id:
-    description: K? ???c d? b?o.
+    description: Kỳ ngân sách được dự báo.
     source: app/services/forecast_service.py
   budget_limit_id:
-    description: Phi?n b?n h?n m?c g?n v?i k?t qu? d? b?o.
+    description: Phiên bản hạn mức gắn với kết quả dự báo.
     source: app/db/models.py:Forecast
   mark_day:
-    description: Ng?y m?c c?a d? b?o trong k?.
+    description: Ngày mốc dự báo trong kỳ.
     source: app/config.py
   data_as_of:
-    description: Ng?y gi?i h?n d? li?u ???c d?ng ?? d? b?o.
+    description: Ngày giới hạn dữ liệu được dùng để lập dự báo.
     source: app/domain/forecasting.py:forecast_at
   point_vnd:
-    description: D? b?o ?i?m t?ng chi cu?i k?, t?nh b?ng VND.
+    description: Dự báo điểm tổng chi cuối kỳ, tính bằng đồng Việt Nam.
     source: app/domain/forecasting.py:ForecastResult
   lo80_vnd:
-    description: C?n d??i kho?ng d? b?o danh ngh?a 80%, VND.
+    description: Cận dưới khoảng dự báo danh nghĩa 80%, tính bằng đồng Việt Nam.
     source: src/ngansach/models/probabilistic.py:fit_probabilistic
   hi80_vnd:
-    description: C?n tr?n kho?ng d? b?o danh ngh?a 80%, VND.
+    description: Cận trên khoảng dự báo danh nghĩa 80%, tính bằng đồng Việt Nam.
     source: src/ngansach/models/probabilistic.py:fit_probabilistic
   lo90_vnd:
-    description: C?n d??i kho?ng d? b?o danh ngh?a 90%, VND khi c?.
+    description: Cận dưới khoảng dự báo danh nghĩa 90% nếu có, tính bằng đồng Việt
+      Nam.
     source: src/ngansach/models/probabilistic.py:fit_probabilistic
   hi90_vnd:
-    description: C?n tr?n kho?ng d? b?o danh ngh?a 90%, VND khi c?.
+    description: Cận trên khoảng dự báo danh nghĩa 90% nếu có, tính bằng đồng Việt
+      Nam.
     source: src/ngansach/models/probabilistic.py:fit_probabilistic
   p_exceed:
-    description: X?c su?t d? b?o v??t h?n m?c n?u m? h?nh cung c?p.
+    description: Xác suất dự báo vượt hạn mức nếu phương pháp cung cấp giá trị này.
     source: app/services/forecast_service.py
   method:
-    description: T?n ph??ng ph?p t?o d? b?o.
+    description: Tên phương pháp được lưu cùng dự báo.
     source: app/services/forecast_service.py
   confidence:
-    description: Nh?n m?c tin c?y do ph??ng ph?p l?u l?i.
+    description: Nhãn mức tin cậy do phương pháp ghi nhận.
     source: app/db/models.py:Forecast
   details:
-    description: D? li?u gi?i th?ch/chi ti?t d? b?o d?ng JSON.
+    description: Thông tin chi tiết hoặc giải thích dự báo được lưu dạng JSON.
     source: app/services/forecast_service.py
   created_at:
-    description: Th?i ?i?m t?o d? b?o theo UTC.
+    description: Thời điểm tạo dự báo theo UTC.
     source: app/db/models.py:utc_now
 alert:
   id:
-    description: ??nh danh c?nh b?o.
+    description: Định danh cảnh báo.
     source: app/db/models.py:Alert
   period_id:
-    description: K? ng?n s?ch c?a c?nh b?o.
+    description: Kỳ ngân sách chứa cảnh báo.
     source: app/services/alert_service.py:maybe_issue_alert
   forecast_id:
-    description: D? b?o l?m c?n c? c?nh b?o.
+    description: Dự báo làm căn cứ phát cảnh báo.
     source: app/services/alert_service.py:maybe_issue_alert
   budget_limit_id:
-    description: Phi?n b?n h?n m?c ???c c?nh b?o tham chi?u.
+    description: Phiên bản hạn mức được cảnh báo tham chiếu.
     source: app/services/alert_service.py:maybe_issue_alert
   status:
-    description: Tr?ng th?i c?nh b?o; open, deferred ho?c resolved.
+    description: Trạng thái cảnh báo; mã sử dụng là open, deferred hoặc resolved.
     source: app/services/alert_service.py
   issued_on:
-    description: Ng?y ph?t h?nh c?nh b?o.
+    description: Ngày phát hành cảnh báo.
     source: app/services/alert_service.py:maybe_issue_alert
   forecast_vnd:
-    description: D? b?o ?i?m ???c ??ng b?ng trong c?nh b?o, VND.
+    description: Dự báo điểm được đóng băng trong cảnh báo, tính bằng đồng Việt Nam.
     source: app/services/alert_service.py:maybe_issue_alert
   limit_vnd:
-    description: H?n m?c ???c ??ng b?ng trong c?nh b?o, VND.
+    description: Hạn mức được đóng băng trong cảnh báo, tính bằng đồng Việt Nam.
     source: app/services/alert_service.py:maybe_issue_alert
   p_exceed:
-    description: X?c su?t v??t ???c l?u c?ng c?nh b?o n?u c?.
+    description: Xác suất vượt được lưu cùng cảnh báo nếu có.
     source: app/services/alert_service.py:maybe_issue_alert
   details:
-    description: Gi?i th?ch v? d? li?u chi ti?t c?a c?nh b?o d?ng JSON.
+    description: Giải thích và dữ liệu chi tiết của cảnh báo ở dạng JSON.
     source: app/domain/alerts.py:alert_content
 decision:
   id:
-    description: ??nh danh quy?t ??nh c?a ng??i d?ng.
+    description: Định danh quyết định của người dùng.
     source: app/db/models.py:Decision
   alert_id:
-    description: C?nh b?o ???c ng??i d?ng x? l?.
+    description: Cảnh báo được người dùng xử lý.
     source: app/services/alert_service.py:decide_alert
   choice:
-    description: 'L?a ch?n ???c ph?p: confirm, reject ho?c defer.'
+    description: 'Lựa chọn được chấp nhận: confirm, reject hoặc defer.'
     source: app/domain/alerts.py:validate_decision
   action:
-    description: 'H?nh ??ng ???c ph?p: postpone_spending, adjust_limit ho?c keep.'
+    description: 'Hành động được chấp nhận: postpone_spending, adjust_limit hoặc keep.'
     source: app/domain/alerts.py:validate_decision
   reason:
-    description: L? do quy?t ??nh; b?t bu?c khi reject.
+    description: Lý do quyết định; bắt buộc khi lựa chọn reject.
     source: app/domain/alerts.py:validate_decision
   new_limit_id:
-    description: Phi?n b?n h?n m?c m?i n?u quy?t ??nh ?i?u ch?nh h?n m?c.
+    description: Phiên bản hạn mức mới nếu quyết định điều chỉnh hạn mức.
     source: app/services/alert_service.py:decide_alert
   created_at:
-    description: Th?i ?i?m ghi quy?t ??nh theo UTC.
+    description: Thời điểm ghi quyết định theo UTC.
     source: app/db/models.py:utc_now
 period_reconciliation:
   id:
-    description: ??nh danh k?t qu? ??i chi?u k?.
+    description: Định danh kết quả đối chiếu kỳ.
     source: app/db/models.py:PeriodReconciliation
   period_id:
-    description: K? ?? ??ng ???c ??i chi?u.
+    description: Kỳ đã đóng được đối chiếu.
     source: app/services/close_service.py:close_period
   total_vnd:
-    description: T?ng giao d?ch th?c t? c?a k?, t?nh b?ng VND.
+    description: Tổng giao dịch thực tế của kỳ, tính bằng đồng Việt Nam.
     source: app/services/close_service.py:close_period
   limit_close_vnd:
-    description: H?n m?c t?i th?i ?i?m ??ng k?, VND.
+    description: Hạn mức tại thời điểm đóng kỳ, tính bằng đồng Việt Nam.
     source: app/services/close_service.py:close_period
   limit_alert_vnd:
-    description: H?n m?c t?i th?i ?i?m c?nh b?o n?u c?, VND.
+    description: Hạn mức tại thời điểm cảnh báo nếu xác định được, tính bằng đồng
+      Việt Nam.
     source: app/services/close_service.py:close_period
   exceed_close:
-    description: K?t qu? v??t theo h?n m?c l?c ??ng k?.
+    description: Kết quả vượt theo hạn mức tại lúc đóng kỳ.
     source: app/domain/reconciliation.py:reconcile_period
   exceed_alert:
-    description: K?t qu? v??t theo h?n m?c l?c c?nh b?o n?u x?c ??nh ???c.
+    description: Kết quả vượt theo hạn mức tại lúc cảnh báo nếu xác định được.
     source: app/domain/reconciliation.py:reconcile_period
   first_cross_day:
-    description: Ng?y ??u ti?n t?ng l?y k? v??t ng??ng theo ??i chi?u.
+    description: Ngày đầu tiên tổng lũy kế vượt ngưỡng theo phép đối chiếu.
     source: app/domain/reconciliation.py:first_cross_day
   missed:
-    description: ??nh d?u tr??ng h?p b? s?t c?nh b?o theo quy t?c ??i chi?u.
+    description: Cờ đánh dấu trường hợp bỏ sót cảnh báo theo phép đối chiếu.
     source: app/domain/reconciliation.py:reconcile_period
   lead_days:
-    description: S? ng?y b?o tr??c theo k?t qu? ??i chi?u.
+    description: Số ngày cảnh báo sớm theo kết quả đối chiếu.
     source: app/domain/reconciliation.py:reconcile_period
   details:
-    description: Chi ti?t ??i chi?u d?ng JSON.
+    description: Thông tin chi tiết của phép đối chiếu ở dạng JSON.
     source: app/services/close_service.py:close_period
   created_at:
-    description: Th?i ?i?m t?o ??i chi?u theo UTC.
+    description: Thời điểm tạo kết quả đối chiếu theo UTC.
     source: app/db/models.py:utc_now

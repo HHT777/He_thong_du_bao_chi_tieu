@@ -6,9 +6,19 @@ Bảng test UC được tạo từ `docs/report/test_cases.yaml` và JUnit tại
 
 ## 5.2 Đánh giá mô hình và cảnh báo
 
-Trên S0 tại ngày 20, WAPE của LR là `{{ n('rq1.s0.lr.wape20') }}`, RF `{{ n('rq1.s0.rf.wape20') }}`, XGB `{{ n('rq1.s0.xgb.wape20') }}`. Chi phí cảnh báo k=3 của LR là `{{ n('rq2.s0.lr.cost3') }}`, RF `{{ n('rq2.s0.rf.cost3') }}`, XGB `{{ n('rq2.s0.xgb.cost3') }}`, so với luôn cảnh báo `{{ n('rq2.s0.always.cost3') }}` và không bao giờ cảnh báo `{{ n('rq2.s0.never.cost3') }}`. Các kết quả chỉ áp dụng cho kịch bản mô phỏng đã tạo; so sánh “tốt hơn” cần đọc CI cặp tương ứng.
+Tại mốc ngày 20 của S0, bảng dưới đây lấy WAPE trực tiếp từ `reproduction.json`; chi phí k=3 cùng nguồn. Các kết quả **chỉ áp dụng cho các kịch bản đã tạo**. Không diễn giải một chênh lệch điểm là ưu thế nếu CI cặp tương ứng còn chứa 0.
 
-Berka là dòng tiền ra tài khoản ngân hàng, giao dịch thưa, không có phân loại chi tiêu; hạn mức là ngân sách đại diện chứ không phải chi tiêu hộ gia đình. Trên Berka mô hình cây có kết quả tốt hơn LR trong một số phép đo, trong khi active vẫn là LR theo quyết định 012. So sánh chuyển giao và độ phủ được báo cáo ở `docs/generated/external_validation.md`; không khái quát sang hộ gia đình.
+| Mô hình hoặc chính sách | WAPE ngày 20 | Chi phí k=3 | Nguồn trong `reproduction.json` |
+|---|---:|---:|---|
+| LR | `{{ n('rq1.s0.lr.wape20') }}` | `{{ n('rq2.s0.lr.cost3') }}` | `/wape/lr/2`; `/alerts/3/lr/cost` |
+| RF | `{{ n('rq1.s0.rf.wape20') }}` | `{{ n('rq2.s0.rf.cost3') }}` | `/wape/rf/2`; `/alerts/3/rf/cost` |
+| XGBoost | `{{ n('rq1.s0.xgb.wape20') }}` | `{{ n('rq2.s0.xgb.cost3') }}` | `/wape/xgb/2`; `/alerts/3/xgb/cost` |
+| Luôn cảnh báo | — | `{{ n('rq2.s0.always.cost3') }}` | `/alerts/3/always/cost` |
+| Không bao giờ cảnh báo | — | `{{ n('rq2.s0.never.cost3') }}` | `/alerts/3/never/cost` |
+
+Trong E4, bảng nhiều seed tại σ=0,12 được sinh trực tiếp từ JSON và báo trung bình ± độ lệch chuẩn; các giá trị không được gộp từ nhiều mức σ.
+
+Kết quả Berka được phân tích riêng ở mục 5.6 vì đó là phép kiểm tra chuyển giao trên một loại dữ liệu khác, không gộp với các kịch bản mô phỏng.
 
 ## 5.3 Giới hạn và mối đe dọa tính hợp lệ
 
@@ -34,7 +44,7 @@ E4 hoàn tất lưới theo cấu hình và cho thấy hành vi phụ thuộc k�
 
 Ở E3, độ phủ nhìn chung gần mức danh nghĩa nhưng có thiếu phủ ở nhóm dự báo cao tại mốc cuối. Phân tích thập phân vị gợi ý sai số dị phương cùng bất định do cỡ nhóm; đây là chẩn đoán, không chứng minh một nguyên nhân duy nhất. Biến thể conformal chuẩn hóa vượt tiêu chí E6 đã định trước và được ghi trong cấu hình active, nhưng không bảo đảm độ phủ hình thức sau fit thang sai số/hiệu chuẩn và refit. E7 tiếp tục đo ngoài S0, không thay mô hình hay chính sách.
 
-Trên Berka, đánh giá theo năm lịch là phép chuyển giao sang dòng tiền ra tài khoản ngân hàng, không phải kiểm định chi tiêu hộ. Kết quả cây tốt hơn LR trên một số phép đo là giới hạn đã biết và không làm thay đổi model active. Tiêu chí T2 so với T1 LR cần được đọc cùng chất lượng baseline T1; một so sánh tương đối với baseline yếu có thể lỏng. Số liệu theo margin, CI tài khoản và mô tả phân phối nằm ở `docs/generated/external_validation.md` cùng JSON nguồn.
+Trên Berka, đánh giá theo năm lịch là phép chuyển giao sang dòng tiền ra tài khoản ngân hàng, không phải kiểm định chi tiêu hộ. Kết quả cây tốt hơn LR trên một số phép đo là giới hạn đã biết và không làm thay đổi model active theo quyết định 012. Tiêu chí T2 so với T1 LR cần được đọc cùng chất lượng baseline T1; một so sánh tương đối với baseline yếu có thể lỏng. Số liệu theo margin, CI tài khoản và mô tả phân phối nằm ở `docs/generated/external_validation.md` cùng JSON nguồn.
 
 ## 5.7 Giá trị sử dụng, rủi ro và hiệu lực
 
@@ -42,4 +52,4 @@ Giá trị hiện có là nguyên mẫu có khả năng lưu lịch sử, đưa 
 
 Mối đe dọa đến tính hợp lệ gồm quy tắc bộ sinh mô phỏng, số seed hữu hạn, phiên bản thư viện, lựa chọn kịch bản, dịch chuyển giữa năm Berka, giao dịch thưa, quyết định về sàn và đặc trưng. Tái lập mã không loại bỏ giới hạn tính đại diện. Lưới seed giảm lệ thuộc một lần chạy nhưng không biến các kịch bản thành mẫu ngẫu nhiên của toàn bộ đời sống.
 
-Về vận hành, các giới hạn chưa xác nhận gồm Docker daemon, pip-audit, job CI ngoài runner và nhiều worker. Bộ đếm đăng nhập theo tiến trình chưa dùng kho chia sẻ. Tài liệu tham khảo còn cờ chưa xác minh và metadata nhóm còn TODO. Đây là việc tồn đọng minh bạch, không được che bằng kết quả mô hình.
+Về vận hành, các giới hạn chưa xác nhận gồm Docker daemon, pip-audit, job CI ngoài runner và nhiều worker. Bộ đếm đăng nhập theo tiến trình chưa dùng kho chia sẻ. Một số tài liệu tham khảo và metadata nhóm còn cần xác nhận; nguồn chưa xác minh không được đưa vào danh mục chính thức. Đây là việc tồn đọng cần giải quyết trước khi nộp.

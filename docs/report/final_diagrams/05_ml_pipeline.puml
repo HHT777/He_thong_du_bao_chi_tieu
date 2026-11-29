@@ -1,0 +1,24 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+left to right direction
+title Pipeline nghiên cứu dự báo và cảnh báo
+rectangle "Dữ liệu theo kỳ\nvà thời điểm nhập" as D
+rectangle "Chia train /\nvalidation / test" as S
+rectangle "Đặc trưng as-of\ntại ngày d" as F
+rectangle "LR / RF / XGBoost\nhuấn luyện trên train" as M
+rectangle "Validation: hiệu chuẩn\nkhoảng và chọn ngưỡng" as V
+rectangle "Test: WAPE, chi phí\nCI cặp, độ phủ" as T
+rectangle "Model active +\nchính sách cảnh báo" as A
+D --> S
+S --> F
+F --> M
+M --> V
+V --> T
+T --> A
+note bottom of F
+  Chỉ dùng giao dịch có ngày giao dịch
+  và ngày nhập không sau mốc.
+end note
+@enduml
