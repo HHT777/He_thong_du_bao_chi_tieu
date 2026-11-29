@@ -34,7 +34,7 @@ def main() -> int:
                 r"(?:->|-->)", stripped
             ):
                 element = stripped
-            elif path.name.startswith(("09_", "10_")) and (
+            elif path.name.startswith(("09_", "10")) and (
                 stripped.startswith("class ") or re.search(r"(?:--|\.\.|\*--|o--)", stripped)
             ):
                 element = stripped

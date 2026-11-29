@@ -86,7 +86,16 @@ def render_dictionary() -> tuple[str, str, int]:
         "Đối chiếu bằng SQLite tạm sau `alembic upgrade head`.",
         "",
     ]
-    puml = ["@startuml", "!pragma layout smetana", "hide circle", "skinparam linetype ortho"]
+    puml = [
+        "@startuml",
+        "!pragma layout smetana",
+        "hide circle",
+        "skinparam dpi 200",
+        "skinparam defaultFontName Arial",
+        "skinparam shadowing false",
+        "skinparam maxMessageSize 220",
+        "skinparam linetype ortho",
+    ]
     missing = 0
     tables = {table.name: table for table in Base.metadata.sorted_tables}
     descriptions = yaml.safe_load(
@@ -128,6 +137,8 @@ def render_dictionary() -> tuple[str, str, int]:
                 if column.default is not None
                 else (column.server_default.arg if column.server_default is not None else "—")
             )
+            if callable(default):
+                default = f"{default.__name__}()"
             entry = descriptions[table_name][column.name]
             description = entry["description"]
             if description == "cần xác nhận":

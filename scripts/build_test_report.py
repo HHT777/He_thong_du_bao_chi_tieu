@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import argparse
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -58,6 +59,15 @@ def xml_results(path: Path) -> dict[str, tuple[str, str]]:
     return results
 
 
+def sanitize_probe_reason(reason: str) -> str:
+    """Remove workstation paths while keeping a short, useful failure reason."""
+    cleaned = reason.replace(str(ROOT), "<repo>")
+    cleaned = cleaned.replace(str(ROOT).replace("\\", "/"), "<repo>")
+    cleaned = re.sub(r"[A-Za-z]:\\[^\s:]+", "<đường dẫn cục bộ>", cleaned)
+    cleaned = re.sub(r"<repo>[^\s:]+", "<tệp trong repo>", cleaned)
+    return cleaned[:220]
+
+
 def probe_chromium(python: Path = VENV_PYTHON) -> dict[str, object]:
     """Actually launch headless Chromium and report a short reason on failure."""
     code = (
@@ -75,11 +85,11 @@ def probe_chromium(python: Path = VENV_PYTHON) -> dict[str, object]:
             timeout=60,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
-        return {"ready": False, "reason": str(error).splitlines()[-1][:300]}
+        return {"ready": False, "reason": sanitize_probe_reason(str(error).splitlines()[-1])}
     if result.returncode == 0:
         return {"ready": True, "reason": "Chromium headless probe passed"}
     reason = (result.stderr or result.stdout or "probe returned nonzero").splitlines()
-    return {"ready": False, "reason": reason[-1][:300]}
+    return {"ready": False, "reason": sanitize_probe_reason(reason[-1])}
 
 
 def build_report(

@@ -71,9 +71,14 @@ def check(python: Path) -> int:
 
 def report(python: Path) -> int:
     """Rebuild report inputs, diagrams, tests, Word, slides, and number checks."""
-    status = run("scripts/build_report_inputs.py", python=python)
-    if status:
-        return status
+    for script in (
+        "scripts/build_schema_reference.py",
+        "scripts/build_report_inputs.py",
+        "scripts/build_weekly_plan.py",
+    ):
+        status = run(script, python=python)
+        if status:
+            return status
     if shutil.which("java") and (ROOT / "tools" / "plantuml.jar").is_file():
         status = run("scripts/render_diagrams.py", python=python)
         if status:
@@ -82,7 +87,11 @@ def report(python: Path) -> int:
         print("Bỏ qua render PlantUML: thiếu Java hoặc tools/plantuml.jar.", flush=True)
 
     test_status = run("scripts/build_test_report.py", python=python)
+    status = run("scripts/build_requirements_traceability.py", python=python)
+    if status:
+        return status
     for script_args in (
+        ("scripts/build_report_markdown.py",),
         ("scripts/build_report_docx.py", "--draft"),
         ("scripts/build_slides.py",),
         ("scripts/check_numbers.py",),

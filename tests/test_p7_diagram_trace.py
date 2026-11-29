@@ -70,7 +70,7 @@ def test_p7_diagram_trace_has_every_usecase_action_and_message():
                     name.startswith(("05_", "06_", "07_", "08_")) and re.search(r"(?:->|-->)", item)
                 )
                 or (
-                    name.startswith(("09_", "10_"))
+                    name.startswith(("09_", "10"))
                     and (item.startswith("class ") or re.search(r"(?:--|\.\.|\*--|o--)", item))
                 )
                 or (
