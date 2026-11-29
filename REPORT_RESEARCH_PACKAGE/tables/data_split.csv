@@ -1,0 +1,4 @@
+﻿split,month_indices,households,periods,forecast_rows,share_of_forecast_rows,purpose
+train,3–15,200,2600,10400,0.6190476190476191,fit models and typical-ratio baseline
+validation,16–19,200,800,3200,0.19047619047619047,select theta and calibrate intervals/probabilities
+test,20–23,200,800,3200,0.19047619047619047,evaluate fixed candidates

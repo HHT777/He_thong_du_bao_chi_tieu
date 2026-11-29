@@ -1,0 +1,11 @@
+# Từ nghiên cứu offline đến dự báo trong sản phẩm
+
+Luồng offline nghiên cứu xây bảng đặc trưng mô phỏng, fit và chấm LR/RF/XGB; quyết định 005/006 chọn **LR + θ**, quyết định 007 chọn khoảng LR chuẩn hóa. `experiments/select_active.py` lưu `artifacts/models/active.joblib` và `active.json`, gồm đặc trưng, mốc, phần dư validation, phân vị và hạn chế. JSON thực nghiệm giữ seed, phiên bản thư viện và SHA để tái lập. Hệ thống **không tự huấn luyện lại** sau khi người dùng thêm giao dịch.
+
+Luồng online thực tế đi qua `app/services/forecast_service.py`, `app/domain/forecasting.py:forecast_at,checkpoint_features`, `src/ngansach/forecast_service.py:predict`, `app/domain/alerts.py` rồi lưu dự báo, cảnh báo và quyết định trong DB. Tại ngày mốc chỉ lấy phiên bản giao dịch chi có `txn_date ≤ d` **và** `entered_at.date() ≤ d`; các giao dịch nhập muộn không làm đổi dự báo as-of. Bảy đặc trưng active có cùng tên/thứ tự với `src/ngansach/features.py:FEATURES`. Mô hình dự báo hệ số `total/limit`, sau đó nhân hạn mức để có điểm VND không âm.
+
+Với đủ ba tháng lịch sử, suy luận trả **dự báo điểm**, khoảng 80%/90% từ metadata chuẩn hóa, xác suất vượt từ phân phối phần dư validation, đóng góp của hệ số LR và danh sách hạn chế. Khi thiếu lịch sử hoặc mô hình, domain dùng ngoại suy tuyến tính theo **số ngày thật của tháng lịch**, không cung cấp xác suất/khoảng và ghi độ tin cậy thấp. Mô hình được huấn luyện trên tháng mô phỏng 30 ngày, nên tháng lịch khác 30 ngày được gắn hạn chế trên phản hồi.
+
+Chính sách cảnh báo sản phẩm là so dự báo điểm với `θ × hạn mức`, theo phiên bản hạn mức hiệu lực. Cảnh báo mở có giải thích, người dùng xác nhận/hoãn/bác bỏ (bác bỏ cần lý do), đóng kỳ đối chiếu tổng chi thực với hạn mức và lưu truy vết. **Xác suất vượt được hiển thị như thông tin bổ sung**, không phải chính sách cảnh báo khuyến nghị. Không mô tả quyết định người dùng như quyết định tự động của mô hình.
+
+Giới hạn quan trọng: active LR được chọn trên lưới mô phỏng và có thể kém mô hình cây trên Berka; CI/độ phủ mô phỏng không bảo đảm ngoài các kịch bản đã tạo. Dữ liệu Berka không phải dữ liệu người dùng sản phẩm. Ứng dụng cần kiểm chứng triển khai riêng trước khi dùng cho quyết định tài chính quan trọng.

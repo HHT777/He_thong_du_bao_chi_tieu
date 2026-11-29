@@ -1,0 +1,5 @@
+﻿scenario,mechanism,sigma_values_in_E4,seed_range_in_E4
+S0,Bộ sinh P1 không thay đổi.,0.08;0.12;0.18,200–219
+S1,"Ngày nhận lương/hóa đơn cố định theo hộ; dồn 15–30% tổng chi tháng vào ngày đó, giữ tổng tháng.",0.08;0.12;0.18,200–219
+S2,"Từ tháng 18, 30% hộ đổi mức chi ×U(0,85;1,15); hạn mức giữ theo kỳ vọng cũ.",0.08;0.12;0.18,200–219
+S3,Mỗi tháng xác suất 15% thêm khoản lớn 20–60% tổng tháng vào ngày ngẫu nhiên.,0.08;0.12;0.18,200–219

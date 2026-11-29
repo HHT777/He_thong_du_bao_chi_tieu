@@ -1,0 +1,8 @@
+﻿id,question,status,source
+E1,A0/A1/A2 feature ablation,completed,e1_ablation.json; e1_multiseed.json
+E2,S0–S3 scenario effects,completed,e2_scenarios.json
+E3,probabilities and conformal coverage,completed,e3_probabilistic.json
+E4,20 seeds × 3 sigmas × 4 scenarios,COMPLETE 240/240,e4_robustness.json; p2c_seed_analysis.json
+E5,active model and policy selection,SELECTED,select_active.json
+E6,normalized conformal on S0,COMPLETE,e6_normalized_conformal.json
+E7,coverage outside S0,COMPLETE,e7_outside_s0_coverage.json

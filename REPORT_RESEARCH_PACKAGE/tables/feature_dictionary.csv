@@ -1,0 +1,8 @@
+﻿feature,formula,type,unit,training_and_inference,source
+mark_day,d,numeric,day,yes,src/ngansach/features.py:build_mark_table; app/domain/forecasting.py:checkpoint_features
+linear_normalized,(cumulative_d / d * 30) / limit,numeric,ratio,yes,src/ngansach/features.py:build_mark_table; app/domain/forecasting.py:checkpoint_features
+previous_normalized,previous_month / limit,numeric,ratio,yes,src/ngansach/features.py:build_mark_table; app/domain/forecasting.py:checkpoint_features
+previous_three_normalized,previous_three_mean / limit,numeric,ratio,yes,src/ngansach/features.py:build_mark_table; app/domain/forecasting.py:checkpoint_features
+last_five_normalized,((cumulative_d - cumulative_(d-5)) / 5 * 30) / limit,numeric,ratio,yes,src/ngansach/features.py:build_mark_table; app/domain/forecasting.py:checkpoint_features
+cumulative_normalized,cumulative_d / limit,numeric,ratio,yes,src/ngansach/features.py:build_mark_table; app/domain/forecasting.py:checkpoint_features
+month_of_year,month % 12 + 1,numeric,month index,yes,src/ngansach/features.py:build_mark_table; app/domain/forecasting.py:checkpoint_features
