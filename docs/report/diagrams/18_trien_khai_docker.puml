@@ -1,0 +1,22 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: Dockerfile, docker-compose.yml, docs/security.md; trạng thái chưa xác nhận từ docs/security.md
+node "Máy chủ Docker" {
+ artifact "Image Python slim\nuser không root" as Image
+ node "Container ứng dụng" {
+  artifact "FastAPI + web + migrations" as App
+  database "SQLite /data/budget.db" as DB
+  artifact "Healthcheck /api/health" as HC
+ }
+}
+Image --> App
+App --> DB : volume budget-data
+App --> HC
+note bottom
+Docker build/run chưa xác nhận thực tế trong môi trường này.
+end note
+@enduml

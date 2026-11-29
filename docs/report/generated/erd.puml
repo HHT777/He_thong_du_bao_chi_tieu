@@ -1,0 +1,131 @@
+@startuml
+!pragma layout smetana
+hide circle
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+skinparam linetype ortho
+entity "user" as user {
+  *id : INTEGER
+  email : VARCHAR(320)
+  password_hash : VARCHAR(255)
+  created_at : DATETIME
+}
+entity "budget_period" as budget_period {
+  *id : INTEGER
+  user_id : INTEGER
+  year : INTEGER
+  month : INTEGER
+  status : VARCHAR(16)
+  simulated_today : DATE
+  created_at : DATETIME
+}
+entity "category" as category {
+  *id : INTEGER
+  user_id : INTEGER
+  name : VARCHAR(120)
+  archived : BOOLEAN
+}
+entity "budget_limit" as budget_limit {
+  *id : INTEGER
+  period_id : INTEGER
+  category_id : INTEGER
+  scope_key : INTEGER
+  version : INTEGER
+  amount_vnd : INTEGER
+  effective_at : DATETIME
+  note : VARCHAR(255)
+}
+entity "period_reconciliation" as period_reconciliation {
+  *id : INTEGER
+  period_id : INTEGER
+  total_vnd : INTEGER
+  limit_close_vnd : INTEGER
+  limit_alert_vnd : INTEGER
+  exceed_close : BOOLEAN
+  exceed_alert : BOOLEAN
+  first_cross_day : INTEGER
+  missed : BOOLEAN
+  lead_days : INTEGER
+  details : JSON
+  created_at : DATETIME
+}
+entity "transaction" as transaction {
+  *id : INTEGER
+  period_id : INTEGER
+  category_id : INTEGER
+  txn_date : DATE
+  entered_at : DATETIME
+  amount_vnd : INTEGER
+  kind : VARCHAR(16)
+  method : VARCHAR(80)
+  review_status : VARCHAR(16)
+}
+entity "forecast" as forecast {
+  *id : INTEGER
+  period_id : INTEGER
+  budget_limit_id : INTEGER
+  mark_day : INTEGER
+  data_as_of : DATE
+  point_vnd : INTEGER
+  lo80_vnd : INTEGER
+  hi80_vnd : INTEGER
+  lo90_vnd : INTEGER
+  hi90_vnd : INTEGER
+  p_exceed : FLOAT
+  method : VARCHAR(80)
+  confidence : VARCHAR(32)
+  details : JSON
+  created_at : DATETIME
+}
+entity "transaction_revision" as transaction_revision {
+  *id : INTEGER
+  transaction_id : INTEGER
+  version : INTEGER
+  txn_date : DATE
+  entered_at : DATETIME
+  amount_vnd : INTEGER
+  kind : VARCHAR(16)
+  category_id : INTEGER
+  is_deleted : BOOLEAN
+  reason : VARCHAR(500)
+}
+entity "alert" as alert {
+  *id : INTEGER
+  period_id : INTEGER
+  forecast_id : INTEGER
+  budget_limit_id : INTEGER
+  status : VARCHAR(16)
+  issued_on : DATE
+  forecast_vnd : INTEGER
+  limit_vnd : INTEGER
+  p_exceed : FLOAT
+  details : JSON
+}
+entity "decision" as decision {
+  *id : INTEGER
+  alert_id : INTEGER
+  choice : VARCHAR(16)
+  action : VARCHAR(32)
+  reason : VARCHAR(500)
+  new_limit_id : INTEGER
+  created_at : DATETIME
+}
+budget_period }o--|| user
+category }o--|| user
+budget_limit }o--|| budget_period
+budget_limit }o--|| category
+period_reconciliation }o--|| budget_period
+transaction }o--|| category
+transaction }o--|| budget_period
+forecast }o--|| budget_period
+forecast }o--|| budget_limit
+transaction_revision }o--|| transaction
+transaction_revision }o--|| category
+alert }o--|| budget_limit
+alert }o--|| budget_period
+alert }o--|| forecast
+decision }o--|| alert
+decision }o--|| budget_limit
+@enduml

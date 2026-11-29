@@ -9,6 +9,7 @@ import sys
 import tempfile
 from importlib.metadata import version
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 
@@ -26,7 +27,9 @@ DIAGNOSIS = ROOT / "artifacts" / "results" / "p1_drift_diagnosis.json"
 
 def compare(expected: object, actual: object, tolerance: float = 0) -> dict[str, object]:
     """Compare a reproduced value with its immutable source expectation."""
-    delta = float(actual) - float(expected) if isinstance(actual, (int, float)) else None
+    delta = (
+        float(actual) - float(cast(float, expected)) if isinstance(actual, (int, float)) else None
+    )
     passed = abs(delta) <= tolerance + 1e-12 if delta is not None else actual == expected
     return {
         "expected": expected,
@@ -183,24 +186,26 @@ def reproduce(quick: bool = False) -> dict[str, object]:
                     golden["tolerance"]["rf_xgb_cost"],
                 )
                 if method in ("rf", "xgb")
-                else compare_published(expected_costs[index], alerts[str(k)][method]["cost"], 3)
+                else compare_published(
+                    expected_costs[index], cast(float, alerts[str(k)][method]["cost"]), 3
+                )
             )
     for method, expected in golden["k3"].items():
         for field, expected_value in expected.items():
-            actual = safe_number(alerts["3"][method][field])
+            actual_count = safe_number(alerts["3"][method][field])
             if method in ("rf", "xgb"):
                 tolerance = (
                     golden["tolerance"]["rf_xgb_theta"]
                     if field == "theta"
                     else golden["tolerance"]["rf_xgb_counts"]
                 )
-                comparison = compare(expected_value, actual, tolerance)
+                comparison = compare(expected_value, actual_count, tolerance)
             elif (
                 field in ("recall", "false_alarm_rate", "lead_days") and expected_value is not None
             ):
-                comparison = compare_published(expected_value, actual, 3)
+                comparison = compare_published(expected_value, cast(float, actual_count), 3)
             else:
-                comparison = compare(expected_value, actual)
+                comparison = compare(expected_value, actual_count)
             comparisons[f"k3_{method}_{field}"] = comparison
     sensitivity = None
     if not quick:
@@ -221,7 +226,8 @@ def reproduce(quick: bool = False) -> dict[str, object]:
             "observations": observations,
             "mean": {
                 metric: {
-                    method: sum(row[metric][method] for row in observations) / len(observations)
+                    method: sum(cast(dict[str, float], row[metric])[method] for row in observations)
+                    / len(observations)
                     for method in ("lr", "rf", "xgb")
                 }
                 for metric in ("wape20", "cost3")
@@ -229,7 +235,7 @@ def reproduce(quick: bool = False) -> dict[str, object]:
         }
         for metric, expected_methods in golden["sensitivity_sigma_012_mean"].items():
             for method, expected_value in expected_methods.items():
-                actual = sensitivity["mean"][metric][method]
+                actual = cast(dict[str, dict[str, float]], sensitivity["mean"])[metric][method]
                 comparisons[f"sensitivity_{metric}_{method}"] = (
                     compare(
                         expected_value,
@@ -310,7 +316,7 @@ def main() -> int:
     if arguments.command == "reproduce":
         result = reproduce(quick=arguments.quick)
         print("Mục | Gốc | Tái lập | Chênh lệch | Dung sai | Đạt")
-        for name, item in result["comparisons"].items():
+        for name, item in cast(dict[str, dict[str, object]], result["comparisons"]).items():
             if not item["pass"] or name.startswith("k3_"):
                 print(
                     f"{name} | {item['expected']} | {item['actual']} | {item['delta']} | {item['tolerance']} | {item['pass']}"

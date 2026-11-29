@@ -1,0 +1,8 @@
+repos:
+  - repo: local
+    hooks:
+      - id: repository-guard
+        name: Ruff and forbidden-file guard
+        entry: python scripts/pre_commit.py
+        language: system
+        pass_filenames: false

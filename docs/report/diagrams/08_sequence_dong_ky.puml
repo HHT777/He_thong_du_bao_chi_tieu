@@ -1,0 +1,27 @@
+@startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+' NGUỒN: docs/report/code_inventory.md:app/routers/close.py:close, app/services/close_service.py:close_period, app/domain/reconciliation.py:reconcile_period/first_cross_day; docs/rules/UC.md:UC09, BR17, BR18
+actor "Chủ ngân sách" as Owner
+participant "Giao diện\nweb/js" as UI
+participant "periods router\nclose" as Router
+participant "close_service\nclose_period" as Service
+participant "reconciliation\nreconcile_period / first_cross_day" as Domain
+database "SQLite" as DB
+Owner -> UI: Đóng kỳ
+UI -> Router: POST /{period_id}/close
+Router -> Service: close_period(...)
+Service -> DB: Đọc kỳ, giao dịch, dự báo, cảnh báo, quyết định và hạn mức
+DB --> Service: dữ liệu kỳ
+Service -> Domain: reconcile_period(...)
+Domain -> Domain: first_cross_day(...)
+Domain --> Service: tổng hợp vượt/sai số/đúng sớm/báo sai/bỏ sót
+Service -> DB: INSERT period_reconciliation; đóng kỳ
+DB --> Service: kết quả đã lưu
+Service --> Router: reconciliation
+Router --> UI: JSON
+UI --> Owner: Hiển thị đối chiếu
+@enduml

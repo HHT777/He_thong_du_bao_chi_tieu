@@ -1,0 +1,16 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+left to right direction
+' NGUỒN: docs/rules/UC.md:UC01–UC10; docs/rules/BR.md:BR01–BR19
+rectangle "Chủ ngân sách" as User
+rectangle "0. Hệ thống quản lý ngân sách" as System
+User --> System : yêu cầu, hạn mức, giao dịch, quyết định
+System --> User : tổng quan, dự báo, cảnh báo, đối chiếu, truy vết
+note bottom of System
+Sơ đồ ngữ cảnh chỉ thể hiện hệ thống và tác nhân ngoài.
+Kho dữ liệu nội bộ được trình bày ở DFD mức 1.
+end note
+@enduml

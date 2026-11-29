@@ -57,7 +57,7 @@ function categoryBreakdown(transactions, categories, period, cutoff) {
     h("div", { className: "category-row" },
       h("span", {}, names.get(id) || t("uncategorized")),
       h("div", { className: "category-row__track" },
-        h("div", { className: "category-row__bar", style: `width:${Math.max(2, (amount / largest) * 100)}%` })),
+        h("progress", { className: "category-row__bar", value: amount, max: largest })),
       h("strong", {}, vnd(amount)))));
 }
 

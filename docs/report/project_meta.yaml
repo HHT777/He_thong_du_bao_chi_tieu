@@ -1,0 +1,13 @@
+# Điền thông tin hành chính do nhóm xác nhận; không suy đoán danh tính.
+project:
+  title: "Hệ thống quản lý ngân sách có cảnh báo sớm nguy cơ vượt hạn mức"
+  course: "Quản trị tác nghiệp trong môi trường số"
+  institution: TODO
+  faculty: TODO
+  semester: TODO
+  group_name: TODO
+  supervisor: TODO
+  members:
+    - name: TODO
+      student_id: TODO
+  report_date: TODO

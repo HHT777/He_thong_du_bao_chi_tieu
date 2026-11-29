@@ -53,7 +53,7 @@ def _rebuild_frame(original: pd.DataFrame, daily: np.ndarray, cfg: SimConfig) ->
     rows = []
     original_rows = original.set_index(["household_id", "month"])
     for household in range(cfg.n_households):
-        history = []
+        history: list[int] = []
         for month in range(cfg.n_months):
             cumulative = np.cumsum(daily[household, month])
             total = int(cumulative[-1])
@@ -96,17 +96,20 @@ def generate_scenario(cfg: SimConfig, scenario: str) -> ScenarioData:
     elif scenario == "S2":
         selected = rng.choice(cfg.n_households, size=round(cfg.n_households * 0.30), replace=False)
         factors = rng.uniform(0.85, 1.15, size=len(selected))
-        for household, factor in zip(selected, factors):
-            daily[household, 18:] = (
-                np.round(daily[household, 18:] * factor / cfg.round_day) * cfg.round_day
+        for selected_household, selected_factor in zip(selected, factors):
+            daily[selected_household, 18:] = (
+                np.round(daily[selected_household, 18:] * selected_factor / cfg.round_day)
+                * cfg.round_day
             ).astype(np.int64)
     else:
         for household in range(cfg.n_households):
             for month in range(cfg.n_months):
                 if rng.random() < 0.15:
                     day = rng.integers(0, 30)
-                    factor = rng.uniform(0.20, 0.60)
-                    shock = int(np.round(daily[household, month].sum() * factor / cfg.round_day))
+                    shock_factor = rng.uniform(0.20, 0.60)
+                    shock = int(
+                        np.round(daily[household, month].sum() * shock_factor / cfg.round_day)
+                    )
                     daily[household, month, day] += shock * cfg.round_day
     return ScenarioData(
         _rebuild_frame(original, daily, cfg), daily, scenario, ASSUMPTIONS[scenario]

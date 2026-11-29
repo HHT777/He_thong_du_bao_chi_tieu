@@ -1,0 +1,11 @@
+# Mở đầu
+
+Quản lý ngân sách không chỉ là cộng các khoản đã chi. Người quản lý cần biết hạn mức còn lại, khoản chi nào cần xem xét và liệu nhịp chi hiện tại có dẫn đến vượt mức vào cuối kỳ hay không. Khi giao dịch nằm ở nhiều phương thức thanh toán và được ghi chép rời rạc, việc tổng hợp có thể chậm hoặc thiếu. Đây là vấn đề nghiệp vụ mà đề tài đặt ra; nhóm chưa thực hiện khảo sát để khẳng định mức độ phổ biến của nó trong dân số người dùng.
+
+Đề tài xây dựng một hệ thống thông tin kết nối kế hoạch ngân sách, giao dịch, dự báo và quyết định xử lý cảnh báo. Thay vì chỉ nhận biết **đã vượt** ở cuối tháng, hệ thống cung cấp dự báo trong kỳ để người dùng xem xét sớm. Cảnh báo là thông tin hỗ trợ, không tự quyết định việc chi tiêu thay người dùng. Người dùng có thể xác nhận, hoãn hoặc bác bỏ cảnh báo; lịch sử dự báo, hạn mức và quyết định được lưu để đối chiếu sau khi đóng kỳ.
+
+Mục tiêu thứ nhất là phân tích hai quy trình nghiệp vụ trước cải tiến: lập kế hoạch/phân bổ ngân sách và ghi nhận/kiểm soát chi tiêu. Từ các vấn đề, nguyên nhân và khoảng cách, báo cáo đề xuất hai quy trình sau cải tiến có phân định trách nhiệm giữa người dùng và hệ thống. Mục tiêu thứ hai là hiện thực nguyên mẫu web có các quy tắc kiểm soát dữ liệu, dự báo theo mốc và truy vết. Mục tiêu thứ ba là đánh giá phương pháp dự báo và cảnh báo theo một giao thức nghiên cứu có chia tập, seed, thước đo và giới hạn diễn giải rõ ràng.
+
+Nghiên cứu dùng dữ liệu mô phỏng để so sánh Linear Regression (LR), Random Forest (RF), XGBoost cùng các quy tắc đơn giản. Kết quả mô phỏng **chỉ áp dụng cho các kịch bản đã tạo**. Bộ Berka được dùng để kiểm tra chuyển giao trên **dòng tiền ra tài khoản ngân hàng**, không phải dữ liệu chi tiêu hộ gia đình có phân loại. Các kết quả định lượng được giữ đúng theo thực nghiệm; những lợi ích như giảm thời gian, giảm chi vượt hay thay đổi hành vi chưa được đo với người dùng thật.
+
+Phương pháp thực hiện gồm đối chiếu báo cáo đề tài ban đầu, mô hình hóa AS-IS/TO-BE, đặc tả quy tắc và use case, thiết kế dữ liệu/kiến trúc, xây dựng nguyên mẫu, sau đó đánh giá chức năng và nghiên cứu. Báo cáo đi từ thực trạng và cải tiến quy trình đến hiện thực hệ thống, ứng dụng học máy và đánh giá giá trị. Các mô tả AS-IS là **giả thuyết phân tích**, chưa phải kết quả phỏng vấn hay quan sát thực địa.

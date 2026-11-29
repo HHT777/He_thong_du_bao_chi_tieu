@@ -1,0 +1,23 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+title AS-IS — lập kế hoạch và phân bổ ngân sách (mô hình giả định)
+|Chủ ngân sách|
+start
+:Ước tính nguồn tiền và khoản chi cố định;
+:Xem ghi chép hoặc lịch sử rời rạc;
+:Tự tính số tiền có thể phân bổ;
+:Phân chia hạn mức cho các nhóm chi;
+if (Tổng phân bổ có phù hợp?) then (Có)
+  :Lưu kế hoạch bằng sổ/bảng tính;
+else (Không)
+  :Điều chỉnh bằng tay;
+  :Kiểm tra lại tổng;
+endif
+stop
+note right
+  Giả thuyết phân tích, chưa khảo sát người dùng.
+  Nguồn: báo cáo đề tài gốc tr. 1–2.
+end note
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+top to bottom direction
+scale 1.6
+title Mô hình ORM — dự báo và kết quả
+' NGUỒN: docs/report/code_inventory.md; app/db/models.py
+package "app/db/models.py — ORM" {
+class Forecast
+class Alert
+class Decision
+class PeriodReconciliation
+}
+@enduml

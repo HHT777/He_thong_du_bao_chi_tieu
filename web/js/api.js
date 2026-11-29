@@ -21,7 +21,8 @@ export async function request(path, { method = "GET", body, silent = false } = {
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const error = new ApiError(response.status, payload.code || "request_failed", payload.message || t("requestFailed"));
+      const message = response.status === 429 ? t("rateLimited") : (payload.message || t("requestFailed"));
+      const error = new ApiError(response.status, payload.code || "request_failed", message);
       if (response.status === 401 && !path.startsWith("/api/auth/")) {
         store.setState({ token: null, user: null, selectedPeriodId: null });
         if (location.hash !== "#/login") location.hash = "#/login";

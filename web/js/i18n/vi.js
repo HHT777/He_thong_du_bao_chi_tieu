@@ -114,6 +114,7 @@ const messages = Object.freeze({
   demoData: "Dữ liệu demo — mô phỏng",
   demoDisclosure: "Dữ liệu mô phỏng, dùng để trình bày",
   demoLogin: "Vào bằng tài khoản demo",
+  rateLimited: "Thao tác quá nhiều lần. Vui lòng chờ một phút rồi thử lại.",
   demoNextDay: "Sang ngày kế",
   demoNextMark: "Đến mốc kế",
   demoClose: "Đóng kỳ demo",

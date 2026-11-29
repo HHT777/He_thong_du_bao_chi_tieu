@@ -1,0 +1,24 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+top to bottom direction
+title Lớp domain và schema của API
+' NGUỒN: docs/report/code_inventory.md; app/domain/; app/schemas/api.py
+package "app/domain — lớp thực" {
+class AlertState
+class ForecastResult
+class ForecastSnapshot
+class AlertSnapshot
+class LedgerVersion
+class LimitVersion
+}
+package "app/schemas/api.py — schema thực" {
+class PeriodInput
+class LimitInput
+class TransactionInput
+class TransactionPatch
+class DecisionInput
+}
+@enduml

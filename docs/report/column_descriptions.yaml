@@ -1,0 +1,271 @@
+user:
+  id:
+    description: Định danh nội bộ của người dùng.
+    source: app/db/models.py:User
+  email:
+    description: Địa chỉ email dùng để đăng nhập và phải duy nhất.
+    source: app/services/auth_service.py:register
+  password_hash:
+    description: Bản băm mật khẩu; hệ thống không lưu mật khẩu thô.
+    source: app/services/auth_service.py:register
+  created_at:
+    description: Thời điểm tạo người dùng theo UTC.
+    source: app/db/models.py:utc_now
+budget_period:
+  id:
+    description: Định danh kỳ ngân sách.
+    source: app/db/models.py:BudgetPeriod
+  user_id:
+    description: Định danh người sở hữu kỳ ngân sách.
+    source: app/services/period_service.py
+  year:
+    description: Năm lịch của kỳ ngân sách.
+    source: app/domain/rules.py:month_bounds
+  month:
+    description: Tháng lịch của kỳ, từ 1 đến 12.
+    source: app/domain/rules.py:month_bounds
+  status:
+    description: Trạng thái kỳ; mã tạo và đóng kỳ sử dụng open hoặc closed.
+    source: app/services/period_service.py; app/services/close_service.py
+  simulated_today:
+    description: Ngày mô phỏng hiện tại của kỳ nếu được thiết lập.
+    source: app/db/models.py:BudgetPeriod
+  created_at:
+    description: Thời điểm tạo kỳ theo UTC.
+    source: app/db/models.py:utc_now
+category:
+  id:
+    description: Định danh nhóm chi.
+    source: app/db/models.py:Category
+  user_id:
+    description: Định danh người sở hữu nhóm chi.
+    source: app/services/category_service.py:create_category
+  name:
+    description: Tên nhóm chi do người dùng cung cấp.
+    source: app/services/category_service.py:create_category
+  archived:
+    description: Cờ cho biết nhóm chi đã được lưu trữ.
+    source: app/services/category_service.py:archive_category
+budget_limit:
+  id:
+    description: Định danh phiên bản hạn mức.
+    source: app/db/models.py:BudgetLimit
+  period_id:
+    description: Kỳ ngân sách áp dụng hạn mức.
+    source: app/domain/rules.py:LimitVersion
+  category_id:
+    description: Nhóm chi áp dụng; giá trị rỗng biểu thị hạn mức tổng.
+    source: app/db/models.py:BudgetLimit
+  scope_key:
+    description: Khóa phạm vi; 0 biểu thị tổng và số dương đối chiếu category_id.
+    source: app/db/models.py:BudgetLimit
+  version:
+    description: Số phiên bản hạn mức trong cùng phạm vi kỳ.
+    source: app/domain/rules.py:next_limit_version
+  amount_vnd:
+    description: Giá trị hạn mức dương, tính bằng đồng Việt Nam.
+    source: app/domain/rules.py:LimitVersion
+  effective_at:
+    description: Thời điểm phiên bản hạn mức bắt đầu có hiệu lực.
+    source: app/domain/rules.py:LimitVersion
+  note:
+    description: Ghi chú tùy chọn gắn với phiên bản hạn mức.
+    source: app/db/models.py:BudgetLimit
+transaction:
+  id:
+    description: Định danh giao dịch gốc.
+    source: app/db/models.py:TransactionRecord
+  period_id:
+    description: Kỳ ngân sách ghi nhận giao dịch.
+    source: app/services/tx_service.py:create_transaction
+  category_id:
+    description: Nhóm chi của giao dịch nếu có.
+    source: app/services/tx_service.py:create_transaction
+  txn_date:
+    description: Ngày phát sinh giao dịch.
+    source: app/domain/rules.py:LedgerVersion
+  entered_at:
+    description: Thời điểm nhập giao dịch, dùng làm giới hạn dữ liệu theo mốc dự báo.
+    source: app/domain/rules.py:as_of_entries
+  amount_vnd:
+    description: Số tiền giao dịch dương, tính bằng đồng Việt Nam.
+    source: app/domain/rules.py:positive_vnd
+  kind:
+    description: Loại giao dịch; mã được chấp nhận là expense hoặc income.
+    source: app/domain/rules.py:validate_transaction
+  method:
+    description: Phương thức giao dịch do người dùng ghi nhận.
+    source: app/services/tx_service.py:create_transaction
+  review_status:
+    description: Trạng thái rà soát; mã sử dụng là none, pending hoặc reviewed.
+    source: app/services/tx_service.py:create_transaction; app/services/tx_service.py:mark_reviewed
+transaction_revision:
+  id:
+    description: Định danh bản ghi sửa đổi giao dịch.
+    source: app/db/models.py:TransactionRevision
+  transaction_id:
+    description: Giao dịch gốc được bản ghi này sửa đổi.
+    source: app/domain/rules.py:next_transaction_revision
+  version:
+    description: Số thứ tự bản sửa đổi sau phiên bản giao dịch gốc.
+    source: app/domain/rules.py:next_transaction_revision
+  txn_date:
+    description: Ngày giao dịch được lưu tại phiên bản sửa đổi.
+    source: app/domain/rules.py:LedgerVersion
+  entered_at:
+    description: Thời điểm nhập phiên bản sửa đổi.
+    source: app/domain/rules.py:LedgerVersion
+  amount_vnd:
+    description: Số tiền dương của phiên bản giao dịch, tính bằng đồng Việt Nam.
+    source: app/domain/rules.py:positive_vnd
+  kind:
+    description: Loại giao dịch; mã được chấp nhận là expense hoặc income.
+    source: app/domain/rules.py:validate_transaction
+  category_id:
+    description: Nhóm chi của phiên bản giao dịch nếu có.
+    source: app/db/models.py:TransactionRevision
+  is_deleted:
+    description: Cờ đánh dấu sự kiện xóa mềm giao dịch.
+    source: app/services/tx_service.py:revise_transaction
+  reason:
+    description: Lý do người dùng cung cấp khi sửa hoặc xóa giao dịch.
+    source: app/domain/rules.py:validate_revision
+forecast:
+  id:
+    description: Định danh kết quả dự báo.
+    source: app/db/models.py:Forecast
+  period_id:
+    description: Kỳ ngân sách được dự báo.
+    source: app/services/forecast_service.py
+  budget_limit_id:
+    description: Phiên bản hạn mức gắn với kết quả dự báo.
+    source: app/db/models.py:Forecast
+  mark_day:
+    description: Ngày mốc dự báo trong kỳ.
+    source: app/config.py
+  data_as_of:
+    description: Ngày giới hạn dữ liệu được dùng để lập dự báo.
+    source: app/domain/forecasting.py:forecast_at
+  point_vnd:
+    description: Dự báo điểm tổng chi cuối kỳ, tính bằng đồng Việt Nam.
+    source: app/domain/forecasting.py:ForecastResult
+  lo80_vnd:
+    description: Cận dưới khoảng dự báo danh nghĩa 80%, tính bằng đồng Việt Nam.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  hi80_vnd:
+    description: Cận trên khoảng dự báo danh nghĩa 80%, tính bằng đồng Việt Nam.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  lo90_vnd:
+    description: Cận dưới khoảng dự báo danh nghĩa 90% nếu có, tính bằng đồng Việt
+      Nam.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  hi90_vnd:
+    description: Cận trên khoảng dự báo danh nghĩa 90% nếu có, tính bằng đồng Việt
+      Nam.
+    source: src/ngansach/models/probabilistic.py:fit_probabilistic
+  p_exceed:
+    description: Xác suất dự báo vượt hạn mức nếu phương pháp cung cấp giá trị này.
+    source: app/services/forecast_service.py
+  method:
+    description: Tên phương pháp được lưu cùng dự báo.
+    source: app/services/forecast_service.py
+  confidence:
+    description: Nhãn mức tin cậy do phương pháp ghi nhận.
+    source: app/db/models.py:Forecast
+  details:
+    description: Thông tin chi tiết hoặc giải thích dự báo được lưu dạng JSON.
+    source: app/services/forecast_service.py
+  created_at:
+    description: Thời điểm tạo dự báo theo UTC.
+    source: app/db/models.py:utc_now
+alert:
+  id:
+    description: Định danh cảnh báo.
+    source: app/db/models.py:Alert
+  period_id:
+    description: Kỳ ngân sách chứa cảnh báo.
+    source: app/services/alert_service.py:maybe_issue_alert
+  forecast_id:
+    description: Dự báo làm căn cứ phát cảnh báo.
+    source: app/services/alert_service.py:maybe_issue_alert
+  budget_limit_id:
+    description: Phiên bản hạn mức được cảnh báo tham chiếu.
+    source: app/services/alert_service.py:maybe_issue_alert
+  status:
+    description: Trạng thái cảnh báo; mã sử dụng là open, deferred hoặc resolved.
+    source: app/services/alert_service.py
+  issued_on:
+    description: Ngày phát hành cảnh báo.
+    source: app/services/alert_service.py:maybe_issue_alert
+  forecast_vnd:
+    description: Dự báo điểm được đóng băng trong cảnh báo, tính bằng đồng Việt Nam.
+    source: app/services/alert_service.py:maybe_issue_alert
+  limit_vnd:
+    description: Hạn mức được đóng băng trong cảnh báo, tính bằng đồng Việt Nam.
+    source: app/services/alert_service.py:maybe_issue_alert
+  p_exceed:
+    description: Xác suất vượt được lưu cùng cảnh báo nếu có.
+    source: app/services/alert_service.py:maybe_issue_alert
+  details:
+    description: Giải thích và dữ liệu chi tiết của cảnh báo ở dạng JSON.
+    source: app/domain/alerts.py:alert_content
+decision:
+  id:
+    description: Định danh quyết định của người dùng.
+    source: app/db/models.py:Decision
+  alert_id:
+    description: Cảnh báo được người dùng xử lý.
+    source: app/services/alert_service.py:decide_alert
+  choice:
+    description: 'Lựa chọn được chấp nhận: confirm, reject hoặc defer.'
+    source: app/domain/alerts.py:validate_decision
+  action:
+    description: 'Hành động được chấp nhận: postpone_spending, adjust_limit hoặc keep.'
+    source: app/domain/alerts.py:validate_decision
+  reason:
+    description: Lý do quyết định; bắt buộc khi lựa chọn reject.
+    source: app/domain/alerts.py:validate_decision
+  new_limit_id:
+    description: Phiên bản hạn mức mới nếu quyết định điều chỉnh hạn mức.
+    source: app/services/alert_service.py:decide_alert
+  created_at:
+    description: Thời điểm ghi quyết định theo UTC.
+    source: app/db/models.py:utc_now
+period_reconciliation:
+  id:
+    description: Định danh kết quả đối chiếu kỳ.
+    source: app/db/models.py:PeriodReconciliation
+  period_id:
+    description: Kỳ đã đóng được đối chiếu.
+    source: app/services/close_service.py:close_period
+  total_vnd:
+    description: Tổng giao dịch thực tế của kỳ, tính bằng đồng Việt Nam.
+    source: app/services/close_service.py:close_period
+  limit_close_vnd:
+    description: Hạn mức tại thời điểm đóng kỳ, tính bằng đồng Việt Nam.
+    source: app/services/close_service.py:close_period
+  limit_alert_vnd:
+    description: Hạn mức tại thời điểm cảnh báo nếu xác định được, tính bằng đồng
+      Việt Nam.
+    source: app/services/close_service.py:close_period
+  exceed_close:
+    description: Kết quả vượt theo hạn mức tại lúc đóng kỳ.
+    source: app/domain/reconciliation.py:reconcile_period
+  exceed_alert:
+    description: Kết quả vượt theo hạn mức tại lúc cảnh báo nếu xác định được.
+    source: app/domain/reconciliation.py:reconcile_period
+  first_cross_day:
+    description: Ngày đầu tiên tổng lũy kế vượt ngưỡng theo phép đối chiếu.
+    source: app/domain/reconciliation.py:first_cross_day
+  missed:
+    description: Cờ đánh dấu trường hợp bỏ sót cảnh báo theo phép đối chiếu.
+    source: app/domain/reconciliation.py:reconcile_period
+  lead_days:
+    description: Số ngày cảnh báo sớm theo kết quả đối chiếu.
+    source: app/domain/reconciliation.py:reconcile_period
+  details:
+    description: Thông tin chi tiết của phép đối chiếu ở dạng JSON.
+    source: app/services/close_service.py:close_period
+  created_at:
+    description: Thời điểm tạo kết quả đối chiếu theo UTC.
+    source: app/db/models.py:utc_now

@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+title TO-BE — thiết lập và điều chỉnh hạn mức
+|Chủ ngân sách|
+start
+:Mở kỳ ngân sách;
+:Nhập hạn mức tổng và nhóm chi;
+|Hệ thống|
+:Kiểm tra kỳ, quyền sở hữu và hạn mức;
+if (Dữ liệu hợp lệ?) then (Có)
+  :Lưu phiên bản hạn mức mới;
+  :Hiển thị hạn mức hiệu lực và lịch sử;
+else (Không)
+  :Trả lỗi để người dùng sửa;
+endif
+|Chủ ngân sách|
+:Xem cảnh báo phân bổ nếu có;
+stop
+note right
+  Thu nhập và số tiền khả dụng chưa được quản lý
+  như chức năng sản phẩm; đây là phần mở rộng.
+end note
+@enduml

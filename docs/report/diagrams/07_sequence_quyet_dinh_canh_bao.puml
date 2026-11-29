@@ -1,0 +1,29 @@
+@startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+' NGUỒN: docs/report/code_inventory.md:app/routers/alerts.py:decide, app/services/alert_service.py:decide_alert, app/domain/alerts.py:validate_decision; docs/rules/UC.md:UC07, BR14, BR15
+actor "Chủ ngân sách" as Owner
+participant "Giao diện\nweb/js" as UI
+participant "alerts router\ndecide" as Router
+participant "alert_service\ndecide_alert" as Service
+participant "alerts\nvalidate_decision" as Domain
+database "SQLite" as DB
+Owner -> UI: Chọn xác nhận/bác bỏ/hoãn và hành động
+UI -> Router: POST /{alert_id}/decision
+Router -> Service: decide_alert(...)
+Service -> DB: Đọc cảnh báo thuộc user_id
+DB --> Service: cảnh báo
+Service -> Domain: validate_decision(choice, action, reason, ...)
+Domain --> Service: hợp lệ hoặc lỗi (bác bỏ cần lý do)
+opt Điều chỉnh hạn mức
+Service -> DB: INSERT budget_limit phiên bản mới
+end
+Service -> DB: INSERT decision; cập nhật trạng thái alert
+DB --> Service: quyết định đã lưu
+Service --> Router: quyết định
+Router --> UI: JSON
+UI --> Owner: Hiển thị kết quả xử lý
+@enduml

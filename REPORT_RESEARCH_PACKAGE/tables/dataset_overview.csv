@@ -1,0 +1,5 @@
+﻿dataset,seed,households,generated_months,eligible_periods,positive_daily_amounts_all_months,forecast_rows,feature_count,training_periods,training_forecast_rows,note
+"S0 full simulated, 30-day daily aggregates",20261116,200,4800,4200,143995,16800,7,2600,10400,"Một giá trị ngày là tổng hợp ngày, không phải giao dịch nguyên thủy."
+"S1 full simulated, 30-day daily aggregates",20261116,200,4800,4200,143994,16800,7,2600,10400,"Một giá trị ngày là tổng hợp ngày, không phải giao dịch nguyên thủy."
+"S2 full simulated, 30-day daily aggregates",20261116,200,4800,4200,143995,16800,7,2600,10400,"Một giá trị ngày là tổng hợp ngày, không phải giao dịch nguyên thủy."
+"S3 full simulated, 30-day daily aggregates",20261116,200,4800,4200,143995,16800,7,2600,10400,"Một giá trị ngày là tổng hợp ngày, không phải giao dịch nguyên thủy."

@@ -1,0 +1,6 @@
+﻿model,library,parameters,source
+LR,scikit-learn,LinearRegression(),src/ngansach/models/registry.py:make_models
+RF,scikit-learn,n_estimators=300; min_samples_leaf=5; random_state=seed; n_jobs=1,src/ngansach/models/registry.py:make_models
+XGB,xgboost,n_estimators=500; max_depth=4; learning_rate=0.05; subsample=0.8; tree_method=hist; random_state=seed; n_jobs=1,src/ngansach/models/registry.py:make_models
+linear,numpy/pandas,cumulative_d / d * 30,src/ngansach/models/baselines.py:linear_extrapolation
+ratio,numpy/pandas,median cumulative/total fitted on train by checkpoint,src/ngansach/models/baselines.py:typical_ratio

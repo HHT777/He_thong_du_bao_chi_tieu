@@ -232,6 +232,7 @@ def test_new_account_can_create_period_and_first_limit(demo_server):
             page = browser.new_page()
             page.goto(origin + "/")
             page.get_by_role("link", name="Tạo tài khoản").click()
+            page.get_by_role("heading", name="Tạo tài khoản", exact=True).wait_for()
             page.get_by_label("Email").fill(f"new-{secrets.token_hex(6)}@example.test")
             page.get_by_label("Mật khẩu").fill("safe-password-123")
             requests = []

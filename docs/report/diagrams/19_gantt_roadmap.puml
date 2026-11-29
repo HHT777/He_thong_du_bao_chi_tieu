@@ -1,0 +1,16 @@
+﻿@startgantt
+skinparam dpi 300
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+' NGUỒN: git log (các commit P0–P7); docs/report/PROGRESS.md; các phần sau được gắn nhãn đề xuất
+Project starts 2026-01-01
+[P0–P6: nền tảng và ứng dụng] lasts 1 day
+[P7 S1: tài liệu và sơ đồ lượt 1] lasts 1 day
+[P7 S2–S11: phần còn lại] lasts 1 day
+note bottom
+Mốc minh họa theo nhóm commit, không phải nhật ký tuần đã xác nhận.
+Roadmap sau đồ án: đề xuất (chưa hiện thực).
+end note
+@endgantt
+

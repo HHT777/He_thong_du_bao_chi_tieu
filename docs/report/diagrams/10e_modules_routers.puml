@@ -1,0 +1,18 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+top to bottom direction
+title Các module router
+' NGUỒN: docs/report/code_inventory.md; app/routers/
+package "app/routers — module router" <<router>> {
+class "transactions.py" as TransactionsRouter <<module>>
+class "forecasts.py" as ForecastsRouter <<module>>
+class "alerts.py" as AlertsRouter <<module>>
+class "close.py" as CloseRouter <<module>>
+}
+note bottom
+Router là module chứa hàm, không phải lớp nghiệp vụ.
+end note
+@enduml

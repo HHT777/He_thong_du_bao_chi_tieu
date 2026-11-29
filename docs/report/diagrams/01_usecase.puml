@@ -1,0 +1,38 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+left to right direction
+!pragma layout smetana
+' NGUỒN: docs/rules/UC.md:UC01–UC10; actor Chủ ngân sách theo use case đã xác nhận
+actor "Chủ ngân sách" as Owner
+rectangle "Hệ thống quản lý ngân sách" {
+ usecase "UC01\nĐặt hoặc sửa hạn mức" as UC01
+ usecase "UC02\nGhi giao dịch" as UC02
+ usecase "UC03\nSửa hoặc xóa giao dịch" as UC03
+ usecase "UC04\nQuản lý nhóm chi" as UC04
+ usecase "UC05\nXem tổng quan và chi lũy kế" as UC05
+ usecase "UC06\nXem dự báo cuối kỳ" as UC06
+ usecase "UC07\nXử lý cảnh báo" as UC07
+ usecase "UC08\nRà soát giao dịch vượt ngưỡng" as UC08
+ usecase "UC09\nĐóng kỳ và đối chiếu" as UC09
+ usecase "UC10\nXem lịch sử phiên bản và quyết định" as UC10
+}
+Owner -- UC01
+Owner -- UC02
+Owner -- UC03
+Owner -- UC04
+Owner -- UC05
+Owner -- UC06
+Owner -- UC07
+Owner -- UC08
+Owner -- UC09
+Owner -- UC10
+note right of UC02
+Nút điều khiển seed/advance chỉ xuất hiện khi DEMO_MODE=true.
+end note
+note right of UC07
+Điều chỉnh hạn mức chuyển sang UC01.
+end note
+@enduml

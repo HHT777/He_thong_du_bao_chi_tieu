@@ -1,0 +1,18 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+top to bottom direction
+title Các module service
+' NGUỒN: docs/report/code_inventory.md; app/services/
+package "app/services — module service" <<service>> {
+class "tx_service.py" as TxService <<module>>
+class "forecast_service.py" as ForecastService <<module>>
+class "alert_service.py" as AlertService <<module>>
+class "close_service.py" as CloseService <<module>>
+}
+note bottom
+Service là module chứa hàm, không phải lớp nghiệp vụ.
+end note
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 200
+scale 1.5
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+' NGUỒN: docs/rules/UC.md:UC02; docs/report/code_inventory.md:app/routers/transactions.py:create, app/services/tx_service.py:create_transaction, app/domain/rules.py:validate_transaction, duplicate_ids, review_reasons
+|Chủ ngân sách|
+start
+:Nhập ngày, số tiền, loại, nhóm, phương thức;
+|Giao diện|
+:Gửi yêu cầu ghi giao dịch;
+|Hệ thống|
+:Kiểm tra BR05;
+if (Dữ liệu hợp lệ?) then (có)
+:Ghi nhận entered_at;
+:Kiểm tra nghi trùng BR08;
+if (Nghi trùng?) then (có)
+|Giao diện|
+:Hỏi xác nhận giữ hay hủy;
+|Chủ ngân sách|
+if (Xác nhận giữ?) then (giữ)
+|Hệ thống|
+else (hủy)
+stop
+endif
+|Hệ thống|
+endif
+:Lưu giao dịch và tính rà soát BR16;
+if (Đạt điều kiện rà soát?) then (có)
+:Đánh dấu pending;
+else (không)
+:Trạng thái none;
+endif
+:Cộng vào dữ liệu lũy kế khả dụng theo BR06;
+stop
+else (không)
+|Giao diện|
+:Hiển thị lỗi kiểm tra;
+stop
+endif
+@enduml

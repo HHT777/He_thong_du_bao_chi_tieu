@@ -3,6 +3,7 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
+from typing import cast
 
 from app.config import BusinessConfig
 from app.domain.rules import LedgerVersion, as_of_entries, month_bounds, positive_vnd
@@ -85,7 +86,11 @@ def reconcile_period(
                 "limit_version_id": alert.limit_version_id,
                 "action": alert.action,
                 "outcome": outcome,
-                "lead_days": selected_cross - alert.issued_on.day if outcome == "timely" else 0,
+                "lead_days": (
+                    selected_cross - alert.issued_on.day
+                    if outcome == "timely" and selected_cross is not None
+                    else 0
+                ),
             }
         )
     timely = [row for row in rows if row["outcome"] == "timely"]
@@ -108,7 +113,7 @@ def reconcile_period(
         "selected_definition": config.exceed_definition,
         "selected_exceed": selected_exceed,
         "missed": bool(selected_exceed and not timely),
-        "lead_days": max((row["lead_days"] for row in timely), default=0),
+        "lead_days": max((cast(int, row["lead_days"]) for row in timely), default=0),
         "alerts": rows,
         "forecasts": forecast_rows,
     }

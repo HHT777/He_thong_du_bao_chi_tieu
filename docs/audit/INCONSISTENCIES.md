@@ -19,3 +19,25 @@
 | I-13 ✔ (trước là I-12) | Báo cáo chi tiết P54 | Văn bản nói mô hình 10 thực thể nhưng hình gốc chỉ vẽ 9, thiếu `DoiChieuKy`. | P54: `Hình 3 vẽ 9 thực thể; DoiChieuKy ... không vẽ trong hình`. | Trung bình | P4, P7 |
 
 Các lệnh `rg` chỉ định vị bằng chứng trong bản trích; có thể mở chính file Word/PPTX/notebook để xác minh nguyên văn. Không sửa số liệu hay file trong `legacy/`; kết luận P2 mới được ghi riêng trong `docs/generated/rq_summary.md`.
+
+## Trạng thái theo hồ sơ P7
+
+Các mục dưới đây phân biệt việc hiệu chỉnh bản báo cáo mới với mâu thuẫn còn nguyên trong tài liệu lịch sử. “Đã xử lý” không có nghĩa là nội dung `legacy/` đã thay đổi.
+
+| ID | Trạng thái hiện tại | Bằng chứng / việc còn lại |
+| --- | --- | --- |
+| I-01 | Đã xử lý trong kết quả mới; nguồn cũ còn nguyên | Báo cáo P7 dùng XGBoost và số trong JSON; CatBoost chỉ được giữ ở nhật ký nguồn lịch sử. |
+| I-02 | Còn tồn tại trong nguồn lịch sử | Khác biệt giữa slide và báo cáo cũ không được sửa trong `legacy/`; khi trích dẫn phải ưu tiên JSON và CI hiện hành. |
+| I-03 | Đã xử lý phần diễn giải kết quả | `docs/generated/rq_summary.md` ghi A2/XGB thắng 14/20 seed, p dấu 0,115318; chưa có đối chứng dữ liệu thật loại avg3. |
+| I-04 | Còn tồn tại trong CSV/JSON lịch sử | Bản mới phải truy số qua `docs/generated/NUMBERS.json`; chưa đồng nhất hay sửa file legacy. |
+| I-05 | Còn tồn tại trong khoảng thời gian dữ liệu cũ | Báo cáo mới cần phân biệt 24 tháng sinh với 21 tháng có dòng xuất; nguồn cũ được giữ nguyên. |
+| I-06 | Chưa xác nhận đã xử lý | Đường dẫn tuyệt đối còn trong nguyên mẫu lịch sử; cần kiểm tra lại khi đưa nguyên mẫu vào sử dụng. |
+| I-07 | Đã xử lý trong diễn giải P2/P7 | `docs/generated/rq_summary.md` trình bày lợi thế theo kịch bản/seed và không khẳng định thắng chung; E5 vẫn chọn LR. |
+| I-08 | Còn tồn tại | Chưa có CI cặp về thời gian dẫn so với quy tắc đơn giản; không kết luận mô hình cảnh báo sớm hơn. |
+| I-09 | Còn tồn tại, chờ nhóm xác nhận | Thông tin cá nhân và nhóm để TODO trong `docs/report/project_meta.yaml`; không tự điền. |
+| I-10 | Còn tồn tại trong lựa chọn phương pháp nguyên mẫu | Ngoại suy tuyến tính của nguyên mẫu khác mô hình/đề xuất trong báo cáo; không đồng nhất hai cách. |
+| I-11 | Đã xử lý trong tái lập hiện hành | Báo cáo dùng `env_baseline` trong `artifacts/results/reproduction.json`; `legacy_reference` chỉ để đối chiếu lịch sử. |
+| I-12 | Còn trạng thái cần chốt | Điều kiện phát lại vẫn là tham số cấu hình theo quyết định; không diễn đạt như chính sách đã được người dùng chốt. |
+| I-13 | Đã xử lý trong tài liệu cấu trúc mới | ERD/từ điển sinh từ metadata có 10 bảng nghiệp vụ; hình cũ 9 thực thể vẫn là bằng chứng lịch sử. |
+
+Tài liệu chưa được nhóm xác nhận hoặc cần kiểm tra nguồn ngoài vẫn được đánh dấu riêng; mục tham khảo `verified: false` không được xem là đã xác minh ở bước này.

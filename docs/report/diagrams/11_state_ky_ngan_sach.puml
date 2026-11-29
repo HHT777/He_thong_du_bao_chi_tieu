@@ -1,0 +1,13 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 2.5
+' NGUỒN: docs/report/code_inventory.md:app/db/models.py:BudgetPeriod, app/services/period_service.py, app/services/close_service.py:close_period; docs/rules/BR.md:BR01, BR17
+[*] --> Mở : tạo kỳ / status=open
+Mở --> Mở : ghi giao dịch, dự báo, xử lý
+Mở --> ĐãĐóng : close_period sau ngày cuối
+ĐãĐóng --> ĐãĐóng : revision có lý do (BR17)
+ĐãĐóng --> [*]
+@enduml

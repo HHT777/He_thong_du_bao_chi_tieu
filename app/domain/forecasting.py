@@ -3,6 +3,7 @@
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import cast
 
 from app.config import MODEL_TRAINING_MONTH_DAYS, BusinessConfig
 from app.domain.rules import LedgerVersion, as_of_entries, month_bounds, positive_vnd
@@ -139,19 +140,19 @@ def forecast_at(
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise ValueError("Khoảng dự báo phải là số nguyên đồng không âm.")
     probability = predicted.get("p_exceed")
-    if probability is not None and not 0 <= float(probability) <= 1:
+    if probability is not None and not 0 <= float(cast(float, probability)) <= 1:
         raise ValueError("Xác suất vượt hạn mức không hợp lệ.")
     return ForecastResult(
         point_vnd=point,
-        lo80_vnd=predicted["lo80"],
-        hi80_vnd=predicted["hi80"],
-        p_exceed=float(probability) if probability is not None else None,
+        lo80_vnd=cast(int, predicted["lo80"]),
+        hi80_vnd=cast(int, predicted["hi80"]),
+        p_exceed=float(cast(float, probability)) if probability is not None else None,
         method=str(predicted.get("method", "active")),
         confidence=str(predicted.get("confidence", "chưa được đánh giá")),
         data_as_of=day,
         limitations=tuple(limitations),
         features=features,
-        lo90_vnd=predicted.get("lo90"),
-        hi90_vnd=predicted.get("hi90"),
-        contributions=predicted.get("contributions"),
+        lo90_vnd=cast(int | None, predicted.get("lo90")),
+        hi90_vnd=cast(int | None, predicted.get("hi90")),
+        contributions=cast(dict[str, int] | None, predicted.get("contributions")),
     )

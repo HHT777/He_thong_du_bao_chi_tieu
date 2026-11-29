@@ -1,0 +1,30 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: docs/report/code_inventory.md:app/domain/rules.py:LedgerVersion/LimitVersion, app/domain/alerts.py:AlertState, app/domain/forecasting.py:ForecastResult, app/domain/reconciliation.py:ForecastSnapshot/AlertSnapshot; docs/rules/BR.md:BR03, BR06, BR13, BR18
+hide methods
+hide stereotypes
+class NgườiDùng
+class KỳNgânSách
+class GiaoDịch
+class PhiênBảnGiaoDịch
+class HạnMức
+class CảnhBáo
+class QuyếtĐịnh
+class DựBáo
+class ĐốiChiếu
+NgườiDùng "1" -- "0..*" KỳNgânSách
+KỳNgânSách "1" -- "0..*" GiaoDịch
+GiaoDịch "1" -- "0..*" PhiênBảnGiaoDịch
+KỳNgânSách "1" -- "0..*" HạnMức
+KỳNgânSách "1" -- "0..*" DựBáo
+DựBáo "1" -- "0..*" CảnhBáo
+CảnhBáo "1" -- "0..*" QuyếtĐịnh
+KỳNgânSách "1" -- "0..1" ĐốiChiếu
+note bottom
+Các tên là khái niệm miền, không biểu diễn kiểu dữ liệu ORM.
+end note
+@enduml

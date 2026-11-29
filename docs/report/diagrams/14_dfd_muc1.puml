@@ -1,0 +1,27 @@
+@startuml
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam maxMessageSize 220
+scale 1.5
+' NGUỒN: docs/report/code_inventory.md:app/routers/transactions.py, forecasts.py, alerts.py, close.py; app/services/tx_service.py, forecast_service.py, alert_service.py, close_service.py; app/db/models.py
+rectangle "Chủ ngân sách" as User
+rectangle "P1 Quản lý kỳ/hạn mức\nperiod_service" as P1
+rectangle "P2 Ghi giao dịch\ntx_service" as P2
+rectangle "P3 Dự báo\nforecast_service" as P3
+rectangle "P4 Cảnh báo/quyết định\nalert_service" as P4
+rectangle "P5 Đóng kỳ/đối chiếu\nclose_service" as P5
+database "D1 SQLite: 10 bảng" as DB
+User --> P1 : kỳ, hạn mức
+User --> P2 : giao dịch
+P2 --> P3 : dữ liệu đến ngày mốc
+P3 --> P4 : dự báo
+User --> P4 : quyết định
+User --> P5 : yêu cầu đóng kỳ
+P1 <--> DB
+P2 <--> DB
+P3 <--> DB
+P4 <--> DB
+P5 <--> DB
+P5 --> User : kết quả đối chiếu
+@enduml

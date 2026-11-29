@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "Pass": 25,
+    "Fail": 0,
+    "Chưa tự động hóa": 0,
+    "Chưa chạy": 0
+  },
+  "e2e_ran": true,
+  "e2e_probe": {
+    "ready": true,
+    "reason": "Chromium headless probe passed"
+  },
+  "source_xml": [
+    "docs\\generated\\pytest_quick.xml",
+    "docs\\generated\\pytest_e2e.xml"
+  ]
+}

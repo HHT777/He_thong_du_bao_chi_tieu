@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Iterable
+from typing import Iterable, cast
 
 from app.config import BusinessConfig
 from app.domain.rules import positive_vnd
@@ -98,5 +98,5 @@ def validate_decision(
     if choice == "reject" and not cleaned:
         raise ValueError("Bác bỏ cảnh báo phải ghi lý do.")
     if action == "adjust_limit":
-        positive_vnd(new_limit_vnd)
+        positive_vnd(cast(int, new_limit_vnd))
     return cleaned

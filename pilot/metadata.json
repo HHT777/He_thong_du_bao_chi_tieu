@@ -1,0 +1,88 @@
+{
+  "purpose": "handoff export of existing simulated training inputs; no model fit",
+  "git_sha": "0721c5de1b598e8260febd76b05ab188841133a0",
+  "seed_groups": {
+    "default": 20261116,
+    "sensitivity": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "E4": [
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219
+    ]
+  },
+  "sigma_grid": [
+    0.08,
+    0.12,
+    0.18
+  ],
+  "scenarios": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "base_config": {
+    "seed": 20261116,
+    "n_households": 200,
+    "n_months": 24,
+    "sigma": 0.12,
+    "marks": [
+      10,
+      15,
+      20,
+      25
+    ],
+    "round_day": 50000,
+    "round_limit": 100000,
+    "base_monthly": 9000000,
+    "base_sigma": 0.4,
+    "seasonal_jan_feb": 1.2,
+    "seasonal_dec": 1.08,
+    "trend_per_month": 0.005,
+    "daily_sigma": 0.45,
+    "limit_margin_max": 0.14,
+    "spike_probability": 0.06,
+    "streak_probability": 0.06
+  },
+  "pilot_periods_per_cell": 85,
+  "pilot_rows_per_cell": 340,
+  "sampling": "stratified by train month, uniform household sampling without using targets",
+  "source_sha256": {
+    "src/ngansach/config.py": "fd42bb7a97e961dba7138fdc325e3cdb02b1128878cc5cd2460f599673d2099f",
+    "src/ngansach/sim/generator.py": "3673ff7e42eac7a1ab95f0ceea923c341ee35cb3a9a5761db164a83b42a6d4e3",
+    "src/ngansach/sim/scenarios.py": "40fadfc40543236f958362b354285ec085d1a331f30afb2fef8ecf0174aa70be",
+    "src/ngansach/features.py": "64566b2e68f7d2d071ada309a7c6b5d9446c69bfca6f3b2c9da08a14683479cb",
+    "src/ngansach/splits.py": "7bcdd650e92070172980915902d061b21bb3ae9db07db24b55dd633b20aa6ab2",
+    "scripts/export_training_csv.py": "342a913b4f4f212b5dc0b8f4dfc06035f8c57def4b714edbf23a5f18354bccd8"
+  },
+  "library_versions": {
+    "numpy": "2.2.3",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "2.1.4"
+  },
+  "column_note": "Only feature columns in manifest are model inputs; target_total_vnd and target_ratio are labels."
+}
